@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KenKen — Pazuru</title>
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <a class="brand" href="../../index.html">
+      <span class="logo">◧</span>
+      <span>Pazuru<small>← koleksiyona dön</small></span>
+    </a>
+    <span class="tag live">KenKen · aritmetik ızgara</span>
+  </header>
+
+  <nav class="gamebar" data-root="../../" data-active="kenken"></nav>
+
+  <section class="panel controls">
+    <div class="field">
+      <label for="size">Izgara</label>
+      <select id="size">
+        <option value="4">4 × 4</option>
+        <option value="5">5 × 5</option>
+        <option value="6" selected>6 × 6</option>
+        <option value="7">7 × 7</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="difficulty">Zorluk</label>
+      <select id="difficulty">
+        <option value="kolay">Kolay</option>
+        <option value="orta" selected>Orta</option>
+        <option value="zor">Zor</option>
+      </select>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn primary" id="new-game">Yeni oyun</button>
+    <button class="btn" id="restart">Baştan</button>
+  </section>
+
+  <div class="layout">
+    <main>
+      <div class="stats">
+        <div class="panel stat"><div class="k">Süre</div><div class="v" id="timer">00:00</div></div>
+        <div class="panel stat"><div class="k">Kalan hücre</div><div class="v" id="left">–</div></div>
+        <div class="panel stat"><div class="k">İpucu</div><div class="v" id="hints">0</div></div>
+        <div class="panel stat"><div class="k">En iyi</div><div class="v small" id="best">–</div></div>
+      </div>
+
+      <section class="panel board-wrap">
+        <div id="board" aria-label="KenKen tahtası"></div>
+
+        <div class="pad" id="pad"></div>
+
+        <div class="actions">
+          <button class="btn" id="note-mode" aria-pressed="false">✏️ Not modu</button>
+          <button class="btn" id="undo">↶ Geri al</button>
+          <button class="btn" id="redo">↷ İleri</button>
+          <button class="btn" id="check">Kontrol et</button>
+          <button class="btn" id="hint">İpucu ver</button>
+          <button class="btn" id="pause">⏸ Duraklat</button>
+          <button class="btn" id="solve">Çözümü göster</button>
+        </div>
+
+        <div class="overlay" id="overlay" hidden>
+          <div class="box" id="overlay-box"></div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="side">
+      <section class="panel">
+        <h2>Seçili kafes</h2>
+        <div id="cage-info"><p class="none">Bir hücre seç — kafesin hedefi ve olası rakam kümeleri burada listelenir.</p></div>
+      </section>
+
+      <section class="panel">
+        <h2>Nasıl oynanır</h2>
+        <ul>
+          <li>Her <strong>satır</strong> ve <strong>sütun</strong> 1'den N'e kadar tüm rakamları birer kez içerir.</li>
+          <li>Kalın çizgilerle ayrılmış <strong>kafeslerdeki</strong> rakamlar, köşedeki işlemle hedefi vermelidir.</li>
+          <li>Tek hücreli kafeste yazan sayı doğrudan o hücreye girer.</li>
+          <li>Aynı kafeste bir rakam, <strong>farklı satır ve sütunlarda kaldığı sürece tekrarlanabilir</strong>.</li>
+          <li>Çıkarma ve bölme yalnızca 2 hücreli kafeslerde bulunur; sıra fark etmez.</li>
+        </ul>
+      </section>
+
+      <section class="panel">
+        <details open>
+          <summary>Taktikler</summary>
+          <h3>Tek seçenekli kafesler</h3>
+          <p>Asal çarpanlar kafesi kilitler: 6×6'da 2 hücreli <code>35×</code> yalnızca (5, 7) olabilir. Bölme kafesleri de her zaman 2 hücreliktir — 6×6'da <code>3÷</code> için (6, 2) veya (3, 1).</p>
+          <h3>Satır toplamı kuralı</h3>
+          <p>1'den N'e toplam sabittir: 4×4'te 10, 5×5'te 15, 6×6'da 21, 7×7'de 28. Bir satırdaki kafeslerin toplamı biliniyorsa açıkta kalan hücre çıkarma ile bulunur.</p>
+          <h3>Kesişim eleme</h3>
+          <p>Kafesin olası kümeleri ile hücrenin satır/sütununda kalan rakamların kesişimi çoğu zaman tek değere iner.</p>
+        </details>
+      </section>
+
+      <section class="panel">
+        <details>
+          <summary>Klavye</summary>
+          <ul>
+            <li><kbd>1</kbd>–<kbd>7</kbd> rakam yaz</li>
+            <li><kbd>0</kbd> / <kbd>Backspace</kbd> / <kbd>Delete</kbd> sil</li>
+            <li><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> hücreler arasında gez</li>
+            <li><kbd>Boşluk</kbd> not modunu aç/kapat</li>
+            <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> geri al · <kbd>Ctrl</kbd>+<kbd>Y</kbd> ileri</li>
+          </ul>
+        </details>
+      </section>
+    </aside>
+  </div>
+
+  <p class="footer">Bulmacalar tarayıcında üretilir · ilerleme bu cihazda saklanır</p>
+</div>
+
+<script src="../../assets/js/common.js"></script>
+<script src="../../assets/js/games.js"></script>
+<script src="generator.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

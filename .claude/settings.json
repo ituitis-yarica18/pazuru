@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node -e ' *)",
+      "Bash(node --check games/slitherlink/generator.js)",
+      "Bash(node --check games/slitherlink/game.js)",
+      "PowerShell(Start-Process \"c:\\\\Users\\\\yarica18\\\\Desktop\\\\pazuru\\\\pazuru\\\\games\\\\slitherlink\\\\index.html\")",
+      "Bash(node test-kenken.js)",
+      "Bash(node --check games/kenken/generator.js)",
+      "Bash(node --check games/kenken/game.js)",
+      "PowerShell(Start-Process \"c:\\\\Users\\\\yarica18\\\\Desktop\\\\pazuru\\\\pazuru\\\\games\\\\kenken\\\\index.html\")",
+      "Bash(python -)",
+      "Bash(node --check games/nurikabe/generator.js)",
+      "Bash(timeout 600 node test-nurikabe.js)",
+      "Bash(node test-nurikabe.js)",
+      "Bash(node test-hashi.js)",
+      "PowerShell(Start-Process \"c:\\\\Users\\\\yarica18\\\\Desktop\\\\pazuru\\\\pazuru\\\\index.html\")",
+      "PowerShell(Start-Process \"c:\\\\Users\\\\yarica18\\\\Desktop\\\\pazuru\\\\pazuru\\\\games\\\\nurikabe\\\\index.html\")",
+      "PowerShell(Start-Process \"c:\\\\Users\\\\yarica18\\\\Desktop\\\\pazuru\\\\pazuru\\\\games\\\\hashiwokakero\\\\index.html\")"
+    ]
+  }
+}

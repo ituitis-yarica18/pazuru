@@ -1,0 +1,182 @@
+/* KenKen'e özgü stiller. Ortak katman: ../../assets/css/base.css */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 880px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+.controls {
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px;
+  padding: 14px 16px; margin-bottom: 16px;
+}
+.controls .spacer { flex: 1 1 auto; }
+
+.stats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.stat { flex: 1 1 100px; padding: 10px 12px; text-align: center; }
+.stat .k { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.9px; color: var(--muted); }
+.stat .v { font-size: 20px; font-variant-numeric: tabular-nums; font-family: var(--mono); }
+.stat .v.small { font-size: 15px; font-family: var(--font); }
+
+/* ------------------------------------------------------------------------ tahta */
+
+.board-wrap {
+  padding: 22px;
+  display: flex; flex-direction: column; align-items: center; gap: 18px;
+  position: relative;
+}
+
+#board {
+  display: grid;
+  border: 2px solid #6e8299;
+  border-radius: 6px;
+  overflow: hidden;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.cell {
+  width: var(--cell);
+  height: var(--cell);
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: #151d26;
+  font-size: calc(var(--cell) * 0.46);
+  font-family: var(--mono);
+  color: var(--accent);
+  cursor: pointer;
+  /* ince iç çizgiler; kafes sınırları aşağıda kalınlaştırılır */
+  border-right: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--line-soft);
+  transition: background 0.12s, color 0.12s;
+}
+.cell.last-col { border-right: none; }
+.cell.last-row { border-bottom: none; }
+
+/* kafes sınırları */
+.cell.cage-right { border-right: 2px solid #6e8299; }
+.cell.cage-bottom { border-bottom: 2px solid #6e8299; }
+
+.cell:hover { background: #1b2530; }
+.cell.peer { background: #19222c; }
+.cell.match { background: #22334a; }
+.cell.selected { background: #26394f; box-shadow: inset 0 0 0 2px var(--accent); }
+.cell.same-cage { background: #1d2833; }
+.cell.revealed { color: var(--good); }
+.cell.conflict { color: var(--danger); background: var(--danger-dim); }
+.cell.wrong { animation: shake 0.35s; }
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+
+.cage-label {
+  position: absolute;
+  top: 3px; left: 4px;
+  font-family: var(--mono);
+  font-size: calc(var(--cell) * 0.26);
+  line-height: 1;
+  color: #b9c7d6;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.cage-label.done { color: #4f5d6c; }
+.cage-label.bad { color: var(--danger); font-weight: 700; }
+
+.notes {
+  position: absolute;
+  inset: 3px 3px 3px 3px;
+  display: grid;
+  align-content: end;
+  font-family: var(--font);
+  font-size: calc(var(--cell) * 0.20);
+  color: var(--muted);
+  pointer-events: none;
+}
+.notes span { display: grid; place-items: center; line-height: 1; }
+
+/* -------------------------------------------------------------------- tuş takımı */
+
+.pad { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.pad button {
+  width: 46px; height: 46px;
+  font-size: 18px; font-family: var(--mono);
+  padding: 0; display: grid; place-items: center;
+}
+.pad button.done { color: var(--muted); opacity: 0.5; }
+.pad button.erase { width: auto; padding: 0 14px; font-family: var(--font); font-size: 14px; }
+
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+/* --------------------------------------------------------------------- yan panel */
+
+.side { display: flex; flex-direction: column; gap: 16px; }
+.side .panel { padding: 16px 18px; }
+.side h2 { font-size: 15px; }
+.side h3 { font-size: 13.5px; margin: 12px 0 4px; }
+.side p, .side li { font-size: 13.5px; color: var(--muted); }
+.side ul { margin: 0; padding-left: 18px; }
+.side li { margin-bottom: 6px; }
+.side code, .side kbd {
+  font-family: var(--mono); font-size: 12px;
+  background: #0f151c; border: 1px solid var(--line-soft);
+  border-radius: 5px; padding: 1px 5px; color: var(--text);
+}
+
+#cage-info .none { font-size: 13.5px; color: var(--muted); }
+.cage-head {
+  display: flex; align-items: baseline; gap: 8px;
+  font-size: 13px; color: var(--muted); margin-bottom: 8px;
+}
+.cage-head b { color: var(--text); font-family: var(--mono); font-size: 19px; }
+.opt-list { display: flex; flex-wrap: wrap; gap: 5px; }
+.opt {
+  font-family: var(--mono); font-size: 12px;
+  padding: 3px 7px; border-radius: 6px;
+  background: #0f151c; border: 1px solid var(--line-soft); color: var(--muted);
+}
+.opt.only { border-color: #35618c; color: #cfe8ff; background: var(--accent-dim); }
+.opt-more { font-size: 12px; color: var(--muted); align-self: center; }
+
+details summary {
+  cursor: pointer; list-style: none; font-weight: 600; font-size: 15px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+details summary::-webkit-details-marker { display: none; }
+details summary::after { content: '＋'; color: var(--muted); font-weight: 400; }
+details[open] summary::after { content: '－'; }
+details[open] summary { margin-bottom: 10px; }
+
+/* ----------------------------------------------------------------- kaplama/modal */
+
+.overlay {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  background: rgba(10, 14, 19, 0.85);
+  backdrop-filter: blur(3px);
+  border-radius: var(--radius);
+  text-align: center; padding: 24px; z-index: 5;
+}
+.overlay[hidden] { display: none; }
+.overlay .box { max-width: 340px; }
+.overlay h2 { font-size: 22px; margin-bottom: 6px; }
+.overlay p { color: var(--muted); font-size: 14px; }
+.overlay .big { font-family: var(--mono); font-size: 30px; color: var(--good); margin: 6px 0 4px; }
+.overlay .row { display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+
+.spinner {
+  width: 26px; height: 26px;
+  border: 3px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  margin: 0 auto 12px;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }

@@ -1,0 +1,148 @@
+/* Nurikabe'ye özgü stiller. Ortak katman: ../../assets/css/base.css */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 880px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+.controls {
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px;
+  padding: 14px 16px; margin-bottom: 16px;
+}
+.controls .spacer { flex: 1 1 auto; }
+
+.stats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.stat { flex: 1 1 100px; padding: 10px 12px; text-align: center; }
+.stat .k { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.9px; color: var(--muted); }
+.stat .v { font-size: 20px; font-variant-numeric: tabular-nums; font-family: var(--mono); }
+.stat .v.small { font-size: 15px; font-family: var(--font); }
+
+/* ------------------------------------------------------------------------ tahta */
+
+.board-wrap {
+  padding: 22px;
+  display: flex; flex-direction: column; align-items: center; gap: 18px;
+  position: relative;
+}
+
+#board {
+  display: grid;
+  gap: 1px;
+  background: var(--line);
+  border: 2px solid #6e8299;
+  border-radius: 6px;
+  padding: 1px;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.cell {
+  width: var(--cell);
+  height: var(--cell);
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: #1b242e;                 /* karar verilmemiş */
+  font-size: calc(var(--cell) * 0.46);
+  font-family: var(--mono);
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.1s, color 0.1s;
+}
+.cell:hover { background: #232f3b; }
+
+.cell.sea { background: #070a0e; }      /* deniz */
+.cell.sea:hover { background: #0d1218; }
+
+.cell.island { background: #2b3846; }   /* ada işareti */
+.cell.island::after {
+  content: '';
+  width: calc(var(--cell) * 0.20);
+  height: calc(var(--cell) * 0.20);
+  border-radius: 50%;
+  background: #7d90a5;
+}
+.cell.island:hover { background: #33424f; }
+
+.cell.clue {
+  background: #dfe8f1;
+  color: #16202b;
+  font-weight: 700;
+  cursor: default;
+}
+.cell.clue.done { background: #8fd8ae; color: #10281c; }
+.cell.clue.bad { background: #f0a09a; color: #34100e; }
+
+.cell.locked { cursor: default; }
+.cell.err { box-shadow: inset 0 0 0 2px var(--danger); }
+.cell.wrong { animation: shake 0.35s; }
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-2px); }
+  75% { transform: translateX(2px); }
+}
+
+#board.solved .cell.sea { background: #0b1a14; }
+#board.solved .cell.clue { background: #8fd8ae; color: #10281c; }
+
+.hint-text { font-size: 12.5px; color: var(--muted); text-align: center; margin: 0; }
+.hint-text b { color: var(--text); }
+
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+/* --------------------------------------------------------------------- yan panel */
+
+.side { display: flex; flex-direction: column; gap: 16px; }
+.side .panel { padding: 16px 18px; }
+.side h2 { font-size: 15px; }
+.side h3 { font-size: 13.5px; margin: 12px 0 4px; }
+.side p, .side li { font-size: 13.5px; color: var(--muted); }
+.side ul { margin: 0; padding-left: 18px; }
+.side li { margin-bottom: 6px; }
+.side code, .side kbd {
+  font-family: var(--mono); font-size: 12px;
+  background: #0f151c; border: 1px solid var(--line-soft);
+  border-radius: 5px; padding: 1px 5px; color: var(--text);
+}
+
+details summary {
+  cursor: pointer; list-style: none; font-weight: 600; font-size: 15px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+details summary::-webkit-details-marker { display: none; }
+details summary::after { content: '＋'; color: var(--muted); font-weight: 400; }
+details[open] summary::after { content: '－'; }
+details[open] summary { margin-bottom: 10px; }
+
+/* ----------------------------------------------------------------- kaplama/modal */
+
+.overlay {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  background: rgba(10, 14, 19, 0.85);
+  backdrop-filter: blur(3px);
+  border-radius: var(--radius);
+  text-align: center; padding: 24px; z-index: 5;
+}
+.overlay[hidden] { display: none; }
+.overlay .box { max-width: 340px; }
+.overlay h2 { font-size: 22px; margin-bottom: 6px; }
+.overlay p { color: var(--muted); font-size: 14px; }
+.overlay .big { font-family: var(--mono); font-size: 30px; color: var(--good); margin: 6px 0 4px; }
+.overlay .row { display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+
+.spinner {
+  width: 26px; height: 26px;
+  border: 3px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  margin: 0 auto 12px;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }

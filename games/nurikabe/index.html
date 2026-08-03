@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nurikabe — Pazuru</title>
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <a class="brand" href="../../index.html">
+      <span class="logo">◧</span>
+      <span>Pazuru<small>← koleksiyona dön</small></span>
+    </a>
+    <span class="tag live">Nurikabe · ada ve deniz</span>
+  </header>
+
+  <nav class="gamebar" data-root="../../" data-active="nurikabe"></nav>
+
+  <section class="panel controls">
+    <div class="field">
+      <label for="size">Izgara</label>
+      <select id="size">
+        <option value="5">5 × 5</option>
+        <option value="7" selected>7 × 7</option>
+        <option value="9">9 × 9</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="difficulty">Zorluk</label>
+      <select id="difficulty">
+        <option value="kolay">Kolay</option>
+        <option value="orta" selected>Orta</option>
+        <option value="zor">Zor</option>
+      </select>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn primary" id="new-game">Yeni oyun</button>
+    <button class="btn" id="restart">Baştan</button>
+  </section>
+
+  <div class="layout">
+    <main>
+      <div class="stats">
+        <div class="panel stat"><div class="k">Süre</div><div class="v" id="timer">00:00</div></div>
+        <div class="panel stat"><div class="k">Deniz</div><div class="v" id="sea">0</div></div>
+        <div class="panel stat"><div class="k">İpucu</div><div class="v" id="hints">0</div></div>
+        <div class="panel stat"><div class="k">En iyi</div><div class="v small" id="best">–</div></div>
+      </div>
+
+      <section class="panel board-wrap">
+        <div id="board" aria-label="Nurikabe tahtası"></div>
+
+        <p class="hint-text">
+          Sol tık: boş → <b>deniz</b> → <b>ada işareti</b> → boş. Sağ tık ters yönde.
+          Boyanmamış hücreler ada sayılır; ada işareti yalnızca senin notundur.
+        </p>
+
+        <div class="actions">
+          <button class="btn" id="undo">↶ Geri al</button>
+          <button class="btn" id="redo">↷ İleri</button>
+          <button class="btn" id="clear-marks">Ada işaretlerini sil</button>
+          <button class="btn" id="check">Kontrol et</button>
+          <button class="btn" id="hint">İpucu ver</button>
+          <button class="btn" id="pause">⏸ Duraklat</button>
+          <button class="btn" id="solve">Çözümü göster</button>
+        </div>
+
+        <div class="overlay" id="overlay" hidden>
+          <div class="box" id="overlay-box"></div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="side">
+      <section class="panel">
+        <h2>Nasıl oynanır</h2>
+        <ul>
+          <li>Her ada tam olarak <strong>bir sayı</strong> barındırır ve büyüklüğü o sayıya eşittir.</li>
+          <li>Farklı adalar yatay/dikey <strong>temas edemez</strong>; aralarında deniz olmalıdır.</li>
+          <li>Tüm deniz hücreleri <strong>tek parça</strong> olmalıdır.</li>
+          <li>Deniz hiçbir yerde <strong>2×2 blok</strong> oluşturamaz.</li>
+          <li>Boyanmamış her hücre ada sayılır — kazanmak için denizi doğru boyaman yeter.</li>
+        </ul>
+      </section>
+
+      <section class="panel">
+        <details open>
+          <summary>Taktikler</summary>
+          <h3>"1" kuralı</h3>
+          <p>İçinde <strong>1</strong> yazan ada tek hücreliktir; dört komşusu da doğrudan denizdir.</p>
+          <h3>Ada çitleri</h3>
+          <p>İki sayı yan yanaysa ya da aralarında tek hücre varsa, o aradaki hücre kesin denizdir — yoksa iki ada birleşirdi.</p>
+          <h3>2×2 yasağı</h3>
+          <p>Bir 2×2 alanın üç hücresi denizse dördüncüsü kesin adadır.</p>
+          <h3>Denizin tıkanmaması</h3>
+          <p>Hiçbir deniz parçası adalarla çevrilip ana denizden kopamaz; açık uçlar birleşecek şekilde uzatılmalıdır.</p>
+          <h3>Ulaşılamayan hücreler</h3>
+          <p>Hiçbir sayının kendi büyüklüğü içinde uzanamayacağı hücreler kesin denizdir.</p>
+        </details>
+      </section>
+
+      <section class="panel">
+        <details>
+          <summary>Klavye ve fare</summary>
+          <ul>
+            <li>Sol tık: boş → deniz → ada işareti → boş</li>
+            <li>Sağ tık: ters sırada ilerler</li>
+            <li>Basılı tutup sürükleyerek birden çok hücre boyanır</li>
+            <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> geri al · <kbd>Ctrl</kbd>+<kbd>Y</kbd> ileri</li>
+          </ul>
+        </details>
+      </section>
+    </aside>
+  </div>
+
+  <p class="footer">Bulmacalar tarayıcında üretilir · ilerleme bu cihazda saklanır</p>
+</div>
+
+<script src="../../assets/js/common.js"></script>
+<script src="../../assets/js/games.js"></script>
+<script src="generator.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

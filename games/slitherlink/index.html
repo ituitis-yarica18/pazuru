@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slitherlink — Pazuru</title>
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <a class="brand" href="../../index.html">
+      <span class="logo">◧</span>
+      <span>Pazuru<small>← koleksiyona dön</small></span>
+    </a>
+    <span class="tag live">Slitherlink · çit bulmacası</span>
+  </header>
+
+  <nav class="gamebar" data-root="../../" data-active="slitherlink"></nav>
+
+  <section class="panel controls">
+    <div class="field">
+      <label for="size">Izgara</label>
+      <select id="size">
+        <option value="5">5 × 5</option>
+        <option value="7" selected>7 × 7</option>
+        <option value="10">10 × 10</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="difficulty">Zorluk</label>
+      <select id="difficulty">
+        <option value="kolay">Kolay</option>
+        <option value="orta" selected>Orta</option>
+        <option value="zor">Zor</option>
+      </select>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn primary" id="new-game">Yeni oyun</button>
+    <button class="btn" id="restart">Baştan</button>
+  </section>
+
+  <div class="layout">
+    <main>
+      <div class="stats">
+        <div class="panel stat"><div class="k">Süre</div><div class="v" id="timer">00:00</div></div>
+        <div class="panel stat"><div class="k">Çizgi</div><div class="v" id="lines">0</div></div>
+        <div class="panel stat"><div class="k">İpucu</div><div class="v" id="hints">0</div></div>
+        <div class="panel stat"><div class="k">En iyi</div><div class="v small" id="best">–</div></div>
+      </div>
+
+      <section class="panel board-wrap">
+        <svg id="board" xmlns="http://www.w3.org/2000/svg" aria-label="Slitherlink tahtası"></svg>
+
+        <p class="hint-text">
+          Kenara tıkla: boş → <b>çizgi</b> → <b>✕</b> → boş.
+          Sağ tık ters yönde ilerler.
+        </p>
+
+        <div class="actions">
+          <button class="btn" id="undo">↶ Geri al</button>
+          <button class="btn" id="redo">↷ İleri</button>
+          <button class="btn" id="clear-x">✕'leri temizle</button>
+          <button class="btn" id="check">Kontrol et</button>
+          <button class="btn" id="hint">İpucu ver</button>
+          <button class="btn" id="pause">⏸ Duraklat</button>
+          <button class="btn" id="solve">Çözümü göster</button>
+        </div>
+
+        <div class="overlay" id="overlay" hidden>
+          <div class="box" id="overlay-box"></div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="side">
+      <section class="panel">
+        <h2>Nasıl oynanır</h2>
+        <ul>
+          <li>Noktaları birleştirerek <strong>tek bir kapalı döngü</strong> çiz.</li>
+          <li>Döngü kendini kesemez, dallanamaz; ayrı bir ikinci halka olamaz.</li>
+          <li>Hücredeki sayı, o karenin <strong>dört kenarından kaçının</strong> döngüye ait olduğunu söyler.</li>
+          <li>Sayısız hücrelerin kenar sayısı serbesttir.</li>
+          <li>Tamamlanan sayılar soluklaşır; ihlal edilenler kırmızıya döner.</li>
+        </ul>
+      </section>
+
+      <section class="panel">
+        <details open>
+          <summary>Taktikler</summary>
+          <h3>Nokta kuralı</h3>
+          <p>Bir noktaya bağlanan çizgi sayısı ya <strong>0</strong> ya da <strong>2</strong>'dir. Tek çizgi açık uç, üç çizgi dallanma demektir — ikisi de yasak.</p>
+          <h3>0 ipucu</h3>
+          <p><strong>0</strong>'ın dört kenarı da kapalıdır. Hemen ✕ koy; komşu hücrelerin sayıları böylece çok daralır.</p>
+          <h3>Yan yana iki 3</h3>
+          <p>Bitişik iki <strong>3</strong> arasındaki ortak kenar kesin çizgidir; ikisinin dış uçlarındaki paralel kenarlar da döngüye girer.</p>
+          <h3>Çapraz iki 3</h3>
+          <p>Köşeleri değen iki <strong>3</strong>'ün dışa bakan köşe kenarları kesin çizgidir.</p>
+          <h3>Erken kapanma</h3>
+          <p>Bir halkayı kapatmadan önce dışarıda kalan çizgi ya da tamamlanmamış sayı var mı diye bak — döngü <em>tek</em> olmak zorunda.</p>
+        </details>
+      </section>
+
+      <section class="panel">
+        <details>
+          <summary>Klavye ve fare</summary>
+          <ul>
+            <li>Sol tık: boş → çizgi → ✕ → boş</li>
+            <li>Sağ tık: ters sırada ilerler</li>
+            <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> geri al · <kbd>Ctrl</kbd>+<kbd>Y</kbd> ileri</li>
+          </ul>
+        </details>
+      </section>
+    </aside>
+  </div>
+
+  <p class="footer">Bulmacalar tarayıcında üretilir · ilerleme bu cihazda saklanır</p>
+</div>
+
+<script src="../../assets/js/common.js"></script>
+<script src="../../assets/js/games.js"></script>
+<script src="generator.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

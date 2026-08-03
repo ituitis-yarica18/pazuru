@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hashiwokakero — Pazuru</title>
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <a class="brand" href="../../index.html">
+      <span class="logo">◧</span>
+      <span>Pazuru<small>← koleksiyona dön</small></span>
+    </a>
+    <span class="tag live">Hashiwokakero · köprüler</span>
+  </header>
+
+  <nav class="gamebar" data-root="../../" data-active="hashiwokakero"></nav>
+
+  <section class="panel controls">
+    <div class="field">
+      <label for="size">Izgara</label>
+      <select id="size">
+        <option value="7">7 × 7</option>
+        <option value="9" selected>9 × 9</option>
+        <option value="11">11 × 11</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="difficulty">Zorluk</label>
+      <select id="difficulty">
+        <option value="kolay">Kolay</option>
+        <option value="orta" selected>Orta</option>
+        <option value="zor">Zor</option>
+      </select>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn primary" id="new-game">Yeni oyun</button>
+    <button class="btn" id="restart">Baştan</button>
+  </section>
+
+  <div class="layout">
+    <main>
+      <div class="stats">
+        <div class="panel stat"><div class="k">Süre</div><div class="v" id="timer">00:00</div></div>
+        <div class="panel stat"><div class="k">Kalan ada</div><div class="v" id="left">–</div></div>
+        <div class="panel stat"><div class="k">İpucu</div><div class="v" id="hints">0</div></div>
+        <div class="panel stat"><div class="k">En iyi</div><div class="v small" id="best">–</div></div>
+      </div>
+
+      <section class="panel board-wrap">
+        <svg id="board" xmlns="http://www.w3.org/2000/svg" aria-label="Hashiwokakero tahtası"></svg>
+
+        <p class="hint-text">
+          İki ada arasına tıkla: <b>köprü yok → tek → çift → yok</b>. Sağ tık ters yönde.
+        </p>
+
+        <div class="actions">
+          <button class="btn" id="undo">↶ Geri al</button>
+          <button class="btn" id="redo">↷ İleri</button>
+          <button class="btn" id="check">Kontrol et</button>
+          <button class="btn" id="hint">İpucu ver</button>
+          <button class="btn" id="pause">⏸ Duraklat</button>
+          <button class="btn" id="solve">Çözümü göster</button>
+        </div>
+
+        <div class="overlay" id="overlay" hidden>
+          <div class="box" id="overlay-box"></div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="side">
+      <section class="panel">
+        <h2>Nasıl oynanır</h2>
+        <ul>
+          <li>Adadaki sayı, o adadan çıkan <strong>toplam köprü sayısıdır</strong>.</li>
+          <li>Köprüler yalnızca <strong>yatay veya dikey</strong> çekilir; iki ada arasında <strong>en fazla iki</strong> köprü olur.</li>
+          <li>Köprüler birbirini kesemez, başka adanın üzerinden geçemez.</li>
+          <li>Tüm adalar <strong>tek bir bağlantılı ağ</strong> oluşturmalıdır.</li>
+          <li>Sayısı tamamlanan ada yeşile döner; aşılan ada kırmızı olur.</li>
+        </ul>
+      </section>
+
+      <section class="panel">
+        <details open>
+          <summary>Taktikler</summary>
+          <h3>Kapasite hesabı</h3>
+          <p>Bir adadan en fazla 4 yöne, her yöne 2 köprü çıkabilir. <strong>8</strong> olan adanın dört yönüne de 2'şer köprü gider. <strong>7</strong> olan adanın dört yönüne de en az 1'er köprü gider.</p>
+          <h3>Kenar ve köşe adaları</h3>
+          <p>Yalnızca iki yöne bakabilen <strong>4</strong> adasının her iki yönüne 2'şer köprü zorunludur; aynı konumdaki <strong>3</strong> adasından her iki yöne en az 1'er köprü çıkar.</p>
+          <h3>"1"lerin tuzağı</h3>
+          <p>Yan yana iki <strong>1</strong> arasına köprü çekilirse o ikili ana ağdan kopar — başka ada varsa bu köprü çekilemez.</p>
+          <h3>Ağı bölme</h3>
+          <p>Bir köprü grubunu erken kapatıp kalan adaları dışarıda bırakan seçenekler elenir; ağ sonunda tek parça olmalıdır.</p>
+        </details>
+      </section>
+
+      <section class="panel">
+        <details>
+          <summary>Klavye ve fare</summary>
+          <ul>
+            <li>Sol tık: köprü yok → tek → çift → yok</li>
+            <li>Sağ tık: ters sırada ilerler</li>
+            <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> geri al · <kbd>Ctrl</kbd>+<kbd>Y</kbd> ileri</li>
+          </ul>
+        </details>
+      </section>
+    </aside>
+  </div>
+
+  <p class="footer">Bulmacalar tarayıcında üretilir · ilerleme bu cihazda saklanır</p>
+</div>
+
+<script src="../../assets/js/common.js"></script>
+<script src="../../assets/js/games.js"></script>
+<script src="generator.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pazuru — Mantık Bulmacaları</title>
+<link rel="stylesheet" href="assets/css/base.css">
+<style>
+  .hero { padding: 26px 24px; margin-bottom: 22px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 14px;
+  }
+  .card {
+    display: block;
+    padding: 18px;
+    color: inherit;
+    transition: transform 0.15s, border-color 0.15s;
+  }
+  a.card:hover { text-decoration: none; transform: translateY(-2px); border-color: #3c5a78; }
+  .card .head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .card h2 { margin: 0; font-size: 17px; }
+  .card p { color: var(--muted); font-size: 13.5px; margin: 0; }
+  .card.soon { opacity: 0.6; border-style: dashed; }
+  .card .glyph {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+    display: block;
+  }
+  .card.soon .glyph { color: var(--muted); }
+  .note { margin-top: 24px; padding: 16px 18px; font-size: 13.5px; color: var(--muted); }
+  .note strong { color: var(--text); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="logo">◧</span>
+      <span>Pazuru<small>mantık bulmacaları koleksiyonu</small></span>
+    </a>
+    <span class="tag" id="ready-count"></span>
+  </header>
+
+  <nav class="gamebar" data-root="" data-active=""></nav>
+
+  <section class="panel hero">
+    <h1>Bulmaca koleksiyonu</h1>
+    <p class="lead">
+      Kağıt-kalem mantık bulmacalarının tarayıcıda oynanabilir hâli. Her oyun kendi başına
+      çalışıyor; set tamamlandığında altısı tek bir birleşik oyunda toplanacak.
+      Üstteki bardan oyunlar arasında geçebilirsin.
+    </p>
+  </section>
+
+  <div class="grid" id="cards"></div>
+
+  <section class="panel note">
+    <strong>Sonraki adım:</strong> 6 oyun tamamlandığında ortak bir kabuk altında birleştirilecek —
+    tek ilerleme kaydı, ortak zorluk seviyesi ve oyundan oyuna geçilen tek bir akış.
+    Bu yüzden her oyun <code>games/&lt;oyun-adı&gt;/</code> altında, ortak
+    <code>assets/</code> katmanını kullanarak yazılıyor.
+  </section>
+
+  <p class="footer">Pazuru · kurulum gerekmez, tamamı tarayıcıda çalışır</p>
+</div>
+
+<script src="assets/js/common.js"></script>
+<script src="assets/js/games.js"></script>
+<script>
+(function () {
+  var games = window.PazuruGames.list;
+  var ready = games.filter(function (g) { return g.ready; }).length;
+  document.getElementById('ready-count').textContent = games.length + ' oyunluk set · ' + ready + '/' + games.length + ' hazır';
+
+  document.getElementById('cards').innerHTML = games.map(function (g) {
+    var inner =
+      '<div class="head"><h2>' + g.name + '</h2>' +
+      '<span class="tag' + (g.ready ? ' live">Oynanabilir' : '">Yakında') + '</span></div>' +
+      '<span class="glyph">' + g.glyph + '</span>' +
+      '<p>' + g.desc + '</p>';
+    return g.ready
+      ? '<a class="panel card" href="' + window.PazuruGames.pathTo(g, '') + '">' + inner + '</a>'
+      : '<div class="panel card soon">' + inner + '</div>';
+  }).join('');
+})();
+</script>
+</body>
+</html>
