@@ -17,14 +17,19 @@
 (function (global) {
   'use strict';
 
+  // Tohumlanabilir kaynak: kampanya/günlük görev aynı bulmacayı üretebilsin diye.
+  // rng.js yoksa (ör. Node testleri) Math.random'a düşer.
+  var rand = (global.Pazuru && global.Pazuru.random) ? global.Pazuru.random : Math.random;
+
+
   function shuffle(a) {
     for (var i = a.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
+      var j = Math.floor(rand() * (i + 1));
       var t = a[i]; a[i] = a[j]; a[j] = t;
     }
     return a;
   }
-  function randInt(k) { return Math.floor(Math.random() * k); }
+  function randInt(k) { return Math.floor(rand() * k); }
 
   /* ------------------------------------------------------------------- bit küme */
 
@@ -384,11 +389,13 @@
    * Tek çözümlü bir Nurikabe üretir.
    * @param {number} n           ızgara boyu (5 / 7 / 9)
    * @param {string} difficulty  'kolay' | 'orta' | 'zor'
-   * @param {number} [budgetMs]
+   * @param {number} [maxTries] en fazla kaç yerleşim denensin
+   * Deneme sayısı SAATE değil SAYACA bağlıdır: aynı tohum yavaş bir bilgisayarda da
+   * aynı bulmacayı vermek zorunda (kampanya/günlük içerik her cihazda aynı olmalı).
    */
-  function generate(n, difficulty, budgetMs) {
+  function generate(n, difficulty, maxTries) {
     var cfg = DIFFICULTY[difficulty] || DIFFICULTY.orta;
-    var deadline = Date.now() + (budgetMs || 8000);
+    var tries = maxTries || 1500;
     var size = n * n;
     // 9×9'da 4 hücrelik ada tek çözüm vermiyor (ölçüldü) — orada tavan 3.
     var maxIsland = Math.min(cfg.maxIsland, n >= 9 ? 3 : cfg.maxIsland);
@@ -415,9 +422,11 @@
       return countSolutions(puzzle, 2) === 1 ? puzzle : null;
     }
 
-    // Bütçe içinde tek çözümlü adaylar toplanır, sonra zorluk tercihine göre seçilir.
+    // Sabit sayıda deneme içinde tek çözümlü adaylar toplanır, sonra zorluk
+    // tercihine göre seçilir. Sayaç sınırı saat yerine kullanılır ki havuz her
+    // cihazda AYNI adaylardan oluşsun.
     var pool = [];
-    while (Date.now() < deadline && pool.length < cfg.pool) {
+    for (var t = 0; t < tries && pool.length < cfg.pool; t++) {
       var p = attempt(maxIsland, seedRatio);
       if (p) pool.push(p);
     }
@@ -431,10 +440,15 @@
     }
     if (!pool.length) return null;
 
+    // Sıralama tam olmalı: eşitlikte ipucu dizisine göre kırılır, böylece sonuç
+    // motorun sort kararlılığına bağlı kalmaz.
     pool.sort(function (a, b) {
-      return cfg.prefer === 'few' ? a.islandCount - b.islandCount
-           : cfg.prefer === 'many' ? b.islandCount - a.islandCount
-           : 0;
+      var d = cfg.prefer === 'few' ? a.islandCount - b.islandCount
+            : cfg.prefer === 'many' ? b.islandCount - a.islandCount
+            : 0;
+      if (d) return d;
+      var ka = a.clues.join(','), kb = b.clues.join(',');
+      return ka < kb ? -1 : (ka > kb ? 1 : 0);
     });
     return pool[0];
   }

@@ -66,11 +66,14 @@
 
   function el(id) { return document.getElementById(id); }
 
-  global.Pazuru = {
+  // rng.js / session.js da aynı ada yazdığı için üzerine değil, içine eklenir.
+  var api = {
     shuffle: shuffle,
     formatTime: formatTime,
     store: store,
     Stopwatch: Stopwatch,
     el: el
   };
+  global.Pazuru = global.Pazuru || {};
+  for (var k in api) if (api.hasOwnProperty(k)) global.Pazuru[k] = api[k];
 })(window);

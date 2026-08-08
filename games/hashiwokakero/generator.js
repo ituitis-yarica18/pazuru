@@ -16,14 +16,19 @@
 (function (global) {
   'use strict';
 
+  // Tohumlanabilir kaynak: kampanya/günlük görev aynı bulmacayı üretebilsin diye.
+  // rng.js yoksa (ör. Node testleri) Math.random'a düşer.
+  var rand = (global.Pazuru && global.Pazuru.random) ? global.Pazuru.random : Math.random;
+
+
   function shuffle(a) {
     for (var i = a.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
+      var j = Math.floor(rand() * (i + 1));
       var t = a[i]; a[i] = a[j]; a[j] = t;
     }
     return a;
   }
-  function randInt(k) { return Math.floor(Math.random() * k); }
+  function randInt(k) { return Math.floor(rand() * k); }
 
   var DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
 
@@ -302,7 +307,7 @@
         var src = islands[from];
         if (src.deg >= 8) continue;
 
-        var count = (Math.random() < doubleProb ? 2 : 1);
+        var count = (rand() < doubleProb ? 2 : 1);
         if (src.deg + count > 8) count = 1;
 
         var dirs = shuffle(DIRS.slice());
@@ -345,7 +350,7 @@
     bridges.forEach(function (br) { used[Math.min(br.a, br.b) + ':' + Math.max(br.a, br.b)] = br; });
 
     shuffle(topo.edges.map(function (e, ei) { return ei; })).forEach(function (ei) {
-      if (Math.random() > extraProb) return;
+      if (rand() > extraProb) return;
       var e = topo.edges[ei];
       var key = Math.min(e.a, e.b) + ':' + Math.max(e.a, e.b);
       var existing = used[key];
@@ -389,15 +394,17 @@
    * Tek çözümlü bir Hashiwokakero üretir.
    * @param {number} n           ızgara boyu (7 / 9 / 11)
    * @param {string} difficulty  'kolay' | 'orta' | 'zor'
-   * @param {number} [budgetMs]
+   * @param {number} [maxTries] en fazla kaç yerleşim denensin
+   * Deneme sayısı SAATE değil SAYACA bağlıdır: aynı tohum yavaş bir bilgisayarda da
+   * aynı bulmacayı vermek zorunda (kampanya/günlük içerik her cihazda aynı olmalı).
    */
-  function generate(n, difficulty, budgetMs) {
+  function generate(n, difficulty, maxTries) {
     var cfg = DIFFICULTY[difficulty] || DIFFICULTY.orta;
-    var deadline = Date.now() + (budgetMs || 8000);
+    var tries = maxTries || 3000;
     var target = Math.max(4, Math.round(n * n * cfg.density));
     var fallback = null;
 
-    while (Date.now() < deadline) {
+    for (var attempt = 0; attempt < tries; attempt++) {
       var net = buildNetwork(n, target, cfg.double, cfg.extra);
       if (!net || net.islands.length < 4) continue;
 

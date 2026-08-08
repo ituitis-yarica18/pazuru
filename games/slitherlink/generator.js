@@ -22,9 +22,14 @@
 (function (global) {
   'use strict';
 
+  // Tohumlanabilir kaynak: kampanya/günlük görev aynı bulmacayı üretebilsin diye.
+  // rng.js yoksa (ör. Node testleri) Math.random'a düşer.
+  var rand = (global.Pazuru && global.Pazuru.random) ? global.Pazuru.random : Math.random;
+
+
   function shuffle(a) {
     for (var i = a.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
+      var j = Math.floor(rand() * (i + 1));
       var t = a[i]; a[i] = a[j]; a[j] = t;
     }
     return a;
@@ -442,16 +447,18 @@
    * Tek çözümlü bir Slitherlink üretir.
    * @param {number} rows        hücre satırı (5 / 7 / 10)
    * @param {string} difficulty  'kolay' | 'orta' | 'zor'
-   * @param {number} [budgetMs]
+   * @param {number} [maxTries] en fazla kaç döngü denensin
+   * Deneme sayısı SAATE değil SAYACA bağlıdır: aynı tohum yavaş bir bilgisayarda da
+   * aynı bulmacayı vermek zorunda (kampanya/günlük içerik her cihazda aynı olmalı).
    */
-  function generate(rows, difficulty, budgetMs) {
+  function generate(rows, difficulty, maxTries) {
     var cols = rows;
     var cfg = DIFFICULTY[difficulty] || DIFFICULTY.orta;
     var topo = buildTopology(rows, cols);
-    var deadline = Date.now() + (budgetMs || 10000);
+    var tries = maxTries || 800;
     var fallback = null;
 
-    while (Date.now() < deadline) {
+    for (var attempt = 0; attempt < tries; attempt++) {
       var inside = growRegion(rows, cols, cfg.ratio);
       if (!inside) continue;
 
@@ -466,7 +473,7 @@
       // Yayılım her kenarı belirleyebiliyorsa çözüm zaten tektir (yayılım bir
       // çözümde geçen değeri elemez), o yüzden burada pahalı sayıma gerek yok.
       for (k = 0; k < order.length; k++) {
-        if (remaining <= target || Date.now() > deadline) break;
+        if (remaining <= target) break;
         i = order[k]; v = clues[i];
         clues[i] = -1;
         if (!solvableByLogic(topo, clues)) clues[i] = v;
@@ -478,9 +485,8 @@
       // ızgarada saniyeler sürebilir) deneme sayısı sınırlanır.
       if (cfg.deepTrim) {
         shuffle(order);
-        var tries = Math.min(order.length, Math.round(400 / rows));
-        for (k = 0; k < tries; k++) {
-          if (Date.now() > deadline) break;
+        var trimTries = Math.min(order.length, Math.round(400 / rows));
+        for (k = 0; k < trimTries; k++) {
           i = order[k];
           if (clues[i] < 0) continue;
           v = clues[i];

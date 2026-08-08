@@ -7,6 +7,11 @@
 (function (global) {
   'use strict';
 
+  // Tohumlanabilir kaynak: kampanya/günlük görev aynı bulmacayı üretebilsin diye.
+  // rng.js yoksa (ör. Node testleri) Math.random'a düşer.
+  var rand = (global.Pazuru && global.Pazuru.random) ? global.Pazuru.random : Math.random;
+
+
   function bit(v) { return 1 << (v - 1); }
   function popcount(m) { var c = 0; while (m) { m &= m - 1; c++; } return c; }
   function minVal(m) { return 32 - Math.clz32(m & -m); }   // en küçük aday değer
@@ -14,7 +19,7 @@
 
   function shuffle(a) {
     for (var i = a.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
+      var j = Math.floor(rand() * (i + 1));
       var t = a[i]; a[i] = a[j]; a[j] = t;
     }
     return a;

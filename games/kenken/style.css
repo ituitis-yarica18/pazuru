@@ -1,26 +1,6 @@
 /* KenKen'e özgü stiller. Ortak katman: ../../assets/css/base.css */
 
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  gap: 20px;
-  align-items: start;
-}
-@media (max-width: 880px) {
-  .layout { grid-template-columns: minmax(0, 1fr); }
-}
-
-.controls {
-  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px;
-  padding: 14px 16px; margin-bottom: 16px;
-}
-.controls .spacer { flex: 1 1 auto; }
-
-.stats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-.stat { flex: 1 1 100px; padding: 10px 12px; text-align: center; }
-.stat .k { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.9px; color: var(--muted); }
-.stat .v { font-size: 20px; font-variant-numeric: tabular-nums; font-family: var(--mono); }
-.stat .v.small { font-size: 15px; font-family: var(--font); }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); }
 
 /* ------------------------------------------------------------------------ tahta */
 
@@ -114,45 +94,6 @@
 .pad button.erase { width: auto; padding: 0 14px; font-family: var(--font); font-size: 14px; }
 
 .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-
-/* --------------------------------------------------------------------- yan panel */
-
-.side { display: flex; flex-direction: column; gap: 16px; }
-.side .panel { padding: 16px 18px; }
-.side h2 { font-size: 15px; }
-.side h3 { font-size: 13.5px; margin: 12px 0 4px; }
-.side p, .side li { font-size: 13.5px; color: var(--muted); }
-.side ul { margin: 0; padding-left: 18px; }
-.side li { margin-bottom: 6px; }
-.side code, .side kbd {
-  font-family: var(--mono); font-size: 12px;
-  background: #0f151c; border: 1px solid var(--line-soft);
-  border-radius: 5px; padding: 1px 5px; color: var(--text);
-}
-
-#cage-info .none { font-size: 13.5px; color: var(--muted); }
-.cage-head {
-  display: flex; align-items: baseline; gap: 8px;
-  font-size: 13px; color: var(--muted); margin-bottom: 8px;
-}
-.cage-head b { color: var(--text); font-family: var(--mono); font-size: 19px; }
-.opt-list { display: flex; flex-wrap: wrap; gap: 5px; }
-.opt {
-  font-family: var(--mono); font-size: 12px;
-  padding: 3px 7px; border-radius: 6px;
-  background: #0f151c; border: 1px solid var(--line-soft); color: var(--muted);
-}
-.opt.only { border-color: #35618c; color: #cfe8ff; background: var(--accent-dim); }
-.opt-more { font-size: 12px; color: var(--muted); align-self: center; }
-
-details summary {
-  cursor: pointer; list-style: none; font-weight: 600; font-size: 15px;
-  display: flex; justify-content: space-between; align-items: center;
-}
-details summary::-webkit-details-marker { display: none; }
-details summary::after { content: '＋'; color: var(--muted); font-weight: 400; }
-details[open] summary::after { content: '－'; }
-details[open] summary { margin-bottom: 10px; }
 
 /* ----------------------------------------------------------------- kaplama/modal */
 

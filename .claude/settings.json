@@ -16,7 +16,21 @@
       "Bash(node test-hashi.js)",
       "PowerShell(Start-Process \"c:\\\\Users\\\\yarica18\\\\Desktop\\\\pazuru\\\\pazuru\\\\index.html\")",
       "PowerShell(Start-Process \"c:\\\\Users\\\\yarica18\\\\Desktop\\\\pazuru\\\\pazuru\\\\games\\\\nurikabe\\\\index.html\")",
-      "PowerShell(Start-Process \"c:\\\\Users\\\\yarica18\\\\Desktop\\\\pazuru\\\\pazuru\\\\games\\\\hashiwokakero\\\\index.html\")"
+      "PowerShell(Start-Process \"c:\\\\Users\\\\yarica18\\\\Desktop\\\\pazuru\\\\pazuru\\\\games\\\\hashiwokakero\\\\index.html\")",
+      "Bash(node test-seed.js)",
+      "Bash(node --check assets/js/progress.js)",
+      "Bash(node --check assets/js/session.js)",
+      "Bash(node --check assets/js/rng.js)",
+      "Bash(node test-progress.js)",
+      "Bash(node test-e2e.js)",
+      "PowerShell(Start-Process \"c:\\\\Users\\\\yarica18\\\\Desktop\\\\pazuru\\\\pazuru\\\\campaign.html\")",
+      "PowerShell(Start-Process \"c:\\\\Users\\\\yarica18\\\\Desktop\\\\pazuru\\\\pazuru\\\\daily.html\")",
+      "PowerShell(Start-Process \"c:\\\\Users\\\\yarica18\\\\Desktop\\\\pazuru\\\\pazuru\\\\games\\\\futoshiki\\\\index.html?mode=campaign&level=1\")",
+      "Bash(sed -i 's/, 8000\\)/\\)/g; s/, BUDGET\\)/\\)/g; s/^const BUDGET.*$//' test-e2e.js test-seed.js)",
+      "Bash(node tools/fingerprint.js 2026-08-14)",
+      "Bash(node test-machine.js)",
+      "Bash(python \"C:/Users/yarica18/AppData/Local/Temp/claude/c--Users-yarica18-Desktop-pazuru-pazuru/c61f3dc4-0181-44f7-b1a6-16e45cccb033/scratchpad/patch-html.py\")",
+      "Bash(node test-economy.js)"
     ]
   }
 }

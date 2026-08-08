@@ -19,12 +19,17 @@
 (function (global) {
   'use strict';
 
+  // Tohumlanabilir kaynak: kampanya/günlük görev aynı bulmacayı üretebilsin diye.
+  // rng.js yoksa (ör. Node testleri) Math.random'a düşer.
+  var rand = (global.Pazuru && global.Pazuru.random) ? global.Pazuru.random : Math.random;
+
+
   var ALL = 0x1FF; // 1..9
 
   function bitOf(d) { return 1 << (d - 1); }
   function digitOf(b) { return 32 - Math.clz32(b); }
   function popcount(m) { var c = 0; while (m) { m &= m - 1; c++; } return c; }
-  function randInt(n) { return Math.floor(Math.random() * n); }
+  function randInt(n) { return Math.floor(rand() * n); }
 
   /* --------------------------------------------------- toplam kombinasyonları */
 
@@ -295,7 +300,7 @@
     var cells = new Int8Array(rows * cols);
     var r, c, i;
     for (r = 1; r < rows; r++) {
-      for (c = 1; c < cols; c++) cells[r * cols + c] = Math.random() < density ? 0 : 1;
+      for (c = 1; c < cols; c++) cells[r * cols + c] = rand() < density ? 0 : 1;
     }
 
     for (var guard = 0; guard < 80; guard++) {
@@ -336,7 +341,7 @@
    * ittiği rakamlar önce denenir. Böylece az kombinasyonlu toplamlar oluşur.
    */
   function biasedFill(cells, runs, total, hOf, vOf, jitter) {
-    var pol = runs.map(function () { return Math.random() < 0.5 ? -1 : 1; });
+    var pol = runs.map(function () { return rand() < 0.5 ? -1 : 1; });
     var whites = [];
     for (var i = 0; i < total; i++) if (cells[i]) whites.push(i);
     var used = new Int32Array(runs.length);
@@ -350,9 +355,10 @@
       while (avail) { var b = avail & -avail; opts.push(b); avail ^= b; }
       var p = pol[hr] + pol[vr];
       var scored = opts.map(function (b) {
-        return { b: b, s: -p * digitOf(b) + jitter * (Math.random() - 0.5) * 9 };
+        return { b: b, s: -p * digitOf(b) + jitter * (rand() - 0.5) * 9 };
       });
-      scored.sort(function (x, y) { return x.s - y.s; });
+      // Eşitlikte rakama göre kırılır: sonuç motorun sort kararlılığına bağlı kalmasın.
+      scored.sort(function (x, y) { return (x.s - y.s) || (digitOf(x.b) - digitOf(y.b)); });
       for (var o = 0; o < scored.length; o++) {
         var b2 = scored[o].b;
         used[hr] |= b2; used[vr] |= b2; val[idx] = digitOf(b2);
@@ -493,29 +499,48 @@
     return null;
   }
 
-  function createJob(rows, difficulty) {
+  /**
+   * @param {number} [maxSteps] işin toplam tırmanma hamlesi üst sınırı.
+   *   Saat yerine SAYAÇ kullanılır: aynı tohum yavaş bir bilgisayarda da aynı
+   *   bulmacayı vermek zorunda (kampanya/günlük içerik her cihazda aynı olmalı).
+   *   Dilimleme yalnızca ne zaman ara verileceğini belirler, hamle sırasını değil.
+   */
+  function createJob(rows, difficulty, maxSteps) {
     return {
       rows: rows, cols: rows, difficulty: difficulty,
       cfg: DIFFICULTY[difficulty] || DIFFICULTY.orta,
       minWhite: Math.round((rows - 1) * (rows - 1) * 0.40),
-      ctx: null, fallback: null, spentMs: 0
+      ctx: null, fallback: null,
+      steps: 0, maxSteps: maxSteps || 400000,
+      done: false
     };
   }
 
-  /** İş üzerinde en fazla sliceMs kadar çalışır; hazırsa bulmacayı, değilse null döner. */
+  function jobExhausted(job) { return job.done || job.steps >= job.maxSteps; }
+
+  /**
+   * İş üzerinde en fazla sliceMs kadar çalışır; hazırsa bulmacayı döner.
+   * Hamle bütçesi bitmişse eldeki en iyi tek çözümlü bulmacayı verir.
+   */
   function tick(job, sliceMs) {
     var slice = sliceMs || 60;
     var deadline = Date.now() + slice;
+
     while (Date.now() < deadline) {
+      if (jobExhausted(job)) {
+        job.done = true;
+        return settle(job);
+      }
       if (!job.ctx) {
         job.ctx = newAttempt(job);
+        job.steps++;
         if (!job.ctx) continue;
       }
+      job.steps++;
       var res = stepAttempt(job, job.ctx);
-      if (res) { job.spentMs += slice; return finish(res); }
+      if (res) { job.done = true; return finish(res); }
       if (job.ctx.stuck >= 400) job.ctx = null;         // platoda takıldı → baştan
     }
-    job.spentMs += slice;
     return null;
   }
 
@@ -527,18 +552,22 @@
    * Dönen bulmaca daima tahminsiz çözülebilir.
    * @param {number} rows        ipucu satırı dahil toplam satır/sütun (8 / 10 / 12)
    * @param {string} difficulty  'kolay' | 'orta' | 'zor'
-   * @param {number} [budgetMs]  üst süre sınırı
+   * @param {number} [maxSteps]  hamle üst sınırı
    */
-  function generate(rows, difficulty, budgetMs) {
-    var job = createJob(rows, difficulty);
-    var t0 = Date.now(), budget = budgetMs || 10000;
-    while (Date.now() - t0 < budget) {
-      var p = tick(job, 50);
-      if (p) return p;
+  function generate(rows, difficulty, maxSteps) {
+    var job = createJob(rows, difficulty, maxSteps);
+    while (!jobExhausted(job)) {
+      if (!job.ctx) {
+        job.ctx = newAttempt(job);
+        job.steps++;
+        if (!job.ctx) continue;
+      }
+      job.steps++;
+      var res = stepAttempt(job, job.ctx);
+      if (res) return finish(res);
+      if (job.ctx.stuck >= 400) job.ctx = null;
     }
-    var f = settle(job);
-    if (f) return f;
-    return rows > 8 ? generate(8, difficulty, 5000) : generate(8, 'kolay', 5000);
+    return settle(job);
   }
 
   function snapshot(puzzle) {

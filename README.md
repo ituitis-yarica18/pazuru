@@ -6,9 +6,24 @@ Tarayıcıda oynanan mantık bulmacaları koleksiyonu. Kurulum, paket veya derle
 ## Çalıştırma
 
 ```
-index.html            → koleksiyon sayfası
-games/<oyun>/         → tek tek oyunlar
+index.html            → ana sayfa (iki mod)
+campaign.html         → kampanya: 6 tür × 30 seviye
+daily.html            → günlük görev takvimi
+games/<oyun>/         → oyun sayfaları (yalnızca mod bağlantılarından açılır)
 ```
+
+> Oyun sayfalarına doğrudan girilmez; kampanya/günlük bağlantıları sorgu parametresi
+> kullanır (`...?mode=campaign&level=7`). Modsuz açılan bir oyun sayfası yönlendirme
+> ekranı gösterir.
+
+İçeriğin her cihazda aynı olduğunu doğrulamak için:
+
+```
+node tools/fingerprint.js            # kampanya + bugünün seti
+node tools/fingerprint.js 2026-08-14 # belirli bir gün
+```
+
+Son satırdaki **TOPLAM ÖZET** iki bilgisayarda aynıysa bulmacalar birebir aynıdır.
 
 İstersen basit bir sunucuyla da açabilirsin:
 
@@ -29,36 +44,184 @@ python -m http.server 8000
 | 5 | Nurikabe      | Oynanabilir |
 | 6 | Hashiwokakero | Oynanabilir |
 
-Altı oyun da hazır. Sıradaki adım hepsini ortak bir kabuk altında tek bir oyun olarak birleştirmek.
-Bu yüzden her oyun `games/<oyun-adı>/` klasöründe kendi başına çalışacak şekilde,
-ortak `assets/` katmanını (tema değişkenleri, `Pazuru.store`, `Pazuru.Stopwatch`) kullanarak yazılıyor.
+Altı tür de hazır ve **Kampanya** ile **Günlük Görev** modları altında tek bir oyunda
+birleşti. Her tür `games/<tür-adı>/` klasöründe kendi kodunu taşır; ortak `assets/` katmanı
+(tema, `Pazuru.store`, `Pazuru.Stopwatch`, tohumlu rastgelelik, ilerleme ve oturum)
+üstlerinde durur. Tür kataloğu tek dosyadadır: `assets/js/games.js`.
 
-Her sayfanın üstündeki geçiş barı `assets/js/games.js` içindeki tek katalogdan üretilir —
-yeni bir oyun eklerken oradaki kaydı `ready: true` yapmak yeterli; hem bar hem de
-koleksiyon sayfasındaki kart kendiliğinden görünür.
+## Oynanış modları
+
+Oyuncuya iki mod sunulur; **serbest (rastgele) oyun yoktur**. Üst bar yalnızca bu ikisini
+taşır, her bulmacaya biri üzerinden girilir.
+
+### Kampanya
+
+Her tür için **birbirinden bağımsız 30 seviyelik bir yol**. Bir türdeki ilerleme diğerlerini
+etkilemez; tür içinde seviyeler sırayla açılır (seviye N, N−1 tamamlanınca).
+
+Zorluk eğrisi hiçbir yerde geriye düşmez: ızgara boyu hiç küçülmez, aynı boyut içinde
+kolay → orta → zor yükselir ve **"kolay" yalnızca en küçük ızgarada** öğretici basamak olarak
+bulunur — sonraki boyutlar doğrudan **orta**'dan başlar. Böylece "4×4 zor bitti, şimdi
+5×5 kolay" geri düşüşü yaşanmaz. İlk seviye en küçük + kolay, son seviye en büyük + zor.
+
+Tamamlanan seviyeler tekrar oynanabilir; süre yalnızca iyileştirildiğinde güncellenir.
+
+### Günlük görev
+
+Takvim görünümü. Her gün **6 türden birer bulmaca** açılır ve istenen sırayla çözülür.
+
+**Zorluk kuralı:** her gün 6 türden **rastgele 3'ü zor, 3'ü orta** olur; günlük görevlerde
+kolay seviye bulunmaz. Hangi üçünün zor olacağı tarihten türetilen bağımsız bir üreticiyle
+karılır — rastgeledir ama her cihazda aynıdır (ölçüm: 30 günde 17 farklı "zor üçlüsü").
+Izgara boyu ayrıca ay gününe ve türe göre döner ki günün 6 bulmacası birbirine benzemesin.
+
+Geçmiş günler açık kalır (yarım gün sonradan tamamlanabilir), gelecek günler kilitlidir.
+Kesintisiz tamamlanan gün sayısı seri olarak gösterilir.
+
+## Bulmacalar neden her cihazda aynı
+
+Bu, tasarımın temel kuralı: **aynı seviye ve aynı gün, hangi bilgisayarda açılırsa açılsın
+birebir aynı tahtayı verir.** Bulmacalar depolanmaz, türetilir:
+
+1. **Tohum.** Her `(tür, seviye)` ve `(tür, tarih)` çifti tek bir tohuma karşılık gelir
+   (ör. `pazuru:daily:kakuro:2026-08-14`).
+2. **Tek rastgelelik kaynağı.** Üreteçler `Math.random` çağırmaz; hepsi `Pazuru.random`
+   üzerinden çalışır (`assets/js/rng.js`, mulberry32 + metin karması). Aynı tohum → aynı dizi.
+3. **Saat yok, sayaç var.** Üretim sınırları milisaniye değil **deneme/hamle sayısı**
+   cinsindendir. Yavaş bir bilgisayar daha uzun sürer ama **aynı** bulmacayı bulur.
+   (Bu, ilk sürümdeki gerçek bir kusurdu: saat bütçeli döngüler yavaş makinede farklı
+   bulmaca üretirdi.)
+4. **Sıralamalar tam.** Karşılaştırıcılar eşitlik durumunu da kırar, böylece sonuç motorun
+   `sort` kararlılığına bağlı kalmaz.
+5. **Dilimleme zararsız.** Kakuro büyük ızgarada üretimi parçalara böler; dilim boyu yalnızca
+   ne zaman ara verileceğini belirler, hamle sırasını değil. Test edildi: 1 ms, 3 ms, 40 ms ve
+   5000 ms dilimlerle ve senkron üretimle sonuç aynı.
+
+Cihaza özel olan tek şey ilerlemedir (hangi seviyeler bitti, süreler) ve o da içeriği etkilemez.
+
+`tools/fingerprint.js` bunu doğrular: kampanya seviyelerinin ve günün setinin özetlerini
+yazdırır, son satırdaki toplam özet iki makinede karşılaştırılabilir.
+
+### Mod bağlantısı
+
+Oyun sayfaları moda URL ile girer:
+
+```
+games/futoshiki/index.html?mode=campaign&level=7
+games/kakuro/index.html?mode=daily&date=2026-08-14
+```
+
+`assets/js/session.js` adresi çözer, tohumu kurar, üstteki bilgi şeridini basar ve bitişte
+ilerlemeyi kaydeder. Mod bilgisi yoksa yönlendirme ekranı basar ve `game.js` hiç kurulmaz.
+Bulmaca sabit olduğu için sayfada boyut/zorluk seçimi ya da "yeni oyun" yoktur — "Baştan"
+aynı bulmacayı sıfırlar.
+
+Ölçülen üretim süreleri: kampanya seviyelerinde 0–1,1 sn (en yavaşı 12×12 Kakuro), günün
+6'lı seti toplam 33 ms – 0,4 sn.
+
+## Coin ekonomisi ve ipuçları
+
+Her iki modda da bölüm bitirmek coin kazandırır; coin'ler ipucu almak için harcanır.
+
+**Kazanma**
+
+| Kaynak | Miktar |
+| :--- | :--- |
+| Kampanyada seviye tamamlama | 10 🪙 |
+| Günlük görevde bulmaca çözme | 10 🪙 |
+| Günün 6'sını da bitirme | +60 🪙 bonus (gün toplamı 120) |
+| Yeni oyuncu başlangıcı | 100 🪙 |
+
+Ödüller yalnızca **ilk bitirişte** verilir; tamamlanmış bir bölümü tekrar oynamak coin
+üretmez (yoksa kolay bir seviye döngüye alınıp sınırsız coin basılabilirdi). Seviye sonu
+ekranındaki **📺 Reklam İzle (2× Kazanç)** düğmesi ödülü bir kez daha ekler — reklam
+entegrasyonu henüz yok, düğme şimdilik akışı simüle ediyor.
+
+**Harcama — üç kademeli ipucu**
+
+| İpucu | Fiyat | Ne yapar |
+| :--- | :--- | :--- |
+| 🎲 Rastgele kare göster | 10 🪙 | Doğru bir kareyi/kenarı açar |
+| ✓ Şu anki durumu kontrol et | 20 🪙 | Kaç doğru, kaç yanlış, kaç boş |
+| 🎯 Seçili yeri göster | 30 🪙 | Gösterilen yerin doğrusunu açar |
+
+Üçüncü kademe "önce bas, sonra tahtada yeri tıkla" şeklinde çalışır: coin ancak geçerli bir
+hedef seçilince düşer, yanlışlıkla harcama olmaz. Her tür kendi tahta anlamını bilir ve
+`hints.js`'e yalnızca dört kanca verir (`playable`, `revealRandom`, `status`, `revealAt`).
+
+Eski ücretsiz "İpucu ver" ve "Kontrol et" düğmeleri kaldırıldı.
+
+## Arayüz düzeni
+
+Üstteki ayrı kontrol barı yok; tüm araçlar tahtanın altında tek sırada:
+
+```
+                                       ┌ süre çipi (tahtanın sağ üst köşesi)
+[ tahta ]
+[↶ Geri al] [↷ İleri] [⏸ Duraklat] [🗑️ Baştan] [ℹ️ Kurallar]
+             ┌──────── İpucu dükkânı ────────┐  🪙 bakiye
+             [🎲 10] [✓ 20] [🎯 30]
+```
+
+**🗑️ Baştan** tahtadaki tüm hamleleri temizler (bulmaca sabit olduğu için "yeni oyun" yok).
+
+Kurallar tahtanın yanında sabit metin olarak durmuyor: **ℹ️ Kurallar** düğmesi bir modal
+açar (kurallar + taktikler + kontroller). Bir tür ilk kez açıldığında modal kendiliğinden gelir.
+
+**Ekranda bilinçli olarak bulunmayanlar:**
+
+- **"Çözümü göster" yok** — pes etme düğmesi kaldırıldı; takılan oyuncu ipucu dükkânını
+  kullanır. Böylece coin ekonomisi tek anlamlı çıkış yolu olur.
+- **Aday/olası değer panelleri yok** — Kakuro'nun kombinasyon listesi ve KenKen'in kafes
+  kümeleri kaldırıldı; bu bilgiyi isteyen ücretli ipucu alır.
+- **Üst istatistik satırı yok** — "kalan hücre", "ipucu sayısı" ve "en iyi süre" göstergeleri
+  kaldırıldı. Süreler ilerleme kaydında tutuluyor ve seviye/gün ekranlarında görünüyor.
+- Yalnız kalan **süre**, üst barı kalabalıklaştırmamak için tahtanın sağ üst köşesinde
+  küçük bir çip olarak duruyor.
 
 ## Dosya düzeni
 
 ```
-index.html                     koleksiyon / oyun seçimi
-assets/css/base.css            tema değişkenleri, panel & düğme stilleri, geçiş barı
+index.html                     ana sayfa: iki mod
+campaign.html                  kampanya yolları ve seviye ızgaraları
+daily.html                     aylık takvim + günün 6 bulmacası
+assets/css/base.css            tema değişkenleri, panel & düğme, geçiş barı, oturum şeridi
 assets/js/common.js            store (localStorage), Stopwatch, formatTime
+assets/js/rng.js               tohumlanabilir rastgelelik (Pazuru.random)
+assets/js/wallet.js            coin bakiyesi, ödül ekleme/harcama, rozet
+assets/js/rules.js             tür kuralları + "i" bilgi modalı
+assets/js/hints.js             üç kademeli ipucu dükkânı (coin ile)
 assets/js/games.js             oyun kataloğu + üst geçiş barı
+assets/js/progress.js          kampanya merdivenleri, günlük set, ilerleme kaydı
+assets/js/session.js           URL modu → tohum + bilgi şeridi + ilerleme kaydı
+tools/fingerprint.js           içerik parmak izi (cihazlar arası aynılık denetimi)
 games/<oyun>/index.html        oyun sayfası
 games/<oyun>/style.css         tahtaya özgü stiller
 games/<oyun>/generator.js      üreteç + çözücü (arayüzden bağımsız, saf mantık)
 games/<oyun>/game.js           arayüz ve oyun döngüsü
 <oyun>.md                      kural ve teknik rehberi
+game_mechanics_and_mods.md     mod tasarım dokümanı (GDD)
+```
+
+### Saklanan veriler (`localStorage`)
+
+```
+pazuru.progress.campaign   { futoshiki: { "7": {time, hints, at} }, ... }
+pazuru.progress.daily      { "2026-08-07": { futoshiki: {time, hints}, ... } }
+pazuru.<tür>.state:c7      yarım kalan kampanya tahtası (seviye başına ayrı)
+pazuru.<tür>.state:d2026-08-07   yarım kalan günlük tahta (gün başına ayrı)
+pazuru.wallet              { coins, earned, spent }
+pazuru.rules.seen          kural modalının hangi türlerde gösterildiği
 ```
 
 ## Futoshiki
 
-- 4×4 – 7×7 ızgara, üç zorluk seviyesi (kolay / orta / zor).
+- 4×4 – 7×7 ızgara, üç zorluk kademesi. Boyut ve zorluk moddan gelir, oyuncu seçmez.
 - Bulmacalar tarayıcıda üretilir; her biri **tek çözümlü** olacak şekilde doğrulanır.
   - *Kolay:* bol başlangıç ipucu, fazladan eşitsizlik işareti, sadece temel eleme ile çözülür.
   - *Orta:* daha az ipucu, yine tahmin gerektirmez.
   - *Zor:* minimum ipucu; temel eleme yetmez, ileri teknik gerekir.
-- Not (kalem) modu, geri al/ileri, ipucu, kontrol, duraklat, sayaç ve en iyi süre kaydı.
+- Not (kalem) modu, geri al/ileri, duraklat, Baştan; ipuçları coin ile alınır.
 - Kural ihlalleri (satır/sütun tekrarı, ihlal edilen `<` `>` işareti) anında kırmızı gösterilir.
 - Yarım kalan oyun ve rekorlar `localStorage`'da tutulur.
 
@@ -84,8 +247,7 @@ Hücreler tek indeksle (`satır * n + sütun`), adaylar bit maskesiyle tutulur.
   - *Orta:* en fazla 6 hücrelik bloklar.
   - *Zor:* 9 hücreye kadar bloklar; temel kombinasyon tablosu yetmez, blok-içi
     eşleme ve "her seçenekte geçen rakam" çıkarımı gerekir.
-- Seçili hücrenin yatay/dikey bloklarının olası kombinasyonları yan panelde listelenir.
-- Not modu, geri al/ileri, ipucu, kontrol, duraklat, sayaç, en iyi süre, yarım kalan oyun.
+- Not modu, geri al/ileri, duraklat, Baştan, yarım kalan oyun; ipuçları coin ile alınır.
 
 ### Üretim neden böyle
 
@@ -121,8 +283,7 @@ KakuroCore.combos(len, sum)            // toplam kombinasyonları (bit maskesi)
   - *Orta:* 4 hücreye kadar kafesler, az sayıda hazır hücre.
   - *Zor:* 5 hücreye kadar kafesler, hazır hücre yok, işlemler kasten gevşek seçilir;
     temel yayılım yetmez.
-- Seçili kafesin hedefi ve olası rakam kümeleri yan panelde listelenir.
-- Not modu, geri al/ileri, ipucu, kontrol, duraklat, sayaç, en iyi süre, yarım kalan oyun.
+- Not modu, geri al/ileri, duraklat, Baştan, yarım kalan oyun; ipuçları coin ile alınır.
 
 ### Üretim ve çözüm
 
@@ -150,7 +311,7 @@ KenKenCore.applyOp(op, values)                    // '=' '+' '-' '*' '/'
 - 5×5, 7×7, 10×10 ızgara, üç zorluk. Tahta SVG olarak çizilir.
 - Kenara sol tık: boş → çizgi → ✕ → boş; sağ tık ters yönde ilerler.
 - Dallanan noktalar ve ihlal edilen sayılar anında kırmızıya döner; tamamlanan sayılar soluklaşır.
-- Geri al/ileri, ✕'leri temizle, kontrol, ipucu, duraklat, sayaç, en iyi süre, yarım kalan oyun.
+- Geri al/ileri, ✕'leri temizle, duraklat, Baştan, yarım kalan oyun; ipuçları coin ile alınır.
 - Zorluk ipucu yoğunluğu ve gereken teknikle ayarlanır:
   - *Kolay:* ipuçların ~%66'sı durur.
   - *Orta:* tahminsiz çözülebilirlik korunarak en aza indirilir.
@@ -220,7 +381,7 @@ NurikabeCore.countSolutions(puzzle, 2) // teklik kontrolü
 - 7×7, 9×9, 11×11 ızgara, üç zorluk.
 - İki ada arasına tıkla: köprü yok → tek → çift → yok; sağ tık ters yönde.
 - Sayısı tamamlanan ada yeşile, aşılan ada kırmızıya döner; kesişen köprüler kırmızı çizilir.
-- Geri al/ileri, kontrol, ipucu, duraklat, sayaç, en iyi süre, yarım kalan oyun.
+- Geri al/ileri, duraklat, Baştan, yarım kalan oyun; ipuçları coin ile alınır.
 
 ### Üretim ve çözüm
 

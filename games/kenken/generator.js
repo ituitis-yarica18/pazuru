@@ -20,10 +20,15 @@
 (function (global) {
   'use strict';
 
+  // Tohumlanabilir kaynak: kampanya/günlük görev aynı bulmacayı üretebilsin diye.
+  // rng.js yoksa (ör. Node testleri) Math.random'a düşer.
+  var rand = (global.Pazuru && global.Pazuru.random) ? global.Pazuru.random : Math.random;
+
+
   function bitOf(v) { return 1 << (v - 1); }
   function digitOf(b) { return 32 - Math.clz32(b); }
   function popcount(m) { var c = 0; while (m) { m &= m - 1; c++; } return c; }
-  function randInt(k) { return Math.floor(Math.random() * k); }
+  function randInt(k) { return Math.floor(rand() * k); }
   function shuffle(a) {
     for (var i = a.length - 1; i > 0; i--) {
       var j = randInt(i + 1);
@@ -83,7 +88,7 @@
       var seed = order[k];
       if (owner[seed] !== -1) continue;
 
-      var wantSingle = Math.random() < singleRatio;
+      var wantSingle = rand() < singleRatio;
       var want = wantSingle ? 1 : 2 + randInt(maxSize - 1);
       var cells = [seed];
       owner[seed] = cages.length;
@@ -191,8 +196,11 @@
     });
 
     // Seçenek sayısına göre sırala; tight ise en kısıtlayıcı, değilse en gevşek öne gelir.
+    // Eşitlik işlem simgesine göre kırılır ki sonuç motorun sort kararlılığına bağlı kalmasın.
     options.sort(function (x, y) {
-      return tight ? x.tuples.length - y.tuples.length : y.tuples.length - x.tuples.length;
+      var d = tight ? x.tuples.length - y.tuples.length : y.tuples.length - x.tuples.length;
+      if (d) return d;
+      return x.op < y.op ? -1 : (x.op > y.op ? 1 : 0);
     });
     // İlk üç aday arasından rastgele seç ki bulmacalar birbirine benzemesin.
     var pool = options.slice(0, Math.min(3, options.length));
@@ -385,14 +393,16 @@
    * Tek çözümlü bir KenKen üretir.
    * @param {number} n           ızgara boyu (4..7)
    * @param {string} difficulty  'kolay' | 'orta' | 'zor'
-   * @param {number} [budgetMs]
+   * @param {number} [maxTries] en fazla kaç kafes bölüntüsü denensin
+   * Deneme sayısı SAATE değil SAYACA bağlıdır: aynı tohum yavaş bir bilgisayarda da
+   * aynı bulmacayı vermek zorunda (kampanya/günlük içerik her cihazda aynı olmalı).
    */
-  function generate(n, difficulty, budgetMs) {
+  function generate(n, difficulty, maxTries) {
     var cfg = DIFFICULTY[difficulty] || DIFFICULTY.orta;
-    var deadline = Date.now() + (budgetMs || 8000);
+    var tries = maxTries || 3000;
     var fallback = null;
 
-    while (Date.now() < deadline) {
+    for (var attempt = 0; attempt < tries; attempt++) {
       var solution = randomLatinSquare(n);
       var built = makeCages(n, cfg.maxCage, cfg.singleRatio);
       var cages = built.cages;

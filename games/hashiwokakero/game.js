@@ -5,10 +5,19 @@
   var P = window.Pazuru;
   var Core = window.HashiCore;
   var el = P.el;
+  var Hints = window.PazuruHints;
+  var Rules = window.PazuruRules;
+
+  // Kampanya / günlük görev oturumu. Serbest oyunda hepsi etkisiz kalır.
+  var SES = P.session || {
+    active: false, suffix: '',
+    seed: function () {}, afterWin: function () {}
+  };
+  // Oturum yoksa session.js zaten yönlendirme ekranını bastı; tahtayı kurmaya kalkma.
+  if (!SES.active) return;
   var SVGNS = 'http://www.w3.org/2000/svg';
 
-  var STATE_KEY = 'hashiwokakero.state';
-  var BEST_KEY = 'hashiwokakero.best';
+  var STATE_KEY = 'hashiwokakero.state' + SES.suffix;
   var DIFF_LABEL = { kolay: 'Kolay', orta: 'Orta', zor: 'Zor' };
 
   var U = 46;     // hücre adımı (viewBox birimi)
@@ -18,11 +27,10 @@
 
   var els = {
     board: el('board'), overlay: el('overlay'), overlayBox: el('overlay-box'),
-    size: el('size'), difficulty: el('difficulty'),
     timer: el('timer'), left: el('left'), hints: el('hints'), best: el('best'),
     undo: el('undo'), redo: el('redo'),
-    check: el('check'), hint: el('hint'), pause: el('pause'), solve: el('solve'),
-    newGame: el('new-game'), restart: el('restart')
+    pause: el('pause'), info: el('info'),
+    restart: el('restart')
   };
 
   var S = null;
@@ -44,7 +52,7 @@
       solution: puzzle.solution.slice(),
       values: new Int8Array(topo.edges.length),
       locked: new Uint8Array(topo.edges.length),
-      hintsUsed: 0, solved: false, gaveUp: false,
+      hintsUsed: 0, solved: false,
       history: [], future: []
     };
   }
@@ -57,7 +65,7 @@
       values: Array.prototype.slice.call(S.values),
       locked: Array.prototype.slice.call(S.locked),
       hintsUsed: S.hintsUsed, elapsed: clock.elapsed,
-      solved: S.solved, gaveUp: S.gaveUp
+      solved: S.solved
     });
   }
 
@@ -70,22 +78,10 @@
     if (d.locked && d.locked.length === m) S.locked = Uint8Array.from(d.locked);
     S.hintsUsed = d.hintsUsed || 0;
     S.solved = !!d.solved;
-    S.gaveUp = !!d.gaveUp;
     clock.reset(d.elapsed || 0);
-    els.size.value = String(S.n);
-    els.difficulty.value = S.difficulty;
     return true;
   }
 
-  function bestKey() { return S.n + '-' + S.difficulty; }
-  function bestTime() { return P.store.get(BEST_KEY, {})[bestKey()] || null; }
-  function recordBest(sec) {
-    var all = P.store.get(BEST_KEY, {});
-    var k = bestKey();
-    var isNew = !all[k] || sec < all[k];
-    if (isNew) { all[k] = sec; P.store.set(BEST_KEY, all); }
-    return isNew;
-  }
 
   /* --------------------------------------------------------------- tahta kurma */
 
@@ -218,7 +214,7 @@
       g.pair.forEach(function (line) {
         line.setAttribute('class', 'bridge' + (v === 2 ? '' : ' hidden') + (err ? ' err' : ''));
       });
-      gfx.hits[ei].style.cursor = (S.locked[ei] || S.solved || S.gaveUp) ? 'default' : 'pointer';
+      gfx.hits[ei].style.cursor = (S.locked[ei] || S.solved) ? 'default' : 'pointer';
     });
 
     S.islands.forEach(function (isl, i) {
@@ -230,17 +226,12 @@
       gfx.degs[i].setAttribute('class', 'deg' + cls);
     });
 
-    els.left.textContent = String(remaining);
-    els.hints.textContent = String(S.hintsUsed);
-    var bt = bestTime();
-    els.best.textContent = bt ? P.formatTime(bt) + ' · ' + DIFF_LABEL[S.difficulty] : '–';
     els.undo.disabled = S.history.length === 0;
     els.redo.disabled = S.future.length === 0;
 
-    var lock = S.solved || S.gaveUp;
-    els.hint.disabled = lock;
-    els.check.disabled = lock;
-    els.solve.disabled = lock;
+    var lock = S.solved;
+    els.restart.disabled = false;
+    Hints.render();
     els.pause.disabled = lock;
     els.board.classList.toggle('solved', lock);
 
@@ -256,7 +247,7 @@
   }
 
   function cycleEdge(ei, dir) {
-    if (S.solved || S.gaveUp || S.locked[ei]) return;
+    if (S.solved || S.locked[ei]) return;
     pushHistory();
     S.values[ei] = (S.values[ei] + (dir > 0 ? 1 : 2)) % 3;
     if (!clock.running) clock.start();
@@ -278,65 +269,64 @@
     render(); saveState();
   }
 
-  function checkBoard() {
-    var wrong = [];
-    for (var ei = 0; ei < S.topo.edges.length; ei++) {
-      if (S.values[ei] && S.values[ei] !== S.solution[ei]) wrong.push(ei);
+
+
+  /* --------------------------------------------------- ipucu kancaları (coin) */
+
+  function wrongEdges() {
+    var out = [];
+    for (var e = 0; e < S.topo.edges.length; e++) {
+      if (!S.locked[e] && S.values[e] !== S.solution[e]) out.push(e);
     }
-    if (!wrong.length) { flash('Çizdiğin köprülerin hepsi doğru.'); return; }
-    wrong.forEach(function (ei) {
-      var g = gfx.lines[ei];
-      g.single.classList.add('err');
-      g.pair.forEach(function (l) { l.classList.add('err'); });
-    });
-    setTimeout(function () { if (S) render(); }, 1000);
-    flash(wrong.length + ' köprü hatalı.');
+    return out;
   }
 
-  function giveHint() {
-    var pool = [];
-    for (var ei = 0; ei < S.topo.edges.length; ei++) {
-      if (!S.locked[ei] && S.values[ei] !== S.solution[ei]) pool.push(ei);
-    }
-    if (!pool.length) return;
-    var pick = pool[Math.floor(Math.random() * pool.length)];
+  function revealEdge(e) {
+    if (e < 0 || e >= S.topo.edges.length || S.locked[e] || S.values[e] === S.solution[e]) return false;
     pushHistory();
-    S.values[pick] = S.solution[pick];
-    S.locked[pick] = 1;
+    S.values[e] = S.solution[e];
+    S.locked[e] = 1;
     S.hintsUsed++;
     if (!clock.running) clock.start();
     render();
     saveState();
+    return true;
   }
 
-  function revealAll() {
-    S.gaveUp = true;
-    clock.pause();
-    for (var ei = 0; ei < S.topo.edges.length; ei++) S.values[ei] = S.solution[ei];
-    S.history.length = 0; S.future.length = 0;
-    render();
-    saveState();
-    showOverlay('<h2>Çözüm</h2><p>Bu bulmaca ipuçsuz bitirilmedi, süre kaydedilmedi.</p>' +
-      '<div class="row"><button class="btn primary" data-act="new">Yeni oyun</button></div>');
+  function hintRandom() {
+    var pool = wrongEdges();
+    if (!pool.length) return false;
+    return revealEdge(pool[Math.floor(Math.random() * pool.length)]);
   }
+
+  function hintStatus() {
+    var correct = 0, wrong = 0, left = 0;
+    for (var e = 0; e < S.topo.edges.length; e++) {
+      if (!S.values[e] && !S.solution[e]) { correct++; continue; }
+      if (!S.values[e]) { left++; continue; }
+      if (S.values[e] === S.solution[e]) correct++; else wrong++;
+    }
+    return { correct: correct, wrong: wrong, left: left };
+  }
+
 
   function win() {
     S.solved = true;
     clock.pause();
     var sec = clock.elapsed;
     var clean = S.hintsUsed === 0;
-    var isBest = clean ? recordBest(sec) : false;
     saveState();
     els.board.classList.add('solved');
     showOverlay(
       '<h2>Ağ tamam 🎉</h2>' +
       '<div class="big">' + P.formatTime(sec) + '</div>' +
       '<p>' + S.n + '×' + S.n + ' · ' + DIFF_LABEL[S.difficulty] +
-      (clean ? (isBest ? ' · yeni rekor!' : '') : ' · ' + S.hintsUsed + ' ipucu kullanıldı (rekora sayılmaz)') +
+      (clean ? '' : ' · ' + S.hintsUsed + ' ipucu kullanıldı (rekora sayılmaz)') +
       '</p><div class="row">' +
-      '<button class="btn primary" data-act="new">Yeni oyun</button>' +
+      '<button class="btn primary" data-act="new">Baştan başla</button>' +
       '<button class="btn" data-act="close">Tahtayı gör</button></div>'
     );
+    SES.afterWin(sec, S.hintsUsed);
   }
 
   /* ------------------------------------------------------------------ kaplama */
@@ -347,15 +337,9 @@
   }
   function hideOverlay() { els.overlay.hidden = true; }
 
-  var flashTimer = null;
-  function flash(msg) {
-    showOverlay('<p style="font-size:15px;color:var(--text)">' + msg + '</p>');
-    clearTimeout(flashTimer);
-    flashTimer = setTimeout(hideOverlay, 1200);
-  }
 
   function togglePause() {
-    if (!S || S.solved || S.gaveUp) return;
+    if (!S || S.solved) return;
     if (clock.running) {
       clock.pause();
       showOverlay('<h2>Duraklatıldı</h2><p>Süre durdu.</p><div class="row">' +
@@ -379,7 +363,8 @@
 
     genTimer = setTimeout(function () {
       genTimer = null;
-      var puzzle = Core.generate(n, difficulty, 6000);
+      SES.seed();
+      var puzzle = Core.generate(n, difficulty);
       if (!puzzle) {
         showOverlay('<h2>Üretilemedi</h2><p>Bu ayarla bulmaca bulunamadı, tekrar dene.</p>' +
           '<div class="row"><button class="btn primary" data-act="new">Yeniden</button></div>');
@@ -396,10 +381,11 @@
 
   function restart() {
     if (!S) return;
+    Hints.cancel();
     S.values = new Int8Array(S.topo.edges.length);
     S.locked = new Uint8Array(S.topo.edges.length);
     S.hintsUsed = 0;
-    S.solved = false; S.gaveUp = false;
+    S.solved = false;
     S.history.length = 0; S.future.length = 0;
     clock.reset(0);
     els.pause.textContent = '⏸ Duraklat';
@@ -413,7 +399,9 @@
   els.board.addEventListener('click', function (ev) {
     var hit = ev.target.closest('.hit');
     if (!hit || !S) return;
-    cycleEdge(Number(hit.dataset.edge), 1);
+    var e = Number(hit.dataset.edge);
+    if (Hints.arming()) { Hints.tryTarget(e); return; }
+    cycleEdge(e, 1);
   });
 
   els.board.addEventListener('contextmenu', function (ev) {
@@ -427,21 +415,15 @@
     var b = ev.target.closest('button');
     if (!b) return;
     var act = b.dataset.act;
-    if (act === 'new') startNew(Number(els.size.value), els.difficulty.value);
+    if (act === 'new') startNew(SES.size, SES.difficulty);
     else if (act === 'close') hideOverlay();
     else if (act === 'resume') togglePause();
   });
 
-  els.newGame.addEventListener('click', function () {
-    startNew(Number(els.size.value), els.difficulty.value);
-  });
   els.restart.addEventListener('click', restart);
   els.undo.addEventListener('click', undo);
   els.redo.addEventListener('click', redo);
-  els.check.addEventListener('click', checkBoard);
-  els.hint.addEventListener('click', giveHint);
   els.pause.addEventListener('click', togglePause);
-  els.solve.addEventListener('click', revealAll);
 
   document.addEventListener('keydown', function (ev) {
     if (!S) return;
@@ -450,19 +432,31 @@
     else if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'y') { ev.preventDefault(); redo(); }
   });
 
+  /* ------------------------------------------------- ipucu dükkânı ve kurallar */
+
+  Hints.mount(el('hint-shop'), {
+    playable: function () { return !!S && !S.solved; },
+    revealRandom: hintRandom,
+    status: hintStatus,
+    revealAt: revealEdge,
+    after: function () { render(); }
+  });
+  Rules.mount('hashiwokakero', el('info'));
+  P.wallet.mountBadge(el('coin-badge'));
+
   /* --------------------------------------------------------------------- açılış */
 
   if (restoreState()) {
     buildBoard();
     render();
-    if (!S.solved && !S.gaveUp && clock.elapsed > 0) {
+    if (!S.solved && clock.elapsed > 0) {
       showOverlay('<h2>Kaldığın yerden</h2><p>' + S.n + '×' + S.n + ' · ' +
         DIFF_LABEL[S.difficulty] + ' bulmacası açık.</p><div class="row">' +
         '<button class="btn primary" data-act="resume">Devam et</button>' +
-        '<button class="btn" data-act="new">Yeni oyun</button></div>');
+        '<button class="btn" data-act="new">Baştan başla</button></div>');
       els.pause.textContent = '▶ Devam';
     }
   } else {
-    startNew(Number(els.size.value), els.difficulty.value);
+    startNew(SES.size, SES.difficulty);
   }
 })();
