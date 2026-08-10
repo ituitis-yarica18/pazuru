@@ -1,0 +1,10 @@
+# Mobil katmanın türetilmiş çıktıları — web kaynağı bunlardan bağımsızdır.
+mobile/node_modules/
+mobile/www/
+mobile/shots/
+mobile/android/build/
+mobile/android/app/build/
+mobile/android/.gradle/
+mobile/android/local.properties
+mobile/ios/App/Pods/
+mobile/ios/App/build/
