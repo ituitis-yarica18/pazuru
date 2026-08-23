@@ -101,12 +101,18 @@
     sizeBoard();
   }
 
+  /**
+   * Tahta hem genişliğe hem yüksekliğe göre ölçülür: sayfa tek ekrana sığdığı için
+   * dar bir telefonda sınırlayan boyut genellikle yüksekliktir. Hücreler arası
+   * 1px boşluk ve kenarlık payı düşülür.
+   */
   function sizeBoard() {
     if (!S) return;
-    var wrap = els.board.parentElement;
-    var avail = Math.min(wrap.clientWidth - 44, 520);
-    if (avail <= 0) avail = 320;
-    var cell = Math.max(28, Math.min(60, (avail - S.n) / S.n));
+    var stage = els.board.parentElement;
+    var w = stage.clientWidth || 320;
+    var h = stage.clientHeight || w;
+    var avail = Math.min(w, h) - S.n - 6;
+    var cell = Math.max(24, Math.min(88, avail / S.n));
     els.board.style.setProperty('--cell', cell.toFixed(1) + 'px');
   }
 
@@ -351,11 +357,11 @@
       clock.pause();
       showOverlay('<h2>Duraklatıldı</h2><p>Süre durdu.</p><div class="row">' +
         '<button class="btn primary" data-act="resume">Devam et</button></div>');
-      els.pause.textContent = '▶ Devam';
+      els.pause.textContent = '▶'; els.pause.title = 'Devam';
     } else {
       clock.start();
       hideOverlay();
-      els.pause.textContent = '⏸ Duraklat';
+      els.pause.textContent = '⏸'; els.pause.title = 'Duraklat';
     }
     saveState();
   }
@@ -365,7 +371,7 @@
   function startNew(n, difficulty) {
     if (genTimer) { clearTimeout(genTimer); genTimer = null; }
     clock.reset(0);
-    els.pause.textContent = '⏸ Duraklat';
+    els.pause.textContent = '⏸'; els.pause.title = 'Duraklat';
     showOverlay('<div class="spinner"></div><p>Bulmaca hazırlanıyor…</p>');
 
     genTimer = setTimeout(function () {
@@ -396,7 +402,7 @@
     S.solved = false;
     S.history.length = 0; S.future.length = 0;
     clock.reset(0);
-    els.pause.textContent = '⏸ Duraklat';
+    els.pause.textContent = '⏸'; els.pause.title = 'Duraklat';
     hideOverlay();
     render();
     saveState();
@@ -482,7 +488,7 @@
         DIFF_LABEL[S.difficulty] + ' bulmacası açık.</p><div class="row">' +
         '<button class="btn primary" data-act="resume">Devam et</button>' +
         '<button class="btn" data-act="new">Baştan başla</button></div>');
-      els.pause.textContent = '▶ Devam';
+      els.pause.textContent = '▶'; els.pause.title = 'Devam';
     }
   } else {
     startNew(SES.size, SES.difficulty);

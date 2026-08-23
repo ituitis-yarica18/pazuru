@@ -344,11 +344,11 @@
       clock.pause();
       showOverlay('<h2>Duraklatıldı</h2><p>Süre durdu.</p><div class="row">' +
         '<button class="btn primary" data-act="resume">Devam et</button></div>');
-      els.pause.textContent = '▶ Devam';
+      els.pause.textContent = '▶'; els.pause.title = 'Devam';
     } else {
       clock.start();
       hideOverlay();
-      els.pause.textContent = '⏸ Duraklat';
+      els.pause.textContent = '⏸'; els.pause.title = 'Duraklat';
     }
     saveState();
   }
@@ -358,7 +358,7 @@
   function startNew(n, difficulty) {
     if (genTimer) { clearTimeout(genTimer); genTimer = null; }
     clock.reset(0);
-    els.pause.textContent = '⏸ Duraklat';
+    els.pause.textContent = '⏸'; els.pause.title = 'Duraklat';
     showOverlay('<div class="spinner"></div><p>Bulmaca hazırlanıyor…</p>');
 
     genTimer = setTimeout(function () {
@@ -388,7 +388,7 @@
     S.solved = false;
     S.history.length = 0; S.future.length = 0;
     clock.reset(0);
-    els.pause.textContent = '⏸ Duraklat';
+    els.pause.textContent = '⏸'; els.pause.title = 'Duraklat';
     hideOverlay();
     render();
     saveState();
@@ -454,7 +454,7 @@
         DIFF_LABEL[S.difficulty] + ' bulmacası açık.</p><div class="row">' +
         '<button class="btn primary" data-act="resume">Devam et</button>' +
         '<button class="btn" data-act="new">Baştan başla</button></div>');
-      els.pause.textContent = '▶ Devam';
+      els.pause.textContent = '▶'; els.pause.title = 'Devam';
     }
   } else {
     startNew(SES.size, SES.difficulty);

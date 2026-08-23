@@ -94,23 +94,27 @@
     return true;
   }
 
+  /**
+   * Tek satır, üç düğme: simge + fiyat. Bakiye üst durum çubuğunda durduğu için
+   * burada tekrarlanmaz; düğme adı yalnızca title/aria-label'da taşınır —
+   * telefon genişliğinde üç etiket yan yana sığmıyor.
+   */
   function render() {
     if (!host) return;
     var coins = wallet().balance();
     var live = cfg && cfg.playable();
 
     host.innerHTML =
-      '<div class="hint-head"><span class="hint-title">İpucu dükkânı</span>' +
-      '<span class="coin-badge"><span class="coin">🪙</span><b>' + coins + '</b></span></div>' +
       '<div class="hint-row">' +
       TIERS.map(function (t) {
         var disabled = !live || (t.id !== 'target' && coins < t.cost);
+        var name = t.label + ' — ' + t.cost + ' coin · ' + t.title;
         return '<button class="btn hint-btn' + (t.id === 'target' && arming ? ' on' : '') +
           (coins < t.cost ? ' poor' : '') + '"' +
-          ' data-tier="' + t.id + '" title="' + t.title + '"' + (disabled ? ' disabled' : '') + '>' +
+          ' data-tier="' + t.id + '" title="' + name + '" aria-label="' + name + '"' +
+          (disabled ? ' disabled' : '') + '>' +
           '<span class="hi">' + t.icon + '</span>' +
-          '<span class="hl">' + t.label + '</span>' +
-          '<span class="hc">' + t.cost + ' 🪙</span></button>';
+          '<span class="hc">' + t.cost + '</span></button>';
       }).join('') +
       '</div>';
   }
@@ -121,7 +125,7 @@
     cfg = hooks;
     if (!host) return;
 
-    host.className = 'panel hints';
+    host.className = 'hints';
     host.addEventListener('click', function (ev) {
       var b = ev.target.closest('.hint-btn');
       if (!b || b.disabled) return;

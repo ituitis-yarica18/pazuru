@@ -195,22 +195,6 @@ a.gb-item:hover { text-decoration: none; background: #232d39; color: var(--text)
   margin: 0 3px;
 }
 
-/* ------------------------------------------- kampanya / günlük görev bilgi şeridi */
-
-.sessionbar {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
-  padding: 12px 16px;
-  margin-bottom: 14px;
-  border-left: 3px solid var(--accent);
-}
-.sb-title { flex: 1 1 200px; display: flex; flex-direction: column; gap: 2px; }
-.sb-title strong { font-size: 15px; letter-spacing: 0.1px; }
-.sb-title span { font-size: 12.5px; color: var(--muted); }
-.sb-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-
 .field { display: flex; flex-direction: column; gap: 4px; }
 .field label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); }
 
@@ -305,31 +289,24 @@ select {
 
 /* ------------------------------------------------------------- ipucu dükkânı */
 
-.hints { padding: 12px 14px; width: 100%; max-width: 560px; }
-.hints.arming { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-dim); }
+/* Dükkân tek satır: üç düğme yan yana. Bakiye burada değil, üst durum çubuğunda —
+   bu yüzden başlık ve rozet satırı kaldırıldı. Düğme adı title/aria-label'da. */
+.hints { width: 100%; padding: 0; border: 0; background: none; box-shadow: none; }
 
-.hint-head {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 10px; margin-bottom: 9px;
-}
-.hint-title { font-size: 12px; letter-spacing: 0.8px; text-transform: uppercase; color: var(--muted); }
-
-.hint-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
-@media (max-width: 520px) { .hint-row { grid-template-columns: 1fr; } }
+.hint-row { display: flex; gap: 6px; }
 
 .hint-btn {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  grid-template-areas: 'i l' 'i c';
+  flex: 1 1 0;
+  min-width: 0;
+  height: 42px;
+  display: flex;
   align-items: center;
-  gap: 0 9px;
-  text-align: left;
-  padding: 9px 11px;
-  white-space: normal;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 6px;
 }
-.hint-btn .hi { grid-area: i; font-size: 17px; }
-.hint-btn .hl { grid-area: l; font-size: 13px; line-height: 1.25; }
-.hint-btn .hc { grid-area: c; font-size: 11.5px; color: #d8bd72; font-family: var(--mono); }
+.hint-btn .hi { font-size: 17px; line-height: 1; }
+.hint-btn .hc { font-size: 13px; color: #d8bd72; font-family: var(--mono); }
 .hint-btn.poor .hc { color: var(--danger); }
 .hint-btn.on { border-color: var(--accent); background: var(--accent-dim); }
 
@@ -434,23 +411,148 @@ body.picking-target #board .hit { cursor: crosshair !important; }
 /* Yan yardımcı paneli olmayan oyunlarda tahta tek sütun kaplar */
 .layout.solo { grid-template-columns: minmax(0, 1fr) !important; }
 
-/* --------------------------------------------------- tahta üstü süre göstergesi */
-
-.board-top {
-  width: 100%;
-  display: flex;
-  justify-content: flex-end;
-  margin: -4px 0 -8px;
-}
-
 .timer-chip {
   font-family: var(--mono);
-  font-size: 13px;
+  font-size: 15px;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.5px;
-  color: var(--muted);
-  padding: 3px 10px;
+  color: var(--text);
+  padding: 5px 12px;
   border-radius: 999px;
   border: 1px solid var(--line-soft);
-  background: rgba(255, 255, 255, 0.02);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+/* ==================================================================== oyun ekranı
+
+   Oyun sayfası tek ekrana sığar; sayfa kaydırması yoktur. Kurallar yalnızca
+   .game-page altında geçerli — kampanya ve günlük sayfaları eski akışkan
+   düzeni kullanmayı sürdürür.
+
+   Yükseklik svh ile ölçülüyor, dvh ile değil: dvh yazılım klavyesi açılınca
+   küçülüyor ve tahtayı her tuşta yeniden boyutlandırıyordu. svh tarayıcı
+   çubukları görünürken kalan en küçük alandır, yani hiçbir durumda kaydırma
+   gerekmez ve klavye açılınca sabit kalır. */
+
+body.game-page {
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.game-page .wrap {
+  width: min(560px, 100% - 14px);
+  height: 100%;
+  padding:
+    calc(6px + env(safe-area-inset-top, 0px)) 0
+    calc(6px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+/* --- üst durum çubuğu: solda coin, sağda süre --- */
+
+.hud {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.hud .coin-badge { font-size: 15px; padding: 5px 12px; }
+
+/* --- tek satırlık bilgi barı: seviye/tarih + kural düğmesi --- */
+
+.infobar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 4px 4px 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(20, 26, 34, 0.75);
+}
+
+.ib-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- yalnız simge taşıyan düğmeler --- */
+
+.btn.icon {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  line-height: 1;
+}
+.infobar .btn.icon { width: 36px; height: 36px; font-size: 15px; border-radius: 999px; }
+
+/* --- tahta alanı: kalan bütün boşluğu kaplar --- */
+
+.game-page .layout,
+.game-page main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+
+.game-page .board-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  padding: 9px;
+  gap: 9px;
+}
+
+/* Tahtanın ölçüleceği kutu. min-height:0 olmadan flex çocuğu içeriğinden
+   küçülemez ve alt satırlar ekrandan taşar. */
+.board-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.game-page .board-stage > #board { max-width: 100%; max-height: 100%; }
+
+.game-page .actions {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* Kazanma kutusu ödül bölümüyle birlikte kısa bir ekranda tahtadan uzun kalabilir;
+   sayfa kaydırılamadığı için kaydırma kaplamanın kendi içinde olmalı. */
+.game-page .overlay { overflow-y: auto; }
+
+/* Dokunmatikte rakam girişi: hücreye basınca odaklanan görünmez alan cihazın
+   sayı klavyesini açar. Fiziksel klavye zaten document keydown'ından çalışır. */
+.ghost-input {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  background: transparent;
+  color: transparent;
+  font-size: 16px;            /* 16px altı iOS'ta odaklanınca sayfayı yakınlaştırır */
+  pointer-events: none;
 }

@@ -7,6 +7,7 @@
   var el = P.el;
   var Hints = window.PazuruHints;
   var Rules = window.PazuruRules;
+  var NumInput = window.PazuruNumInput;
 
   // Kampanya / günlük görev oturumu. Serbest oyunda hepsi etkisiz kalır.
   var SES = P.session || {
@@ -20,7 +21,7 @@
   var DIFF_LABEL = { kolay: 'Kolay', orta: 'Orta', zor: 'Zor' };
 
   var els = {
-    board: el('board'), pad: el('pad'), overlay: el('overlay'), overlayBox: el('overlay-box'),
+    board: el('board'), overlay: el('overlay'), overlayBox: el('overlay-box'),
     timer: el('timer'), left: el('left'), hints: el('hints'), best: el('best'),
     noteMode: el('note-mode'), undo: el('undo'), redo: el('redo'),
     pause: el('pause'), info: el('info'),
@@ -144,34 +145,25 @@
       signEls[k] = s;
     });
 
-    buildPad();
     sizeBoard();
   }
 
-  function buildPad() {
-    els.pad.innerHTML = '';
-    for (var v = 1; v <= S.n; v++) {
-      var b = document.createElement('button');
-      b.className = 'btn';
-      b.textContent = String(v);
-      b.dataset.value = v;
-      els.pad.appendChild(b);
-    }
-    var e = document.createElement('button');
-    e.className = 'btn erase';
-    e.textContent = '⌫ Sil';
-    e.dataset.value = '0';
-    els.pad.appendChild(e);
-  }
-
+  /**
+   * Tahta hem genişliğe hem yüksekliğe göre ölçülür: sayfa tek ekrana sığdığı için
+   * dar bir telefonda sınırlayan boyut genellikle yüksekliktir. Izgara n hücre ve
+   * aralarında (n−1) işaret sütunu taşır, işaret sütunu hücrenin 0,42 katıdır.
+   * Yazılım klavyesi açıkken ölçüm atlanır — o sırada gelen resize olayı tahtayı
+   * her tuşta yeniden çizerdi.
+   */
   function sizeBoard() {
     if (!S) return;
+    if (NumInput.focused()) return;
     var n = S.n;
-    var wrap = els.board.parentElement;
-    var avail = Math.min(wrap.clientWidth - 44, 560);
-    if (avail <= 0) avail = 320;
-    var cell = avail / (n + (n - 1) * 0.42);
-    cell = Math.max(34, Math.min(68, cell));
+    var stage = els.board.parentElement;
+    var w = stage.clientWidth || 320;
+    var h = stage.clientHeight || w;
+    var span = n + (n - 1) * 0.42;
+    var cell = Math.max(28, Math.min(96, (Math.min(w, h) - 4) / span));
     els.board.style.setProperty('--cell', cell.toFixed(1) + 'px');
     els.board.style.setProperty('--sign', (cell * 0.42).toFixed(1) + 'px');
   }
@@ -219,7 +211,6 @@
     var selR = S.selected >= 0 ? (S.selected / n) | 0 : -1;
     var selC = S.selected >= 0 ? S.selected % n : -1;
     var filled = 0;
-    var counts = new Array(n + 1).fill(0);
 
     for (var i = 0; i < n * n; i++) {
       var ce = cellEls[i];
@@ -236,7 +227,7 @@
       ce.root.className = cls;
 
       ce.num.textContent = v ? String(v) : '';
-      if (v) { filled++; counts[v]++; }
+      if (v) filled++;
 
       var marks = ce.notes.children;
       var showNotes = !v && S.notes[i];
@@ -248,11 +239,6 @@
 
     S.cons.forEach(function (con, k) {
       signEls[k].className = 'sign' + ((Math.abs(con[0] - con[1]) === n) ? ' v' : '') + (bad.signs[k] ? ' bad' : '');
-    });
-
-    Array.prototype.forEach.call(els.pad.children, function (b) {
-      var v = Number(b.dataset.value);
-      if (v >= 1) b.classList.toggle('done', counts[v] === n);
     });
 
     els.undo.disabled = S.history.length === 0;
@@ -401,11 +387,11 @@
     if (clock.running) {
       clock.pause();
       showOverlay('<h2>Duraklatıldı</h2><p>Süre durdu.</p><div class="row"><button class="btn primary" data-act="resume">Devam et</button></div>');
-      els.pause.textContent = '▶ Devam';
+      els.pause.textContent = '▶'; els.pause.title = 'Devam';
     } else {
       clock.start();
       hideOverlay();
-      els.pause.textContent = '⏸ Duraklat';
+      els.pause.textContent = '⏸'; els.pause.title = 'Duraklat';
     }
     saveState();
   }
@@ -415,7 +401,7 @@
   function startNew(n, difficulty) {
     showOverlay('<div class="spinner"></div><p>Bulmaca hazırlanıyor…</p>');
     clock.reset(0);
-    els.pause.textContent = '⏸ Duraklat';
+    els.pause.textContent = '⏸'; els.pause.title = 'Duraklat';
     // Üretim senkron; arayüzün "hazırlanıyor" halini çizebilmesi için bir tur bekletiyoruz.
     setTimeout(function () {
       SES.seed();
@@ -439,7 +425,7 @@
     S.history.length = 0; S.future.length = 0;
     S.selected = -1;
     clock.reset(0);
-    els.pause.textContent = '⏸ Duraklat';
+    els.pause.textContent = '⏸'; els.pause.title = 'Duraklat';
     hideOverlay();
     render();
     saveState();
@@ -455,12 +441,7 @@
     if (Hints.arming()) { Hints.tryTarget(idx); return; }
     S.selected = idx;
     render();
-  });
-
-  els.pad.addEventListener('click', function (e) {
-    var b = e.target.closest('button');
-    if (!b || !S || S.selected < 0) return;
-    place(S.selected, Number(b.dataset.value));
+    NumInput.open();          // dokunmatikte cihazın sayı klavyesini açar
   });
 
   els.overlay.addEventListener('click', function (e) {
@@ -534,6 +515,14 @@
   Rules.mount('futoshiki', el('info'));
   P.wallet.mountBadge(el('coin-badge'));
 
+  // Tuş takımı yok; telefonda rakamlar cihazın kendi klavyesinden geliyor.
+  NumInput.mount({
+    host: document.querySelector('.board-wrap'),
+    max: function () { return S ? S.n : 9; },
+    enabled: function () { return !!S && !S.solved && S.selected >= 0; },
+    onDigit: function (d) { place(S.selected, d); }
+  });
+
   /* --------------------------------------------------------------------- açılış */
 
   if (restoreState()) {
@@ -544,7 +533,7 @@
         ' bulmacası açık.</p><div class="row">' +
         '<button class="btn primary" data-act="resume">Devam et</button>' +
         '<button class="btn" data-act="new">Baştan başla</button></div>');
-      els.pause.textContent = '▶ Devam';
+      els.pause.textContent = '▶'; els.pause.title = 'Devam';
     }
   } else {
     startNew(SES.size, SES.difficulty);

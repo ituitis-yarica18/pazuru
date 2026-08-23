@@ -7,6 +7,7 @@
   var el = P.el;
   var Hints = window.PazuruHints;
   var Rules = window.PazuruRules;
+  var NumInput = window.PazuruNumInput;
 
   // Kampanya / günlük görev oturumu. Serbest oyunda hepsi etkisiz kalır.
   var SES = P.session || {
@@ -21,7 +22,7 @@
   var OP_SYMBOL = { '=': '', '+': '+', '-': '−', '*': '×', '/': '÷' };
 
   var els = {
-    board: el('board'), pad: el('pad'), overlay: el('overlay'), overlayBox: el('overlay-box'),
+    board: el('board'), overlay: el('overlay'), overlayBox: el('overlay-box'),
     timer: el('timer'), left: el('left'), hints: el('hints'), best: el('best'),
     noteMode: el('note-mode'), undo: el('undo'), redo: el('redo'),
     pause: el('pause'), info: el('info'),
@@ -139,32 +140,23 @@
       cellEls[i] = { root: d, num: num, notes: notes, base: cls };
     }
 
-    buildPad();
     sizeBoard();
   }
 
-  function buildPad() {
-    els.pad.innerHTML = '';
-    for (var v = 1; v <= S.n; v++) {
-      var b = document.createElement('button');
-      b.className = 'btn';
-      b.textContent = String(v);
-      b.dataset.value = v;
-      els.pad.appendChild(b);
-    }
-    var e = document.createElement('button');
-    e.className = 'btn erase';
-    e.textContent = '⌫ Sil';
-    e.dataset.value = '0';
-    els.pad.appendChild(e);
-  }
-
+  /**
+   * Tahta hem genişliğe hem yüksekliğe göre ölçülür: sayfa tek ekrana sığdığı için
+   * dar bir telefonda sınırlayan boyut genellikle yüksekliktir.
+   * Yazılım klavyesi açıkken ölçüm atlanır — o sırada gelen resize olayı tahtayı
+   * her tuşta yeniden çizerdi.
+   */
   function sizeBoard() {
     if (!S) return;
-    var wrap = els.board.parentElement;
-    var avail = Math.min(wrap.clientWidth - 44, 520);
-    if (avail <= 0) avail = 320;
-    var cell = Math.max(34, Math.min(72, avail / S.n));
+    if (NumInput.focused()) return;
+    var stage = els.board.parentElement;
+    var w = stage.clientWidth || 320;
+    var h = stage.clientHeight || w;
+    var avail = Math.min(w, h) - 6;                 // 2px kenarlık + pay
+    var cell = Math.max(28, Math.min(96, avail / S.n));
     els.board.style.setProperty('--cell', cell.toFixed(1) + 'px');
   }
 
@@ -232,7 +224,6 @@
     var selC = S.selected >= 0 ? S.selected % n : -1;
     var selCage = S.selected >= 0 ? S.owner[S.selected] : -1;
     var filled = 0;
-    var counts = new Array(n + 1).fill(0);
 
     for (var i = 0; i < n * n; i++) {
       var ce = cellEls[i];
@@ -249,7 +240,7 @@
       ce.root.className = cls;
 
       ce.num.textContent = v ? String(v) : '';
-      if (v) { filled++; counts[v]++; }
+      if (v) filled++;
 
       var showNotes = !v && S.notes[i];
       var marks = ce.notes.children;
@@ -264,11 +255,6 @@
       if (!lab) return;
       var st = bad.cages[ci];
       lab.className = 'cage-label' + (st === 'bad' ? ' bad' : (st === 'done' ? ' done' : ''));
-    });
-
-    Array.prototype.forEach.call(els.pad.children, function (b) {
-      var val = Number(b.dataset.value);
-      if (val >= 1) b.classList.toggle('done', counts[val] === n);
     });
 
     els.undo.disabled = S.history.length === 0;
@@ -414,11 +400,11 @@
       clock.pause();
       showOverlay('<h2>Duraklatıldı</h2><p>Süre durdu.</p><div class="row">' +
         '<button class="btn primary" data-act="resume">Devam et</button></div>');
-      els.pause.textContent = '▶ Devam';
+      els.pause.textContent = '▶'; els.pause.title = 'Devam';
     } else {
       clock.start();
       hideOverlay();
-      els.pause.textContent = '⏸ Duraklat';
+      els.pause.textContent = '⏸'; els.pause.title = 'Duraklat';
     }
     saveState();
   }
@@ -428,7 +414,7 @@
   function startNew(n, difficulty) {
     if (genTimer) { clearTimeout(genTimer); genTimer = null; }
     clock.reset(0);
-    els.pause.textContent = '⏸ Duraklat';
+    els.pause.textContent = '⏸'; els.pause.title = 'Duraklat';
     showOverlay('<div class="spinner"></div><p>Bulmaca hazırlanıyor…</p>');
 
     genTimer = setTimeout(function () {
@@ -456,7 +442,7 @@
     S.history.length = 0; S.future.length = 0;
     S.selected = -1;
     clock.reset(0);
-    els.pause.textContent = '⏸ Duraklat';
+    els.pause.textContent = '⏸'; els.pause.title = 'Duraklat';
     hideOverlay();
     render();
     saveState();
@@ -471,12 +457,7 @@
     if (Hints.arming()) { Hints.tryTarget(idx); return; }
     S.selected = idx;
     render();
-  });
-
-  els.pad.addEventListener('click', function (e) {
-    var b = e.target.closest('button');
-    if (!b || !S || S.selected < 0) return;
-    place(S.selected, Number(b.dataset.value));
+    NumInput.open();          // dokunmatikte cihazın sayı klavyesini açar
   });
 
   els.overlay.addEventListener('click', function (e) {
@@ -551,6 +532,14 @@
   Rules.mount('kenken', el('info'));
   P.wallet.mountBadge(el('coin-badge'));
 
+  // Tuş takımı yok; telefonda rakamlar cihazın kendi klavyesinden geliyor.
+  NumInput.mount({
+    host: document.querySelector('.board-wrap'),
+    max: function () { return S ? S.n : 9; },
+    enabled: function () { return !!S && !S.solved && S.selected >= 0; },
+    onDigit: function (d) { place(S.selected, d); }
+  });
+
   /* --------------------------------------------------------------------- açılış */
 
   if (restoreState()) {
@@ -561,7 +550,7 @@
         DIFF_LABEL[S.difficulty] + ' bulmacası açık.</p><div class="row">' +
         '<button class="btn primary" data-act="resume">Devam et</button>' +
         '<button class="btn" data-act="new">Baştan başla</button></div>');
-      els.pause.textContent = '▶ Devam';
+      els.pause.textContent = '▶'; els.pause.title = 'Devam';
     }
   } else {
     startNew(SES.size, SES.difficulty);

@@ -86,32 +86,6 @@
 .sign.v { transform: rotate(90deg); }
 .sign.bad { color: var(--danger); text-shadow: 0 0 10px rgba(255, 123, 114, 0.45); }
 
-/* -------------------------------------------------------------------- tuş takımı */
-
-.pad {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-}
-.pad button {
-  width: 46px;
-  height: 46px;
-  font-size: 18px;
-  font-family: var(--mono);
-  padding: 0;
-  display: grid;
-  place-items: center;
-}
-.pad button.done { color: var(--muted); opacity: 0.5; }
-.pad button.erase { width: auto; padding: 0 14px; font-family: var(--font); font-size: 14px; }
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-}
 
 /* ---------------------------------------------------------------- kaplama/modal */
 

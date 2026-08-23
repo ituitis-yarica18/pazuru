@@ -111,8 +111,9 @@ games/futoshiki/index.html?mode=campaign&level=7
 games/kakuro/index.html?mode=daily&date=2026-08-14
 ```
 
-`assets/js/session.js` adresi çözer, tohumu kurar, üstteki bilgi şeridini basar ve bitişte
-ilerlemeyi kaydeder. Mod bilgisi yoksa yönlendirme ekranı basar ve `game.js` hiç kurulmaz.
+`assets/js/session.js` adresi çözer, tohumu kurar, bilgi barının metnini yazar ve bitişte
+ilerlemeyi kaydeder. Sayfanın hangi türe ait olduğu `<body data-game="...">` ile işaretlenir.
+Mod bilgisi yoksa yönlendirme ekranı basar ve `game.js` hiç kurulmaz.
 Bulmaca sabit olduğu için sayfada boyut/zorluk seçimi ya da "yeni oyun" yoktur — "Baştan"
 aynı bulmacayı sıfırlar.
 
@@ -153,17 +154,43 @@ Eski ücretsiz "İpucu ver" ve "Kontrol et" düğmeleri kaldırıldı.
 
 ## Arayüz düzeni
 
-Üstteki ayrı kontrol barı yok; tüm araçlar tahtanın altında tek sırada:
+Oyun ekranı **telefon önce** tasarlandı ve tek ekrana sığar — hiçbir cihazda dikey
+kaydırma yoktur. Düzen dört yatay şeritten oluşur:
 
 ```
-                                       ┌ süre çipi (tahtanın sağ üst köşesi)
-[ tahta ]
-[↶ Geri al] [↷ İleri] [⏸ Duraklat] [🗑️ Baştan] [ℹ️ Kurallar]
-             ┌──────── İpucu dükkânı ────────┐  🪙 bakiye
-             [🎲 10] [✓ 20] [🎯 30]
+🪙 100                                              0:42     ← durum çubuğu
+┌────────────────────────────────────────────────────┬───┐
+│ 4×4 Zor · 22 Ağustos                               │ ℹ️ │   ← bilgi barı
+└────────────────────────────────────────────────────┴───┘
+                    [ tahta ]                                ← kalan tüm alan
+        [✏️] [↶] [↷] [⏸] [🗑️]                                ← kısayollar
+        [🎲 10]   [✓ 20]   [🎯 30]                            ← ipucu dükkânı
 ```
+
+Tahta, diğer üç şeritten artan alanı kaplar ve hem genişliğe hem yüksekliğe göre
+ölçülür; dar bir telefonda sınırlayan boyut çoğu zaman yüksekliktir. Yükseklik
+`svh` ile ölçülüyor, `dvh` ile değil — `dvh` yazılım klavyesi açılınca küçülüp
+tahtayı her tuşta yeniden boyutlandırıyordu.
 
 **🗑️ Baştan** tahtadaki tüm hamleleri temizler (bulmaca sabit olduğu için "yeni oyun" yok).
+
+**Ekranda bilinçli olarak bulunmayanlar** (yukarıdakilere ek):
+
+- **Marka başlığı, tür rozeti ve mod geçiş barı yok** — oyun ekranı yalnızca oyuna
+  ayrıldı. Geri dönüş cihazın kendi geri hareketiyle olur (tarayıcıda geri düğmesi,
+  uygulamada donanım geri tuşu).
+- **Rakam tuş takımı yok** — girişler klavyeden yapılır. Dokunmatik cihazda hücreye
+  basınca `assets/js/numinput.js` görünmez bir alana odaklanır ve işletim sistemi
+  kendi sayı klavyesini açar; masaüstünde fiziksel klavye zaten çalışıyordu.
+- **Kısayol düğmelerinde yazı yok** — yalnızca simge. Ad `title` ve `aria-label`'da
+  taşınır; telefon genişliğinde beş etiket yan yana sığmıyor.
+
+Düzenin tek ekrana sığdığı ölçülerek doğrulanır:
+
+```
+node tools/devserver.js     # ayrı bir terminalde
+cd mobile && npm run fit    # 360×640, 393×852, 430×932 · her tür × en küçük/en büyük ızgara
+```
 
 Kurallar tahtanın yanında sabit metin olarak durmuyor: **ℹ️ Kurallar** düğmesi bir modal
 açar (kurallar + taktikler + kontroller). Bir tür ilk kez açıldığında modal kendiliğinden gelir.
@@ -191,6 +218,7 @@ assets/js/rng.js               tohumlanabilir rastgelelik (Pazuru.random)
 assets/js/wallet.js            coin bakiyesi, ödül ekleme/harcama, rozet
 assets/js/rules.js             tür kuralları + "i" bilgi modalı
 assets/js/hints.js             üç kademeli ipucu dükkânı (coin ile)
+assets/js/numinput.js          dokunmatikte rakam girişi (cihazın sayı klavyesi)
 assets/js/games.js             oyun kataloğu + üst geçiş barı
 assets/js/progress.js          kampanya merdivenleri, günlük set, ilerleme kaydı
 assets/js/session.js           URL modu → tohum + bilgi şeridi + ilerleme kaydı

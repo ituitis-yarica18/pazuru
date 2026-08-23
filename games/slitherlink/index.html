@@ -2,54 +2,48 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Slitherlink — Pazuru</title>
 <link rel="stylesheet" href="../../assets/css/base.css">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="game-page" data-game="slitherlink">
 <div class="wrap">
 
-  <header class="topbar">
-    <a class="brand" href="../../index.html">
-      <span class="logo">◧</span>
-      <span>Pazuru<small>← koleksiyona dön</small></span>
-    </a>
-    <div class="topbar-right">
-      <span class="coin-badge" id="coin-badge"></span>
-      <span class="tag live">Slitherlink · çit bulmacası</span>
-    </div>
+  <header class="hud">
+    <span class="coin-badge" id="coin-badge"></span>
+    <span class="timer-chip" id="timer">00:00</span>
   </header>
 
-  <nav class="gamebar" data-root="../../" data-game="slitherlink"></nav>
+  <div class="infobar">
+    <span class="ib-text" id="session-info"></span>
+    <button class="btn icon" id="info" title="Kurallar" aria-label="Kurallar">ℹ️</button>
+  </div>
 
   <div class="layout solo">
     <main>
       <section class="panel board-wrap">
-        <div class="board-top"><span class="timer-chip" id="timer">00:00</span></div>
-        <svg id="board" xmlns="http://www.w3.org/2000/svg" aria-label="Slitherlink tahtası"></svg>
-
-
-        <div class="actions">
-          <button class="btn" id="undo">↶ Geri al</button>
-          <button class="btn" id="redo">↷ İleri</button>
-          <button class="btn" id="clear-x">✕'leri temizle</button>
-          <button class="btn" id="pause">⏸ Duraklat</button>
-          <button class="btn" id="restart">🗑️ Baştan</button>
-          <button class="btn" id="info">ℹ️ Kurallar</button>
+        <div class="board-stage">
+          <svg id="board" xmlns="http://www.w3.org/2000/svg" aria-label="Slitherlink tahtası"></svg>
         </div>
 
-        <div class="panel hints" id="hint-shop"></div>
+        <div class="actions">
+          <button class="btn icon" id="undo" title="Geri al" aria-label="Geri al">↶</button>
+          <button class="btn icon" id="redo" title="İleri" aria-label="İleri">↷</button>
+          <button class="btn icon" id="clear-x" title="✕'leri temizle" aria-label="✕'leri temizle">🧹</button>
+          <button class="btn icon" id="pause" title="Duraklat" aria-label="Duraklat">⏸</button>
+          <button class="btn icon" id="restart" title="Baştan" aria-label="Baştan">🗑️</button>
+        </div>
+
+        <div class="hints" id="hint-shop"></div>
 
         <div class="overlay" id="overlay" hidden>
           <div class="box" id="overlay-box"></div>
         </div>
       </section>
     </main>
-
   </div>
 
-  <p class="footer">Bulmacalar tarayıcında üretilir · ilerleme bu cihazda saklanır</p>
 </div>
 
 <script src="../../assets/js/common.js"></script>

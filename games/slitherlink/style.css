@@ -10,12 +10,14 @@
   position: relative;
 }
 
+/* Tahta, .board-stage'in bıraktığı alanı doldurur; viewBox oranı korunarak
+   ortalanır. Genişlik sınırı yok — yükseklik zaten tek ekran düzeninden geliyor. */
 #board {
   width: 100%;
-  max-width: 560px;
-  height: auto;
+  height: 100%;
   touch-action: manipulation;
   user-select: none;
+  -webkit-touch-callout: none;
 }
 
 #board .dot { fill: #46586d; }

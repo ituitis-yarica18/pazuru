@@ -58,8 +58,13 @@
     return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : null;
   }
 
-  /** Sayfanın hangi oyuna ait olduğunu geçiş barındaki işaretten okur. */
+  /**
+   * Sayfanın hangi oyuna ait olduğu <body data-game="..."> ile işaretlenir.
+   * Geçiş barı yalnızca kampanya/günlük sayfalarında kaldığı için oyun ekranında
+   * artık yok; eski işaret yine de yedek olarak okunur.
+   */
   function detectGameId() {
+    if (document.body && document.body.dataset.game) return document.body.dataset.game;
     var bar = document.querySelector('.gamebar[data-game]');
     return bar ? bar.dataset.game : null;
   }
@@ -113,11 +118,12 @@
 
   /* ------------------------------------------------------------------- arayüz */
 
+  /** Bilgi barı tek satır: yıl yazılmıyor, zaten hep içinde bulunulan yıl. */
   function fmtDate(key) {
     var AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
       'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
     var d = Prog.parseKey(key);
-    return d.getDate() + ' ' + AYLAR[d.getMonth()] + ' ' + d.getFullYear();
+    return d.getDate() + ' ' + AYLAR[d.getMonth()];
   }
 
   function backUrl() {
@@ -131,33 +137,24 @@
     return Catalog.pathTo(Catalog.byId(S.gameId), S.root, { mode: 'campaign', level: S.level + 1 });
   }
 
-  /** Bilgi şeridini basar. */
+  /**
+   * Tek satırlık bilgi barının metnini yazar (bar sayfada hazır durur).
+   * Örnek: "4×4 Zor · 22 Ağustos" ya da "4×4 Zor · Seviye 7/30".
+   */
   function mount() {
     if (!S.active) return;
-    var game = Catalog.byId(S.gameId);
-    var title = S.mode === 'campaign'
-      ? 'Kampanya · Seviye ' + S.level + ' / ' + Prog.LEVELS
-      : 'Günlük Görev · ' + fmtDate(S.date);
-    var backText = S.mode === 'campaign' ? '← Seviyeler' : '← Takvim';
-
-    var bar = document.createElement('div');
-    bar.className = 'panel sessionbar';
-    bar.innerHTML =
-      '<a class="btn" href="' + backUrl() + '">' + backText + '</a>' +
-      '<div class="sb-title"><strong>' + title + '</strong>' +
-      '<span>' + (game ? game.name : '') + ' · ' + S.size + '×' + S.size +
-      ' · ' + Prog.DIFF_LABEL[S.difficulty] + '</span></div>' +
-      '<div class="sb-actions" id="sb-actions"></div>';
-
-    var anchor = document.querySelector('.layout');
-    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(bar, anchor);
-    else document.querySelector('.wrap').appendChild(bar);
-
-    renderStatus();
+    var el = document.getElementById('session-info');
+    if (!el) return;
+    var label = S.size + '×' + S.size + ' ' + Prog.DIFF_LABEL[S.difficulty];
+    el.textContent = S.mode === 'campaign'
+      ? label + ' · Seviye ' + S.level + '/' + Prog.LEVELS
+      : label + ' · ' + fmtDate(S.date);
   }
 
   /** Mod bilgisi olmadan açılan oyun sayfası anlamsız: ana sayfaya dönülür. */
   function bounce() {
+    // Tek ekran düzeni burada geçerli değil: yönlendirme metni normal akışta dursun.
+    document.body.classList.remove('game-page');
     document.body.innerHTML =
       '<div class="wrap"><section class="panel" style="padding:28px">' +
       '<h1>Bu sayfaya doğrudan girilmiyor</h1>' +
@@ -166,25 +163,6 @@
       '<a class="btn primary" href="' + S.root + 'campaign.html">🗺️ Kampanya</a> ' +
       '<a class="btn" href="' + S.root + 'daily.html">📅 Günlük Görev</a></p>' +
       '</section></div>';
-  }
-
-  /** Şeridin sağındaki durum rozetini (tamamlandı / süre) tazeler. */
-  function renderStatus() {
-    var box = document.getElementById('sb-actions');
-    if (!box) return;
-    var rec = S.mode === 'campaign'
-      ? Prog.campaignDone(S.gameId)[S.level]
-      : Prog.dailyDone(S.date)[S.gameId];
-
-    if (rec) {
-      box.innerHTML = '<span class="tag live">✓ ' + P.formatTime(rec.time) + '</span>';
-      var nxt = nextUrl();
-      if (nxt && Prog.isUnlocked(S.gameId, S.level + 1)) {
-        box.innerHTML += '<a class="btn primary" href="' + nxt + '">Sonraki ▶</a>';
-      }
-    } else {
-      box.innerHTML = '<span class="tag">Çözülmedi</span>';
-    }
   }
 
   /* ------------------------------------------------------------- game.js kancası */
@@ -257,7 +235,6 @@
             (res.improved ? ' · süreni iyileştirdin' : '') + ' · coin yalnızca ilk bitirişte verilir.</span>';
         }
       }
-      renderStatus();
     }
   };
 

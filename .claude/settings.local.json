@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cp \"C:/Users/yarica18/AppData/Local/Temp/claude/c--Users-yarica18-Desktop-pazuru-pazuru/16b5c123-64cc-45a9-ad21-50cf56a40dc7/scratchpad/fit.mjs\" \"c:/Users/yarica18/Desktop/pazuru/pazuru/mobile/_fit.mjs\")",
+      "Bash(node _fit.mjs)",
+      "Bash(node shots.mjs --base http://localhost:5199 --device phone)",
+      "Bash(node _input.mjs)",
+      "Bash(rm -f _fit.mjs _input.mjs)",
+      "Bash(node fit.mjs --base http://localhost:5199)",
+      "Bash(taskkill //F //FI \"IMAGENAME eq node.exe\" //FI \"WINDOWTITLE eq *\")",
+      "Bash(netstat -ano)",
+      "Bash(taskkill //PID 39872 //F)"
+    ]
+  }
+}
