@@ -7,18 +7,43 @@
 (function (global) {
   'use strict';
 
+  /**
+   * icon: günlük geçiş barındaki 22px'lik simge. Metin glyph'i ("3 < 4", "16 ↘")
+   * o boyutta okunmuyor, bu yüzden her tür için çizim var. Hepsi currentColor ile
+   * boyanır, yani aktif/pasif rengi CSS'ten gelir.
+   */
+  function svg(body) {
+    return '<svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true" ' +
+      'fill="none" stroke="currentColor" stroke-width="1.7" ' +
+      'stroke-linecap="round" stroke-linejoin="round">' + body + '</svg>';
+  }
+
   var GAMES = [
     { id: 'futoshiki',     name: 'Futoshiki',     short: 'Futoshiki', glyph: '3 < 4',   ready: true, sizes: [4, 5, 6, 7],
+      /* eşitsizlik işareti */
+      icon: svg('<path d="M13 4.5 6 10l7 5.5"/>'),
       desc: 'Satır ve sütunlarda 1–N; aradaki < ve > işaretlerine uy.' },
     { id: 'kakuro',        name: 'Kakuro',        short: 'Kakuro',    glyph: '16 ↘',    ready: true, sizes: [8, 10, 12],
+      /* çapraz bölünmüş ipucu hücresi */
+      icon: svg('<rect x="3" y="3" width="14" height="14" rx="2"/><path d="M3.6 3.6 16.4 16.4"/>'),
       desc: 'Sayısal çengel bulmaca: her blok verilen toplamı tutturmalı, rakamlar tekrarsız.' },
     { id: 'kenken',        name: 'KenKen',        short: 'KenKen',    glyph: '6×',      ready: true, sizes: [4, 5, 6, 7],
+      /* kafes + aritmetik işlem */
+      icon: svg('<rect x="3" y="3" width="14" height="14" rx="2"/><path d="m7.4 7.4 5.2 5.2M12.6 7.4l-5.2 5.2"/>'),
       desc: 'Kafeslerdeki aritmetik hedefleri tutturarak ızgarayı doldur.' },
     { id: 'slitherlink',   name: 'Slitherlink',   short: 'Slither',   glyph: '┐└',      ready: true, sizes: [5, 7, 10],
+      /* tek kapalı döngü */
+      icon: svg('<path d="M4 4h6v5h6v7H4z"/>'),
       desc: 'Sayıların çevresindeki çizgi sayısına uyan tek kapalı döngüyü çiz.' },
     { id: 'nurikabe',      name: 'Nurikabe',      short: 'Nurikabe',  glyph: '▨',       ready: true, sizes: [5, 7, 9],
+      /* boyanmış deniz / boş ada */
+      icon: svg('<rect x="3" y="3" width="14" height="14" rx="2"/>' +
+        '<path d="M3.8 3.8h6.2v6.2H3.8zM10 10h6.2v6.2H10z" fill="currentColor" stroke="none"/>'),
       desc: 'Adaları ayıran tek parça denizi boya.' },
     { id: 'hashiwokakero', name: 'Hashiwokakero', short: 'Köprüler',  glyph: '╪',       ready: true, sizes: [7, 9, 11],
+      /* iki ada, çift köprü */
+      icon: svg('<circle cx="5" cy="10" r="2.8"/><circle cx="15" cy="10" r="2.8"/>' +
+        '<path d="M7.9 8.6h4.2M7.9 11.4h4.2"/>'),
       desc: 'Adaları köprülerle, sayılarına uygun ve tek parça olacak şekilde bağla.' }
   ];
 

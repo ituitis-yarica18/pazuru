@@ -295,18 +295,33 @@ select {
 
 .hint-row { display: flex; gap: 6px; }
 
+/* Üstte simge + fiyat, altta etiket. İki satır 42px'e sığsın diye etiket küçük;
+   "Seçileni Göster" en uzun metin ve 360px ekranda düğme ~105px kalıyor. */
 .hint-btn {
   flex: 1 1 0;
   min-width: 0;
   height: 42px;
-  display: flex;
-  align-items: center;
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-areas: 'i c' 'l l';
+  align-content: center;
   justify-content: center;
-  gap: 7px;
-  padding: 0 6px;
+  gap: 0 6px;
+  padding: 0 4px;
 }
-.hint-btn .hi { font-size: 17px; line-height: 1; }
-.hint-btn .hc { font-size: 13px; color: #d8bd72; font-family: var(--mono); }
+.hint-btn .hi { grid-area: i; font-size: 15px; line-height: 1.1; }
+.hint-btn .hc { grid-area: c; font-size: 12.5px; color: #d8bd72; font-family: var(--mono); }
+.hint-btn .hl {
+  grid-area: l;
+  margin-top: 1px;
+  font-size: 9.5px;
+  line-height: 1.1;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hint-btn.on .hl { color: #cfe8ff; }
 .hint-btn.poor .hc { color: var(--danger); }
 .hint-btn.on { border-color: var(--accent); background: var(--accent-dim); }
 
@@ -375,10 +390,15 @@ body.picking-target #board .hit { cursor: crosshair !important; }
 
 .modal-foot {
   padding: 14px 26px 20px;
-  display: flex; justify-content: flex-end;
+  display: flex; justify-content: flex-end; gap: 8px;
   border-top: 1px solid var(--line-soft);
   margin-top: 12px;
 }
+
+/* Onay kutusu kural modalından dar; tek soru, iki düğme. */
+.modal.confirm { width: min(400px, 100%); }
+.modal.confirm .modal-body { padding-bottom: 4px; }
+.modal.confirm .modal-sub { margin-bottom: 6px; }
 
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 
@@ -451,16 +471,21 @@ body.game-page {
   gap: 7px;
 }
 
-/* --- üst durum çubuğu: solda coin, sağda süre --- */
+/* --- üst durum çubuğu: solda ana menü + coin, sağda süre --- */
 
 .hud {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
 }
 .hud .coin-badge { font-size: 15px; padding: 5px 12px; }
+.hud .timer-chip { margin-left: auto; }        /* süreyi sağ uca iter */
+
+/* Ölçüsü .btn.icon'dan gelir; burada yalnızca yuvarlak biçim ve çizim rengi. */
+.btn.home { border-radius: 999px; color: var(--muted); }
+.btn.home:hover { color: var(--text); }
+.btn.home svg { width: 21px; height: 21px; display: block; }
 
 /* --- tek satırlık bilgi barı: seviye/tarih + kural düğmesi --- */
 
@@ -498,6 +523,35 @@ body.game-page {
   line-height: 1;
 }
 .infobar .btn.icon { width: 36px; height: 36px; font-size: 15px; border-radius: 999px; }
+
+/* --- günün altı bulmacası arasında geçiş (yalnızca günlük görevde) --- */
+
+.dailybar {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 5px;
+}
+.dailybar[hidden] { display: none; }
+
+.ds-item {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+  color: var(--muted);
+  transition: background 0.14s, color 0.14s, border-color 0.14s;
+}
+a.ds-item:hover { text-decoration: none; background: #27333f; color: var(--text); }
+.ds-item.active {
+  border-color: #4a9ada;
+  background: var(--accent-dim);
+  color: #cfe8ff;
+  box-shadow: inset 0 0 0 1px rgba(92, 178, 255, 0.35);
+}
 
 /* --- tahta alanı: kalan bütün boşluğu kaplar --- */
 

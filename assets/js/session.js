@@ -20,6 +20,7 @@
   var P = global.Pazuru;
   var Catalog = global.PazuruGames;
   var Prog = global.PazuruProgress;
+  var Confirm = global.PazuruConfirm;
 
   /* Ödüller — yalnızca bir bölümün İLK bitirilişinde verilir. */
   var REWARD = {
@@ -137,6 +138,9 @@
     return Catalog.pathTo(Catalog.byId(S.gameId), S.root, { mode: 'campaign', level: S.level + 1 });
   }
 
+  /** Yarım kalan tahtanın kaydı; ana menüye dönerken silinen şey bu. */
+  function stateKey() { return S.gameId + '.state' + S.suffix; }
+
   /**
    * Tek satırlık bilgi barının metnini yazar (bar sayfada hazır durur).
    * Örnek: "4×4 Zor · 22 Ağustos" ya da "4×4 Zor · Seviye 7/30".
@@ -149,6 +153,52 @@
     el.textContent = S.mode === 'campaign'
       ? label + ' · Seviye ' + S.level + '/' + Prog.LEVELS
       : label + ' · ' + fmtDate(S.date);
+  }
+
+  /**
+   * Ana menü düğmesi. Doğrudan çıkmaz: çıkış yarım tahtayı sildiği için önce onay
+   * ister. Tarayıcının geri düğmesi bu yoldan geçmez ve tahtayı silmez — orası
+   * "çıkmadım, geri baktım" demek.
+   */
+  function mountHome() {
+    var btn = document.getElementById('home');
+    if (!btn || !S.active) return;
+    btn.addEventListener('click', function () {
+      Confirm.ask({
+        title: 'Ana menüye dön',
+        text: 'Ana menüye dönmek istediğinize emin misiniz? ' +
+          'Yapılan hamleler ve oyun ilerlemesi silinecektir.',
+        yes: 'Evet, çık',
+        no: 'Oyuna dön',
+        onYes: function () {
+          P.store.remove(stateKey());
+          global.location.href = S.root + 'index.html';
+        }
+      });
+    });
+  }
+
+  /**
+   * Günlük görevde günün altı bulmacası arasında sayfadan çıkmadan geçiş barı.
+   * Kampanyada gösterilmez: orada "günün diğer türleri" diye bir küme yok, seviye
+   * merdivenleri türden bağımsız ilerliyor.
+   *
+   * Geçiş güvenli: her oyun her hamlede tahtasını kaydediyor, yani başka türe geçip
+   * dönünce kaldığın yerden devam edersin. Bu yüzden onay istenmez.
+   */
+  function mountDailyBar() {
+    var bar = document.getElementById('daily-switch');
+    if (!bar) return;
+    if (!S.active || S.mode !== 'daily') return;
+
+    bar.innerHTML = Catalog.list.map(function (g) {
+      var active = g.id === S.gameId;
+      var url = Catalog.pathTo(g, S.root, { mode: 'daily', date: S.date });
+      return '<a class="ds-item' + (active ? ' active' : '') + '" href="' + url + '"' +
+        (active ? ' aria-current="page"' : '') +
+        ' title="' + g.name + '" aria-label="' + g.name + '">' + g.icon + '</a>';
+    }).join('');
+    bar.hidden = false;
   }
 
   /** Mod bilgisi olmadan açılan oyun sayfası anlamsız: ana sayfaya dönülür. */
@@ -243,9 +293,11 @@
 
   // mount() game.js'ten ÖNCE çalışmalı: game.js açılışta oturumun boyut/zorluk
   // değerlerini okuyor. Bu dosya gövdenin sonunda yüklendiği için öğeler hazırdır.
+  function mountAll() { mount(); mountHome(); mountDailyBar(); }
+
   if (S.active) {
-    if (document.querySelector('.layout')) mount();
-    else document.addEventListener('DOMContentLoaded', mount);
+    if (document.querySelector('.layout')) mountAll();
+    else document.addEventListener('DOMContentLoaded', mountAll);
   } else if (detectGameId()) {
     if (document.body) bounce();
     else document.addEventListener('DOMContentLoaded', bounce);

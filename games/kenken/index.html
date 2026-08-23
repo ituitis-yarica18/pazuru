@@ -11,6 +11,7 @@
 <div class="wrap">
 
   <header class="hud">
+    <button class="btn icon home" id="home" title="Ana menü" aria-label="Ana menü"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5 10 3l7 5.5V16a1 1 0 0 1-1 1h-3v-5H7v5H4a1 1 0 0 1-1-1z"/></svg></button>
     <span class="coin-badge" id="coin-badge"></span>
     <span class="timer-chip" id="timer">00:00</span>
   </header>
@@ -19,6 +20,8 @@
     <span class="ib-text" id="session-info"></span>
     <button class="btn icon" id="info" title="Kurallar" aria-label="Kurallar">ℹ️</button>
   </div>
+
+  <nav class="dailybar" id="daily-switch" hidden aria-label="Günün bulmacaları"></nav>
 
   <div class="layout solo">
     <main>
@@ -51,6 +54,7 @@
 <script src="../../assets/js/rng.js"></script>
 <script src="../../assets/js/wallet.js"></script>
 <script src="../../assets/js/progress.js"></script>
+<script src="../../assets/js/confirm.js"></script>
 <script src="../../assets/js/session.js"></script>
 <script src="../../assets/js/rules.js"></script>
 <script src="../../assets/js/hints.js"></script>

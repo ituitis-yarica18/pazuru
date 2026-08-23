@@ -155,45 +155,65 @@ Eski ücretsiz "İpucu ver" ve "Kontrol et" düğmeleri kaldırıldı.
 ## Arayüz düzeni
 
 Oyun ekranı **telefon önce** tasarlandı ve tek ekrana sığar — hiçbir cihazda dikey
-kaydırma yoktur. Düzen dört yatay şeritten oluşur:
+kaydırma yoktur. Düzen yatay şeritlerden oluşur:
 
 ```
-🪙 100                                              0:42     ← durum çubuğu
+[⌂]  🪙 100                                         0:42     ← durum çubuğu
 ┌────────────────────────────────────────────────────┬───┐
-│ 4×4 Zor · 22 Ağustos                               │ ℹ️ │   ← bilgi barı
+│ 7×7 Zor · 5 Ağustos                                │ ℹ️ │   ← bilgi barı
 └────────────────────────────────────────────────────┴───┘
+[ < ] [ ⧄ ] [ ⊠ ] [ ⌐ ] [ ▨ ] [ o–o ]                        ← yalnızca günlük görevde
                     [ tahta ]                                ← kalan tüm alan
         [✏️] [↶] [↷] [⏸] [🗑️]                                ← kısayollar
-        [🎲 10]   [✓ 20]   [🎯 30]                            ← ipucu dükkânı
+      [🎲 10]      [✓ 20]      [🎯 30]                        ← ipucu dükkânı
+      Rastgele   Kontrol Et  Seçileni Göster
 ```
 
-Tahta, diğer üç şeritten artan alanı kaplar ve hem genişliğe hem yüksekliğe göre
+Tahta, diğer şeritlerden artan alanı kaplar ve hem genişliğe hem yüksekliğe göre
 ölçülür; dar bir telefonda sınırlayan boyut çoğu zaman yüksekliktir. Yükseklik
 `svh` ile ölçülüyor, `dvh` ile değil — `dvh` yazılım klavyesi açılınca küçülüp
 tahtayı her tuşta yeniden boyutlandırıyordu.
 
 **🗑️ Baştan** tahtadaki tüm hamleleri temizler (bulmaca sabit olduğu için "yeni oyun" yok).
 
-**Ekranda bilinçli olarak bulunmayanlar** (yukarıdakilere ek):
+### ⌂ Ana menü ve onay
 
-- **Marka başlığı, tür rozeti ve mod geçiş barı yok** — oyun ekranı yalnızca oyuna
-  ayrıldı. Geri dönüş cihazın kendi geri hareketiyle olur (tarayıcıda geri düğmesi,
-  uygulamada donanım geri tuşu).
-- **Rakam tuş takımı yok** — girişler klavyeden yapılır. Dokunmatik cihazda hücreye
-  basınca `assets/js/numinput.js` görünmez bir alana odaklanır ve işletim sistemi
-  kendi sayı klavyesini açar; masaüstünde fiziksel klavye zaten çalışıyordu.
-- **Kısayol düğmelerinde yazı yok** — yalnızca simge. Ad `title` ve `aria-label`'da
-  taşınır; telefon genişliğinde beş etiket yan yana sığmıyor.
+Durum çubuğunun solundaki ev düğmesi doğrudan çıkmaz: yarım tahtayı sileceği için
+önce onay ister (`assets/js/confirm.js`). Onaylanırsa o bölümün kaydı
+(`pazuru.<tür>.state:<mod>`) silinip ana sayfaya dönülür, vazgeçilirse oyun kaldığı
+yerden sürer.
+
+Tarayıcının kendi geri düğmesi bu yoldan geçmez ve **hiçbir şey silmez** — orası
+"çıkmadım, geri baktım" demek. Ayrım kasıtlı: ilerlemeyi yalnızca oyuncunun bilerek
+bastığı düğme siler.
+
+### Günün türleri arasında geçiş
+
+Günlük görevde bilgi barının altında altı türün simgesi tek satırda durur; içinde
+bulunulan tür vurgulu renkle işaretlidir. Bir simgeye basmak aynı günün başka
+bulmacasına sayfadan çıkmadan geçirir. Onay istenmez: her oyun her hamlede tahtasını
+kaydettiği için geçip dönünce kaldığın yerden devam edersin.
+
+Bar **yalnızca günlük görevde** çizilir; kampanyada "günün diğer türleri" diye bir
+küme yok, seviye merdivenleri türden bağımsız ilerliyor. Simgeler tür kataloğunda
+(`assets/js/games.js`, `icon` alanı) çizim olarak duruyor — metin glyph'i ("3 < 4",
+"16 ↘") 22px'te okunmuyordu.
 
 Düzenin tek ekrana sığdığı ölçülerek doğrulanır:
 
 ```
 node tools/devserver.js     # ayrı bir terminalde
-cd mobile && npm run fit    # 360×640, 393×852, 430×932 · her tür × en küçük/en büyük ızgara
+cd mobile && npm run fit    # 3 cihaz × 6 tür × (kampanya en küçük/en büyük + 3 günlük tarih)
 ```
 
-Kurallar tahtanın yanında sabit metin olarak durmuyor: **ℹ️ Kurallar** düğmesi bir modal
-açar (kurallar + taktikler + kontroller). Bir tür ilk kez açıldığında modal kendiliğinden gelir.
+Ölçüm yalnızca taşmaya bakmıyor: günlük ekranda geçiş barının altı düğmesi ve tek
+aktif işareti, kampanyada barın gizli olduğu, kural modalının hiçbir yerde
+kendiliğinden açılmadığı da denetleniyor.
+
+Kurallar tahtanın yanında sabit metin olarak durmuyor: bilgi barındaki **ℹ️** düğmesi
+bir modal açar (kurallar + taktikler + kontroller). Modal **hiçbir durumda
+kendiliğinden açılmaz** — bir tür ilk kez oynanırken bile. Oyuncu tahtayla
+karşılaşmadan önce bir kutu kapatmak zorunda kalmasın diye.
 
 **Ekranda bilinçli olarak bulunmayanlar:**
 
@@ -203,8 +223,15 @@ açar (kurallar + taktikler + kontroller). Bir tür ilk kez açıldığında mod
   kümeleri kaldırıldı; bu bilgiyi isteyen ücretli ipucu alır.
 - **Üst istatistik satırı yok** — "kalan hücre", "ipucu sayısı" ve "en iyi süre" göstergeleri
   kaldırıldı. Süreler ilerleme kaydında tutuluyor ve seviye/gün ekranlarında görünüyor.
-- Yalnız kalan **süre**, üst barı kalabalıklaştırmamak için tahtanın sağ üst köşesinde
-  küçük bir çip olarak duruyor.
+  Yalnız kalan **süre** durum çubuğunun sağ ucunda küçük bir çip olarak duruyor.
+- **Marka başlığı, tür rozeti ve mod geçiş barı yok** — oyun ekranı yalnızca oyuna
+  ayrıldı; çıkış için durum çubuğundaki ev düğmesi var.
+- **Rakam tuş takımı yok** — girişler klavyeden yapılır. Dokunmatik cihazda hücreye
+  basınca `assets/js/numinput.js` görünmez bir alana odaklanır ve işletim sistemi
+  kendi sayı klavyesini açar; masaüstünde fiziksel klavye zaten çalışıyordu.
+- **Kısayol düğmelerinde yazı yok** — yalnızca simge; ad `title` ve `aria-label`'da
+  taşınır. Telefon genişliğinde beş etiket yan yana sığmıyor. İpucu düğmelerinde
+  etiket var, çünkü orada üç düğme var — beş değil.
 
 ## Dosya düzeni
 
@@ -219,6 +246,7 @@ assets/js/wallet.js            coin bakiyesi, ödül ekleme/harcama, rozet
 assets/js/rules.js             tür kuralları + "i" bilgi modalı
 assets/js/hints.js             üç kademeli ipucu dükkânı (coin ile)
 assets/js/numinput.js          dokunmatikte rakam girişi (cihazın sayı klavyesi)
+assets/js/confirm.js           evet/hayır onay kutusu (ana menüye dönüş)
 assets/js/games.js             oyun kataloğu + üst geçiş barı
 assets/js/progress.js          kampanya merdivenleri, günlük set, ilerleme kaydı
 assets/js/session.js           URL modu → tohum + bilgi şeridi + ilerleme kaydı
@@ -239,7 +267,6 @@ pazuru.progress.daily      { "2026-08-07": { futoshiki: {time, hints}, ... } }
 pazuru.<tür>.state:c7      yarım kalan kampanya tahtası (seviye başına ayrı)
 pazuru.<tür>.state:d2026-08-07   yarım kalan günlük tahta (gün başına ayrı)
 pazuru.wallet              { coins, earned, spent }
-pazuru.rules.seen          kural modalının hangi türlerde gösterildiği
 ```
 
 ## Futoshiki

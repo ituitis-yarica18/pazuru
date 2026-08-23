@@ -9,7 +9,8 @@
       "Bash(node fit.mjs --base http://localhost:5199)",
       "Bash(taskkill //F //FI \"IMAGENAME eq node.exe\" //FI \"WINDOWTITLE eq *\")",
       "Bash(netstat -ano)",
-      "Bash(taskkill //PID 39872 //F)"
+      "Bash(taskkill //PID 39872 //F)",
+      "Bash(python -)"
     ]
   }
 }

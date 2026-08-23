@@ -1,14 +1,11 @@
 /* Pazuru — kural metinleri ve bilgi modalı.
  *
- * Kurallar artık tahtanın yanında sabit metin bloğu olarak durmuyor; "i" düğmesiyle
- * açılan bir modalda toplandı. Bir tür ilk kez açıldığında modal kendiliğinden gelir
- * ki oyuncu kuralları görmeden tahtayla baş başa kalmasın.
+ * Kurallar tahtanın yanında sabit metin bloğu olarak durmuyor; bilgi barındaki "i"
+ * düğmesiyle açılan bir modalda toplandı. Modal hiçbir durumda kendiliğinden
+ * açılmaz — oyuncu isterse bakar.
  */
 (function (global) {
   'use strict';
-
-  var P = global.Pazuru;
-  var SEEN_KEY = 'rules.seen';
 
   var RULES = {
     futoshiki: {
@@ -195,16 +192,14 @@
     box.hidden = false;
   }
 
-  /** "i" düğmesini kurar; tür ilk kez açılıyorsa modalı kendiliğinden gösterir. */
+  /**
+   * "i" düğmesini kurar. Modal kendiliğinden AÇILMAZ — bir tür ilk kez oynanırken
+   * bile. Oyuncu tahtayla karşılaşmadan önce bir kutu kapatmak zorunda kalmasın;
+   * kurallar istendiğinde bilgi barındaki düğmeden açılır.
+   */
   function mount(gameId, button) {
     if (button) {
       button.addEventListener('click', function () { open(gameId); });
-    }
-    var seen = P.store.get(SEEN_KEY, {});
-    if (!seen[gameId]) {
-      seen[gameId] = true;
-      P.store.set(SEEN_KEY, seen);
-      setTimeout(function () { open(gameId); }, 350);
     }
   }
 

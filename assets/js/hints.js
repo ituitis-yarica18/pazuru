@@ -18,10 +18,14 @@
 
   var P = global.Pazuru;
 
+  /* short: düğmenin içine sığan etiket. label/title uzun açıklama olarak kalır. */
   var TIERS = [
-    { id: 'random', cost: 10, icon: '🎲', label: 'Rastgele kare', title: 'Tahtadaki doğru bir kareyi açar' },
-    { id: 'status', cost: 20, icon: '✓', label: 'Durumu kontrol et', title: 'Kaç doğru, kaç yanlış hamle yaptığını gösterir' },
-    { id: 'target', cost: 30, icon: '🎯', label: 'Seçili yeri göster', title: 'Önce bas, sonra tahtada istediğin yeri tıkla' }
+    { id: 'random', cost: 10, icon: '🎲', short: 'Rastgele',
+      label: 'Rastgele kare', title: 'Tahtadaki doğru bir kareyi açar' },
+    { id: 'status', cost: 20, icon: '✓', short: 'Kontrol Et',
+      label: 'Durumu kontrol et', title: 'Kaç doğru, kaç yanlış hamle yaptığını gösterir' },
+    { id: 'target', cost: 30, icon: '🎯', short: 'Seçileni Göster',
+      label: 'Seçili yeri göster', title: 'Önce bas, sonra tahtada istediğin yeri tıkla' }
   ];
 
   var cfg = null;
@@ -95,9 +99,8 @@
   }
 
   /**
-   * Tek satır, üç düğme: simge + fiyat. Bakiye üst durum çubuğunda durduğu için
-   * burada tekrarlanmaz; düğme adı yalnızca title/aria-label'da taşınır —
-   * telefon genişliğinde üç etiket yan yana sığmıyor.
+   * Tek satır, üç düğme. Her düğmede üstte simge + fiyat, altta kısa etiket.
+   * Bakiye burada tekrarlanmaz — üst durum çubuğunda duruyor.
    */
   function render() {
     if (!host) return;
@@ -114,7 +117,8 @@
           ' data-tier="' + t.id + '" title="' + name + '" aria-label="' + name + '"' +
           (disabled ? ' disabled' : '') + '>' +
           '<span class="hi">' + t.icon + '</span>' +
-          '<span class="hc">' + t.cost + '</span></button>';
+          '<span class="hc">' + t.cost + '</span>' +
+          '<span class="hl">' + t.short + '</span></button>';
       }).join('') +
       '</div>';
   }
