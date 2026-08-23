@@ -2,96 +2,58 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pazuru — Mantık Bulmacaları</title>
 <link rel="stylesheet" href="assets/css/base.css">
-<style>
-  .hero { padding: 26px 24px; margin-bottom: 22px; }
-
-  .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-bottom: 26px; }
-  .mode {
-    display: block; padding: 22px 24px; color: inherit;
-    border-left: 3px solid var(--accent);
-    transition: transform 0.15s, border-color 0.15s;
-  }
-  a.mode:hover { text-decoration: none; transform: translateY(-2px); border-color: #4a9ada; border-left-color: var(--good); }
-  .mode h2 { font-size: 19px; margin-bottom: 6px; }
-  .mode p { color: var(--muted); font-size: 13.5px; margin: 0 0 14px; }
-  .mode .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  .mode .bignum { font-family: var(--mono); font-size: 27px; color: var(--text); line-height: 1; }
-  .mode .bignum small { font-size: 13px; color: var(--muted); }
-
-  .section-head { display: flex; align-items: baseline; gap: 10px; margin: 0 0 12px; }
-  .section-head h2 { font-size: 16px; margin: 0; }
-  .section-head span { font-size: 13px; color: var(--muted); }
-
-  .types { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
-  .type { padding: 15px 17px; }
-  .type h3 { margin: 0 0 4px; font-size: 15px; }
-  .type p { color: var(--muted); font-size: 13px; margin: 0 0 8px; }
-  .type .glyph {
-    font-family: var(--mono); font-size: 12px; color: var(--accent);
-    letter-spacing: 1.5px;
-  }
-
-  .note { margin-top: 24px; padding: 16px 18px; font-size: 13.5px; color: var(--muted); }
-  .note strong { color: var(--text); }
-  .note code { font-family: var(--mono); font-size: 12px; background: #0f151c; border: 1px solid var(--line-soft); border-radius: 5px; padding: 1px 5px; color: var(--text); }
-</style>
+<link rel="stylesheet" href="assets/css/menu.css">
+<script src="assets/js/theme.js"></script>
 </head>
-<body>
+<body class="menu-page">
 <div class="wrap">
 
-  <header class="topbar">
-    <a class="brand" href="index.html">
-      <span class="logo">◧</span>
-      <span>Pazuru<small>mantık bulmacaları</small></span>
-    </a>
-    <div class="topbar-right">
-      <span class="coin-badge" id="coin-badge"></span>
-      <span class="tag" id="ready-count"></span>
-    </div>
+  <header class="hud">
+    <span class="coin-badge" id="coin-badge"></span>
+    <span class="hud-right">
+      <button class="btn icon" id="theme-btn" title="Tema değiştir" aria-label="Tema değiştir">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 2.5c4.1 0 7.5 3 7.5 6.7 0 2.2-1.9 3.6-4 3.6h-1.4c-1 0-1.8.8-1.8 1.7 0 .4.2.8.4 1.1.3.3.4.7.4 1 0 .9-.7 1.4-1.6 1.4A7.6 7.6 0 0 1 2.5 10 7.4 7.4 0 0 1 10 2.5Z"/>
+          <circle cx="6.6" cy="8.2" r="1"/><circle cx="9.8" cy="6" r="1"/><circle cx="13.3" cy="7.8" r="1"/>
+        </svg>
+      </button>
+      <button class="btn icon" id="settings-btn" title="Ayarlar" aria-label="Ayarlar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3.2"/>
+          <path d="M19.1 14.6a1.5 1.5 0 0 0 .3 1.7l.1.1a1.8 1.8 0 1 1-2.6 2.6l-.1-.1a1.5 1.5 0 0 0-2.6 1.1v.2a1.8 1.8 0 1 1-3.6 0v-.1a1.5 1.5 0 0 0-2.6-1.1l-.1.1a1.8 1.8 0 1 1-2.6-2.6l.1-.1a1.5 1.5 0 0 0-1.1-2.6h-.2a1.8 1.8 0 1 1 0-3.6h.1a1.5 1.5 0 0 0 1.1-2.6l-.1-.1a1.8 1.8 0 1 1 2.6-2.6l.1.1a1.5 1.5 0 0 0 1.7.3h.1a1.5 1.5 0 0 0 .9-1.4v-.2a1.8 1.8 0 1 1 3.6 0v.1a1.5 1.5 0 0 0 2.6 1.1l.1-.1a1.8 1.8 0 1 1 2.6 2.6l-.1.1a1.5 1.5 0 0 0-.3 1.7v.1a1.5 1.5 0 0 0 1.4.9h.2a1.8 1.8 0 1 1 0 3.6h-.1a1.5 1.5 0 0 0-1.4.9z"/>
+        </svg>
+      </button>
+    </span>
   </header>
 
-  <nav class="gamebar" data-root="" data-mode=""></nav>
+  <main class="menu">
 
-  <section class="panel hero">
-    <h1>Altı bulmaca türü, iki mod</h1>
-    <p class="lead">
-      Kampanyada her türde kendi hızında ilerle — seviyeler adım adım zorlaşır.
-      Günlük görevde her gün altı taze bulmaca seni bekler; üçü zor, üçü orta.
-      Bulmacalar herkeste aynıdır: aynı seviye ve aynı gün, hangi cihazda açarsan aç
-      aynı tahtayı verir.
-    </p>
-  </section>
+    <section class="panel daily-card">
+      <div class="dc-date" id="dc-date">—</div>
+      <div class="dc-row">
+        <span class="dc-star" aria-hidden="true">★</span>
+        <span class="dc-title">Günlük<br>Görev</span>
+      </div>
+      <a class="btn primary dc-play" href="daily.html">Oyna</a>
+      <div class="dc-progress" id="dc-progress"></div>
+    </section>
 
-  <div class="modes">
-    <a class="panel mode" href="campaign.html">
-      <h2>🗺️ Kampanya</h2>
-      <p>Her tür için ayrı bir yol, 30 seviye. Izgara büyür, zorluk basamak basamak artar; türler birbirini beklemez.</p>
-      <div class="row"><span class="bignum" id="camp-num">–</span><span class="tag" id="camp-tag"></span></div>
-    </a>
-    <a class="panel mode" href="daily.html">
-      <h2>📅 Günlük Görev</h2>
-      <p>Her gün altı türden birer bulmaca, istediğin sırayla. Rastgele üçü zor, üçü orta. Geçmiş günler açık kalır.</p>
-      <div class="row"><span class="bignum" id="daily-num">–</span><span class="tag" id="daily-tag"></span></div>
-    </a>
-  </div>
+    <h1 class="brandmark">Pazuru</h1>
 
-  <div class="section-head">
-    <h2>Bulmaca türleri</h2>
-    <span>her ikisinde de bu altısı oynanır</span>
-  </div>
-  <div class="types" id="types"></div>
+    <section class="campaign">
+      <button class="btn primary camp-btn" id="camp-btn" aria-expanded="false" aria-controls="camp-list">
+        <span>Kampanya</span>
+        <span class="camp-sum" id="camp-sum"></span>
+      </button>
+      <div class="camp-list" id="camp-list" hidden></div>
+    </section>
 
-  <section class="panel note">
-    <strong>Nasıl çalışıyor:</strong> bulmacalar sunucudan gelmez, tarayıcında üretilir —
-    ama rastgele değil. Her <code>(tür, seviye)</code> ve <code>(tür, tarih)</code> çifti tek bir
-    tohuma bağlıdır ve üreteçler saat yerine sayaçla sınırlandığı için sonuç her cihazda
-    birebir aynıdır. İlerleme bu cihazda saklanır.
-  </section>
-
-  <p class="footer">Pazuru · kurulum gerekmez, tamamı tarayıcıda çalışır</p>
+  </main>
 </div>
 
 <script src="assets/js/common.js"></script>
@@ -99,32 +61,66 @@
 <script src="assets/js/rng.js"></script>
 <script src="assets/js/wallet.js"></script>
 <script src="assets/js/progress.js"></script>
+<script src="assets/js/settings.js"></script>
 <script>
 (function () {
   'use strict';
-  window.Pazuru.wallet.mountBadge();
+
+  var P = window.Pazuru;
+  var Catalog = window.PazuruGames;
   var Prog = window.PazuruProgress;
-  var games = window.PazuruGames.list.filter(function (g) { return g.ready; });
+  var Theme = window.PazuruTheme;
 
-  document.getElementById('ready-count').textContent = games.length + ' bulmaca türü';
+  P.wallet.mountBadge();
+  window.PazuruSettings.mount(document.getElementById('settings-btn'));
+  document.getElementById('theme-btn').addEventListener('click', function () { Theme.toggle(); });
 
-  var campDone = 0, campTotal = games.length * Prog.LEVELS;
+  var games = Catalog.list.filter(function (g) { return g.ready; });
+
+  /* ---------------------------------------------------------- günlük görev kartı */
+
+  var AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
+    'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+  var today = Prog.todayKey();
+  var d = Prog.parseKey(today);
+  document.getElementById('dc-date').textContent = d.getDate() + ' ' + AYLAR[d.getMonth()];
+
+  var doneToday = Prog.dailyCount(today);
+  document.getElementById('dc-progress').textContent =
+    doneToday === games.length ? 'Bugün tamamlandı 🏁' : doneToday + ' / ' + games.length + ' çözüldü';
+
+  /* -------------------------------------------------------------- kampanya listesi
+
+     Ana menüde bütün merdiven değil, yalnızca her türde KALINAN seviye görünür.
+     Geçmiş seviyelere dönmek oyun içindeki "Bölümler" kutusundan yapılır. */
+
+  var campDone = 0;
   games.forEach(function (g) { campDone += Prog.completedCount(g.id); });
-  document.getElementById('camp-num').innerHTML = campDone + '<small> / ' + campTotal + '</small>';
-  document.getElementById('camp-tag').textContent = campDone === 0 ? 'Başla' : 'seviye tamamlandı';
+  document.getElementById('camp-sum').textContent = campDone + ' / ' + (games.length * Prog.LEVELS);
 
-  var todayDone = Prog.dailyCount(Prog.todayKey());
-  document.getElementById('daily-num').innerHTML = todayDone + '<small> / ' + games.length + '</small>';
-  document.getElementById('daily-tag').textContent =
-    todayDone === games.length ? 'bugün tamamlandı 🏁' : 'bugünün bulmacaları';
-
-  document.getElementById('types').innerHTML = games.map(function (g) {
-    return '<div class="panel type">' +
-      '<h3>' + g.name + '</h3>' +
-      '<p>' + g.desc + '</p>' +
-      '<span class="glyph">' + g.glyph + '</span>' +
-      '</div>';
+  document.getElementById('camp-list').innerHTML = games.map(function (g) {
+    var done = Prog.completedCount(g.id);
+    var level = Prog.nextLevel(g.id);
+    var finished = done >= Prog.LEVELS;
+    var url = Catalog.pathTo(g, '', { mode: 'campaign', level: level });
+    return '<a class="camp-row" href="' + url + '">' +
+      '<span class="cr-icon">' + g.icon + '</span>' +
+      '<span class="cr-name">' + g.name + '</span>' +
+      '<span class="cr-level">' + (finished ? 'Tamamlandı' : 'Seviye ' + level) + '</span>' +
+      '</a>';
   }).join('');
+
+  var btn = document.getElementById('camp-btn');
+  var list = document.getElementById('camp-list');
+  btn.addEventListener('click', function () {
+    var open = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', String(!open));
+    list.hidden = open;
+  });
+
+  /* Hiç oynanmamışsa liste kapalı dursun, oyuncu "Kampanya"ya bassın; ilerleme
+     varsa nerede kalındığı doğrudan görünsün. */
+  if (campDone > 0) btn.click();
 })();
 </script>
 </body>

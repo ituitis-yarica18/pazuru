@@ -36,18 +36,18 @@
 
 /* siyah / ipucu hücreleri */
 .cell.block {
-  background: #0d1218;
+  background: var(--b-block);
 }
 .cell.block.clued {
   background-image: linear-gradient(to bottom right,
-    transparent calc(50% - 0.6px), #3a4859 50%, transparent calc(50% + 0.6px));
+    transparent calc(50% - 0.6px), var(--b-block-line) 50%, transparent calc(50% + 0.6px));
 }
 .clue {
   position: absolute;
   font-family: var(--mono);
   font-size: calc(var(--cell) * 0.30);
   line-height: 1;
-  color: #cbd8e6;
+  color: var(--b-ink);
 }
 .clue.right { top: 9%; right: 8%; }
 .clue.down { bottom: 9%; left: 8%; }
@@ -56,16 +56,16 @@
 
 /* beyaz hücreler */
 .cell.white {
-  background: #172029;
+  background: var(--b-cell);
   color: var(--accent);
   cursor: pointer;
   transition: background 0.12s, color 0.12s;
 }
-.cell.white:hover { background: #1e2a33; }
-.cell.white.peer { background: #1b2530; }
-.cell.white.match { background: #22334a; }
+.cell.white:hover { background: var(--b-cell-hover); }
+.cell.white.peer { background: var(--b-peer); }
+.cell.white.match { background: var(--b-match); }
 .cell.white.selected {
-  background: #24384f;
+  background: var(--b-sel);
   box-shadow: inset 0 0 0 2px var(--accent);
 }
 .cell.white.revealed { color: var(--good); }

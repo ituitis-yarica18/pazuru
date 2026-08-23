@@ -21,6 +21,7 @@
   var Catalog = global.PazuruGames;
   var Prog = global.PazuruProgress;
   var Confirm = global.PazuruConfirm;
+  var Levels = global.PazuruLevels;
 
   /* Ödüller — yalnızca bir bölümün İLK bitirilişinde verilir. */
   var REWARD = {
@@ -179,6 +180,17 @@
   }
 
   /**
+   * Kampanyada bölüm seçici. Ana menü yalnızca kalınan seviyeyi gösterdiği için
+   * geçmiş bölümlere dönüşün tek yolu bu kutu. Günlük görevde "seviye" kavramı
+   * olmadığından düğme gizli kalır.
+   */
+  function mountLevels() {
+    var btn = document.getElementById('levels');
+    if (!btn || !S.active || S.mode !== 'campaign') return;
+    Levels.mount(btn, { gameId: S.gameId, level: S.level, root: S.root });
+  }
+
+  /**
    * Günlük görevde günün altı bulmacası arasında sayfadan çıkmadan geçiş barı.
    * Kampanyada gösterilmez: orada "günün diğer türleri" diye bir küme yok, seviye
    * merdivenleri türden bağımsız ilerliyor.
@@ -293,7 +305,7 @@
 
   // mount() game.js'ten ÖNCE çalışmalı: game.js açılışta oturumun boyut/zorluk
   // değerlerini okuyor. Bu dosya gövdenin sonunda yüklendiği için öğeler hazırdır.
-  function mountAll() { mount(); mountHome(); mountDailyBar(); }
+  function mountAll() { mount(); mountHome(); mountDailyBar(); mountLevels(); }
 
   if (S.active) {
     if (document.querySelector('.layout')) mountAll();

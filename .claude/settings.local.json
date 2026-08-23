@@ -10,7 +10,8 @@
       "Bash(taskkill //F //FI \"IMAGENAME eq node.exe\" //FI \"WINDOWTITLE eq *\")",
       "Bash(netstat -ano)",
       "Bash(taskkill //PID 39872 //F)",
-      "Bash(python -)"
+      "Bash(python -)",
+      "Bash(node _shot2.mjs)"
     ]
   }
 }

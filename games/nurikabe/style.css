@@ -14,7 +14,7 @@
   display: grid;
   gap: 1px;
   background: var(--line);
-  border: 2px solid #6e8299;
+  border: 2px solid var(--b-frame);
   border-radius: 6px;
   padding: 1px;
   user-select: none;
@@ -27,36 +27,36 @@
   position: relative;
   display: grid;
   place-items: center;
-  background: #1b242e;                 /* karar verilmemiş */
+  background: var(--b-cell);                 /* karar verilmemiş */
   font-size: calc(var(--cell) * 0.46);
   font-family: var(--mono);
   color: var(--text);
   cursor: pointer;
   transition: background 0.1s, color 0.1s;
 }
-.cell:hover { background: #232f3b; }
+.cell:hover { background: var(--b-cell-hover); }
 
-.cell.sea { background: #070a0e; }      /* deniz */
-.cell.sea:hover { background: #0d1218; }
+.cell.sea { background: var(--b-sea); }      /* deniz */
+.cell.sea:hover { background: var(--b-sea-hover); }
 
-.cell.island { background: #2b3846; }   /* ada işareti */
+.cell.island { background: var(--b-island); }   /* ada işareti */
 .cell.island::after {
   content: '';
   width: calc(var(--cell) * 0.20);
   height: calc(var(--cell) * 0.20);
   border-radius: 50%;
-  background: #7d90a5;
+  background: var(--b-island-dot);
 }
-.cell.island:hover { background: #33424f; }
+.cell.island:hover { background: var(--b-island-hover); }
 
 .cell.clue {
-  background: #dfe8f1;
-  color: #16202b;
+  background: var(--b-clue);
+  color: var(--b-clue-ink);
   font-weight: 700;
   cursor: default;
 }
-.cell.clue.done { background: #8fd8ae; color: #10281c; }
-.cell.clue.bad { background: #f0a09a; color: #34100e; }
+.cell.clue.done { background: var(--b-clue-ok); color: var(--b-clue-ok-ink); }
+.cell.clue.bad { background: var(--b-clue-bad); color: var(--b-clue-bad-ink); }
 
 .cell.locked { cursor: default; }
 .cell.err { box-shadow: inset 0 0 0 2px var(--danger); }
@@ -68,8 +68,8 @@
   75% { transform: translateX(2px); }
 }
 
-#board.solved .cell.sea { background: #0b1a14; }
-#board.solved .cell.clue { background: #8fd8ae; color: #10281c; }
+#board.solved .cell.sea { background: var(--b-sea-win); }
+#board.solved .cell.clue { background: var(--b-clue-ok); color: var(--b-clue-ok-ink); }
 
 .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 

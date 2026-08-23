@@ -152,6 +152,50 @@ hedef seçilince düşer, yanlışlıkla harcama olmaz. Her tür kendi tahta anl
 
 Eski ücretsiz "İpucu ver" ve "Kontrol et" düğmeleri kaldırıldı.
 
+## Ana menü
+
+`index.html` sade tutuldu — anlatım metni yok, dört bileşen var:
+
+```
+🪙 170                                    [ 🎨 ] [ ⚙ ]   ← coin · tema · ayarlar
+        ┌───────────────────────┐
+        │      23 Ağustos       │
+        │   ★  Günlük Görev     │                        ← günlük görev kartı
+        │  [       Oyna       ] │
+        │      0 / 6 çözüldü    │
+        └───────────────────────┘
+               Pazuru                                    ← marka
+   [        Kampanya   33 / 180        ]                 ← açılır kapanır
+   Futoshiki                  Seviye 4
+   Kakuro                     Seviye 5                   ← yalnızca kalınan seviye
+   ...
+```
+
+**Oyna** doğrudan günün altı bulmacası ekranına (`daily.html`) gider.
+**Kampanya** düğmesi altı türü dikey açar; satırda açıklama yok, yalnızca o türde
+kalınan seviye yazar ve tıklayınca o seviye açılır. İlerleme varsa liste kendiliğinden
+açık gelir, yeni oyuncuda kapalı durur.
+
+Kampanya merdiveninin tamamı burada listelenmez — geçmiş bölümlere dönmek oyun
+içindeki **▦ Bölümler** kutusundan yapılır (`assets/js/levels.js`), o da yalnızca
+kampanya modunda görünür.
+
+### Tema
+
+🎨 düğmesi koyu ve açık tema arasında geçirir; seçim `pazuru.theme` altında saklanır
+ve bütün sayfalarda geçerli olur. Seçim yapılmadıysa cihazın `prefers-color-scheme`
+tercihi izlenir ve değişirse takip edilir.
+
+Kural: **CSS'te hiçbir yerde ham renk yazılmaz.** Koyu palet `:root`'ta, açık palet
+`:root[data-theme="light"]` içinde; oyun tahtalarının renkleri de aynı yerde
+(`--b-*` tokenleri) — tema düğmesi tahtaları da çevirmek zorunda olduğu için.
+`assets/js/theme.js` gövdeden önce, `<head>` içinde yüklenir: seçim ilk boyamadan
+sonra uygulanırsa her sayfa geçişinde bir yanıp sönme görünüyordu.
+
+Nurikabe'de rol tersine döner — "deniz" boyanan taraftır, yani açık temada da koyu
+kalır. Bu yüzden ipucu pulu açık temada maviye alındı: koyu temada pul beyaz, deniz
+siyahken ayrım netti; açık temada ikisi de slate tonuna düşüyordu.
+
 ## Arayüz düzeni
 
 Oyun ekranı **telefon önce** tasarlandı ve tek ekrana sığar — hiçbir cihazda dikey
@@ -247,6 +291,10 @@ assets/js/rules.js             tür kuralları + "i" bilgi modalı
 assets/js/hints.js             üç kademeli ipucu dükkânı (coin ile)
 assets/js/numinput.js          dokunmatikte rakam girişi (cihazın sayı klavyesi)
 assets/js/confirm.js           evet/hayır onay kutusu (ana menüye dönüş)
+assets/js/theme.js             koyu/açık tema (<html data-theme>), <head>'de yüklenir
+assets/js/settings.js          ayarlar kutusu (tema · ses ve gizlilik yakında)
+assets/js/levels.js            oyun içi bölüm seçici (kampanya)
+assets/css/menu.css            ana menüye özgü düzen
 assets/js/games.js             oyun kataloğu + üst geçiş barı
 assets/js/progress.js          kampanya merdivenleri, günlük set, ilerleme kaydı
 assets/js/session.js           URL modu → tohum + bilgi şeridi + ilerleme kaydı

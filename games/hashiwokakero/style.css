@@ -32,16 +32,16 @@
 
 /* tıklama koridoru */
 #board .hit { fill: transparent; cursor: pointer; }
-#board .hit:hover { fill: rgba(92, 178, 255, 0.10); }
+#board .hit:hover { fill: var(--accent-dim); }
 
 /* adalar */
 #board .isle {
-  fill: #1d2833;
-  stroke: #6e8299;
+  fill: var(--b-group);
+  stroke: var(--b-frame);
   stroke-width: 2;
 }
-#board .isle.done { fill: #1c3a2a; stroke: var(--good); }
-#board .isle.over { fill: #3a1f1e; stroke: var(--danger); }
+#board .isle.done { fill: var(--b-fill-good); stroke: var(--good); }
+#board .isle.over { fill: var(--b-fill-bad); stroke: var(--danger); }
 
 #board .deg {
   fill: var(--text);

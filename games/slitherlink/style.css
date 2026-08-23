@@ -20,7 +20,7 @@
   -webkit-touch-callout: none;
 }
 
-#board .dot { fill: #46586d; }
+#board .dot { fill: var(--b-dot); }
 #board .dot.used { fill: var(--accent); }
 #board .dot.err { fill: var(--danger); }
 
@@ -36,7 +36,7 @@
 
 /* çarpı işaretleri */
 #board .cross {
-  stroke: #5b6b7d;
+  stroke: var(--b-cross);
   stroke-width: 1.6;
   stroke-linecap: round;
   pointer-events: none;
@@ -48,7 +48,7 @@
   fill: transparent;
   cursor: pointer;
 }
-#board .hit:hover { fill: rgba(92, 178, 255, 0.14); }
+#board .hit:hover { fill: var(--accent-dim); }
 
 /* ipucu sayıları */
 #board .clue {
@@ -58,7 +58,7 @@
   dominant-baseline: central;
   pointer-events: none;
 }
-#board .clue.done { fill: #4a5765; }
+#board .clue.done { fill: var(--b-ink-dim); }
 #board .clue.bad { fill: var(--danger); font-weight: 700; }
 
 #board.solved .edge { stroke: var(--good); }

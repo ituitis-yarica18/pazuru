@@ -26,7 +26,7 @@
   height: var(--cell);
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #131a22;
+  background: var(--b-cell);
   display: grid;
   place-items: center;
   font-size: calc(var(--cell) * 0.5);
@@ -36,11 +36,11 @@
   position: relative;
   transition: background 0.12s, border-color 0.12s, color 0.12s;
 }
-.cell:hover { background: #1a232e; }
+.cell:hover { background: var(--b-cell-hover); }
 .cell.given {
   color: var(--text);
-  background: #202a35;
-  border-color: #37444f;
+  background: var(--b-given);
+  border-color: var(--b-given-line);
   cursor: default;
   font-weight: 600;
 }
@@ -48,11 +48,11 @@
 .cell.selected {
   border-color: var(--accent);
   box-shadow: 0 0 0 2px var(--accent-dim);
-  background: #1b2735;
+  background: var(--b-sel);
 }
-.cell.peer { background: #171f29; }
-.cell.match { background: #1d2c3b; }
-.cell.conflict { color: var(--danger); background: var(--danger-dim); border-color: #6d3b39; }
+.cell.peer { background: var(--b-peer); }
+.cell.match { background: var(--b-match); }
+.cell.conflict { color: var(--danger); background: var(--danger-dim); border-color: var(--b-conflict-line); }
 .cell.wrong { animation: shake 0.35s; border-color: var(--danger); }
 .cell.locked { cursor: default; }
 

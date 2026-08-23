@@ -1,0 +1,167 @@
+/* Pazuru — ana menü. Ortak katman: base.css
+   Sade tutuldu: bir günlük görev kartı, marka, bir de kampanya listesi. */
+
+.menu-page .wrap {
+  width: min(420px, 100% - 28px);
+  min-height: 100svh;
+  padding:
+    calc(14px + env(safe-area-inset-top, 0px)) 0
+    calc(20px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.menu-page .hud { justify-content: space-between; }
+.hud-right { display: flex; gap: 8px; }
+.menu-page .btn.icon { width: 42px; height: 42px; border-radius: 999px; color: var(--muted); }
+.menu-page .btn.icon:hover { color: var(--text); }
+.menu-page .btn.icon svg { width: 21px; height: 21px; display: block; }
+
+.menu {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+/* ------------------------------------------------------------- günlük görev kartı */
+
+.daily-card {
+  width: 100%;
+  max-width: 300px;
+  padding: 18px 18px 16px;
+  text-align: center;
+}
+
+.dc-date {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.2px;
+}
+
+.dc-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 12px 0 14px;
+}
+
+.dc-star {
+  width: 52px;
+  height: 52px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(180deg, var(--ad-1h), var(--ad-2));
+  color: var(--ad-ink);
+  font-size: 26px;
+  line-height: 1;
+}
+
+.dc-title {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--muted);
+  text-align: left;
+}
+
+.dc-play {
+  display: block;
+  width: 100%;
+  padding: 13px 0;
+  border-radius: 999px;
+  font-size: 18px;
+  text-align: center;
+}
+a.dc-play:hover { text-decoration: none; }
+
+.dc-progress {
+  margin-top: 9px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* --------------------------------------------------------------------- marka */
+
+.brandmark {
+  margin: 4px 0 0;
+  font-size: 44px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: var(--accent);
+  text-align: center;
+}
+
+/* ------------------------------------------------------------ kampanya bölümü */
+
+.campaign {
+  width: 100%;
+  margin-top: auto;              /* menünün altına yaslanır */
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.camp-btn {
+  width: 100%;
+  padding: 15px 20px;
+  border-radius: 999px;
+  font-size: 19px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.camp-sum {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+.camp-list { display: flex; flex-direction: column; gap: 7px; }
+.camp-list[hidden] { display: none; }
+
+/* Satırda açıklama yok: yalnızca tür ve kalınan seviye. Tıklayınca o seviye açılır. */
+.camp-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+  color: var(--text);
+  transition: background 0.14s, border-color 0.14s;
+}
+a.camp-row:hover { text-decoration: none; background: var(--btn-hover); border-color: var(--btn-hover-line); }
+
+.cr-icon { flex: 0 0 auto; display: grid; place-items: center; color: var(--accent); }
+.cr-icon svg { display: block; }
+.cr-name { flex: 1 1 auto; font-size: 15px; font-weight: 600; }
+.cr-level { flex: 0 0 auto; font-size: 12.5px; color: var(--muted); font-family: var(--mono); }
+
+/* ------------------------------------------------------------- ayarlar kutusu */
+
+.modal.settings { width: min(440px, 100%); }
+
+.set-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 13px;
+  margin-bottom: 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  background: var(--chip);
+}
+.set-row > div { flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; }
+.set-row b { font-size: 13.5px; }
+.set-row span { font-size: 12.5px; color: var(--muted); }
+.set-row.muted-row { opacity: 0.6; }

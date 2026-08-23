@@ -20,8 +20,11 @@
 
   var GAMES = [
     { id: 'futoshiki',     name: 'Futoshiki',     short: 'Futoshiki', glyph: '3 < 4',   ready: true, sizes: [4, 5, 6, 7],
-      /* eşitsizlik işareti */
-      icon: svg('<path d="M13 4.5 6 10l7 5.5"/>'),
+      /* İki hücre ve aralarındaki eşitsizlik: "□ < □". Tek bir "<" geri tuşuna,
+         karşılıklı "> <" ise KenKen'in çarpı ikonuna benziyordu. */
+      icon: svg('<rect x="0.9" y="6" width="5.6" height="8" rx="1.3"/>' +
+        '<rect x="13.5" y="6" width="5.6" height="8" rx="1.3"/>' +
+        '<path d="M11.6 6.7 8.3 10l3.3 3.3"/>'),
       desc: 'Satır ve sütunlarda 1–N; aradaki < ve > işaretlerine uy.' },
     { id: 'kakuro',        name: 'Kakuro',        short: 'Kakuro',    glyph: '16 ↘',    ready: true, sizes: [8, 10, 12],
       /* çapraz bölünmüş ipucu hücresi */
