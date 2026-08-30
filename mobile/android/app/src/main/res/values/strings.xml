@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Pazuru</string>
+    <string name="title_activity_main">Pazuru</string>
+    <string name="package_name">com.pazuru.app</string>
+    <string name="custom_url_scheme">com.pazuru.app</string>
+</resources>

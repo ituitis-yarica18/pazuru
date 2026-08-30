@@ -71,7 +71,6 @@
 #board.solved .cell.sea { background: var(--b-sea-win); }
 #board.solved .cell.clue { background: var(--b-clue-ok); color: var(--b-clue-ok-ink); }
 
-.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 
 /* ----------------------------------------------------------------- kaplama/modal */
 

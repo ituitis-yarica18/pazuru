@@ -45,7 +45,10 @@ python -m http.server 8000
 | 6 | Hashiwokakero | Oynanabilir |
 
 Altı tür de hazır ve **Kampanya** ile **Günlük Görev** modları altında tek bir oyunda
-birleşti. Her tür `games/<tür-adı>/` klasöründe kendi kodunu taşır; ortak `assets/` katmanı
+birleşti. Web sürümünün yanında bir **Android kabuğu** da var (Capacitor): kurulum, durum
+ve kalan işler `mobile/kurulum.md` içinde, yol haritası `TODO.md` içinde.
+
+Her tür `games/<tür-adı>/` klasöründe kendi kodunu taşır; ortak `assets/` katmanı
 (tema, `Pazuru.store`, `Pazuru.Stopwatch`, tohumlu rastgelelik, ilerleme ve oturum)
 üstlerinde durur. Tür kataloğu tek dosyadadır: `assets/js/games.js`.
 
@@ -81,7 +84,17 @@ Kesintisiz tamamlanan gün sayısı seri olarak gösterilir.
 ## Bulmacalar neden her cihazda aynı
 
 Bu, tasarımın temel kuralı: **aynı seviye ve aynı gün, hangi bilgisayarda açılırsa açılsın
-birebir aynı tahtayı verir.** Bulmacalar depolanmaz, türetilir:
+birebir aynı tahtayı verir.** Kural iki ayrı yolla tutulur:
+
+- **Kampanya seviyeleri hazır dosyalarda durur.** `assets/levels/<tür>.js` içinde 30 seviyenin
+  tahtası yazılı; oyun açılırken üretim yapılmaz, dosyadan okunur. Böylece seviye anında açılır
+  ve tüm oyuncular aynı tahtayı görür. Dosyaları `mobile/build-levels.mjs` üretir
+  (`npm run levels`) ve üretim aşağıdaki tohum kurallarına uyduğu için çıktı deterministiktir —
+  betik yeniden çalıştırıldığında aynı seviyeler çıkar.
+- **Günlük görev üretilmeye devam eder.** Günün bulmacası tarihten türeyen tohumla, açılışta
+  hesaplanır; önceden yazılamaz çünkü her gün yenidir.
+
+Üretimin (hem çevrimdışı hem günlük) aynılığı şuna dayanır:
 
 1. **Tohum.** Her `(tür, seviye)` ve `(tür, tarih)` çifti tek bir tohuma karşılık gelir
    (ör. `pazuru:daily:kakuro:2026-08-14`).
@@ -99,8 +112,16 @@ birebir aynı tahtayı verir.** Bulmacalar depolanmaz, türetilir:
 
 Cihaza özel olan tek şey ilerlemedir (hangi seviyeler bitti, süreler) ve o da içeriği etkilemez.
 
+> **Tipli dizi tuzağı.** Tahtalar `Int8Array`/`Int32Array` taşır ve düz `JSON.stringify` bunları
+> `{"0":1,"1":2,…}` biçiminde bir nesneye çevirir; geri yüklenince `.length` ve dizi davranışı
+> kaybolur, bulmaca **çözülemez** hâle gelir. Seviye dosyaları bu yüzden tipli dizileri
+> `{__ta, d}` olarak sarar, `assets/js/leveldata.js` geri açar. İki tarafı `JSON.stringify` ile
+> karşılaştırmak bu bozulmayı göstermez — string aynı çıkar, yalnızca tip değişir.
+
 `tools/fingerprint.js` bunu doğrular: kampanya seviyelerinin ve günün setinin özetlerini
-yazdırır, son satırdaki toplam özet iki makinede karşılaştırılabilir.
+yazdırır, son satırdaki toplam özet iki makinede karşılaştırılabilir. İki kaynağı ayrı ayrı
+okur — kampanyayı `assets/levels/` dosyalarından, günlüğü üreterek — çünkü oyun da öyle
+yapıyor; kampanya için üreteci çağırmak oyunun göstermediği bir tahtayı ölçerdi.
 
 ### Mod bağlantısı
 
@@ -117,8 +138,9 @@ Mod bilgisi yoksa yönlendirme ekranı basar ve `game.js` hiç kurulmaz.
 Bulmaca sabit olduğu için sayfada boyut/zorluk seçimi ya da "yeni oyun" yoktur — "Baştan"
 aynı bulmacayı sıfırlar.
 
-Ölçülen üretim süreleri: kampanya seviyelerinde 0–1,1 sn (en yavaşı 12×12 Kakuro), günün
-6'lı seti toplam 33 ms – 0,4 sn.
+Ölçülen açılış süreleri (Android emülatörü, Pixel 7 / API 34): kampanya seviyeleri hazır
+dosyadan geldiği için 176–322 ms — üretim beklemesi yok. Bu seviyeler anlık üretilirken en
+yavaşı (12×12 Kakuro) 1,6 sn sürüyordu. Günün 6'lı seti hâlâ üretiliyor: toplam 33 ms – 0,4 sn.
 
 ## Coin ekonomisi ve ipuçları
 
@@ -165,16 +187,19 @@ Eski ücretsiz "İpucu ver" ve "Kontrol et" düğmeleri kaldırıldı.
         │      0 / 6 çözüldü    │
         └───────────────────────┘
                Pazuru                                    ← marka
-   [        Kampanya   33 / 180        ]                 ← açılır kapanır
+              Kampanya                                   ← başlık, düğme değil
    Futoshiki                  Seviye 4
    Kakuro                     Seviye 5                   ← yalnızca kalınan seviye
    ...
 ```
 
 **Oyna** doğrudan günün altı bulmacası ekranına (`daily.html`) gider.
-**Kampanya** düğmesi altı türü dikey açar; satırda açıklama yok, yalnızca o türde
-kalınan seviye yazar ve tıklayınca o seviye açılır. İlerleme varsa liste kendiliğinden
-açık gelir, yeni oyuncuda kapalı durur.
+**Kampanya** altında altı tür açılıp kapanmadan, hep görünür durur; satırda açıklama yok,
+yalnızca o türde kalınan seviye yazar ve tıklayınca o seviye açılır.
+
+Toplam seviye sayısı hiçbir yerde yazmaz — ne ana menüde ("33 / 180"), ne bilgi barında
+("Seviye 7/30"), ne kampanya ekranında. Merdivenin bir tavanı varmış gibi görünmemesi
+istendi; oyuncu yalnızca kaçıncı seviyede olduğunu görür.
 
 Kampanya merdiveninin tamamı burada listelenmez — geçmiş bölümlere dönmek oyun
 içindeki **▦ Bölümler** kutusundan yapılır (`assets/js/levels.js`), o da yalnızca
@@ -208,15 +233,32 @@ kaydırma yoktur. Düzen yatay şeritlerden oluşur:
 └────────────────────────────────────────────────────┴───┘
 [ < ] [ ⧄ ] [ ⊠ ] [ ⌐ ] [ ▨ ] [ o–o ]                        ← yalnızca günlük görevde
                     [ tahta ]                                ← kalan tüm alan
-        [✏️] [↶] [↷] [⏸] [🗑️]                                ← kısayollar
+   [1] [2] [3] [4] [5]                                       ← sayı klavyesi: yalnızca
+   [6] [7] [8] [9] [⌫]                                          sayı giren türlerde
+   [✏️]  [↶]  [↷]  [⏸]  [🗑️]                                  ← kısayollar (satırı doldurur)
       [🎲 10]      [✓ 20]      [🎯 30]                        ← ipucu dükkânı
       Rastgele   Kontrol Et  Seçileni Göster
 ```
 
 Tahta, diğer şeritlerden artan alanı kaplar ve hem genişliğe hem yüksekliğe göre
 ölçülür; dar bir telefonda sınırlayan boyut çoğu zaman yüksekliktir. Yükseklik
-`svh` ile ölçülüyor, `dvh` ile değil — `dvh` yazılım klavyesi açılınca küçülüp
-tahtayı her tuşta yeniden boyutlandırıyordu.
+`svh` ile ölçülüyor, `dvh` ile değil — `dvh` görünür alan değişince küçülüp tahtayı
+yeniden boyutlandırıyordu.
+
+Şeritler `flex: 0 0 auto`, tahtanın kutusu `flex: 1 1 auto; min-height: 0`. Bu yüzden
+araya yeni bir şerit (sayı klavyesi gibi) girdiğinde tahta kendiliğinden küçülür ve
+"kaydırma yok" kuralı elle ayar gerektirmeden korunur.
+
+### Sayı klavyesi
+
+Sayı giren türlerde (Kakuro, KenKen, Futoshiki) tahtanın altında 5×2'lik kendi tuş
+takımımız durur: üst sırada 1–5, altta 6–9 ve ⌫. Sıfır yok — bulmacalarda 0 ve iki
+basamaklı sayı kullanılmıyor. Izgaranın kabul etmediği rakamlar soluk ve basılamaz
+(4×4'te 5–9 kapalı), ama yerlerinde kalır: tuşlar tahtadan tahtaya yer değiştirmemeli.
+
+Cihazın kendi klavyesi **kullanılmaz**. Önceden görünmez bir `<input>` odaklanıp işletim
+sisteminin sayı klavyesi açılıyordu; o klavye ekranın yarısını kaplıyor, tahtayı ittiriyor
+ve her cihazda farklı davranıyordu. Çizgi/döngü çeken türlerde tuş takımı hiç yüklenmez.
 
 **🗑️ Baştan** tahtadaki tüm hamleleri temizler (bulmaca sabit olduğu için "yeni oyun" yok).
 
@@ -289,7 +331,11 @@ assets/js/rng.js               tohumlanabilir rastgelelik (Pazuru.random)
 assets/js/wallet.js            coin bakiyesi, ödül ekleme/harcama, rozet
 assets/js/rules.js             tür kuralları + "i" bilgi modalı
 assets/js/hints.js             üç kademeli ipucu dükkânı (coin ile)
-assets/js/numinput.js          dokunmatikte rakam girişi (cihazın sayı klavyesi)
+assets/js/numinput.js          oyun içi 5×2 sayı klavyesi (yalnızca sayı giren türler)
+assets/js/leveldata.js         hazır kampanya seviyelerini okur (PazuruLevelBank)
+assets/js/dirtoggle.js         ↻/↺ yön düğmesi — dokunmatikte sağ tıkın karşılığı
+assets/js/shell.js             yerel kabuk: geri tuşu, splash, durum çubuğu (Capacitor)
+assets/levels/<tür>.js         üretilmiş kampanya seviyeleri (elle düzenlenmez)
 assets/js/confirm.js           evet/hayır onay kutusu (ana menüye dönüş)
 assets/js/theme.js             koyu/açık tema (<html data-theme>), <head>'de yüklenir
 assets/js/settings.js          ayarlar kutusu (tema · ses ve gizlilik yakında)
@@ -299,6 +345,11 @@ assets/js/games.js             oyun kataloğu + üst geçiş barı
 assets/js/progress.js          kampanya merdivenleri, günlük set, ilerleme kaydı
 assets/js/session.js           URL modu → tohum + bilgi şeridi + ilerleme kaydı
 tools/fingerprint.js           içerik parmak izi (cihazlar arası aynılık denetimi)
+tools/devserver.js             sıfır bağımlılıklı geliştirme sunucusu (canlı yenileme)
+mobile/                        Android/iOS kabuğu — kurulum ve durum: mobile/kurulum.md
+mobile/build-levels.mjs        seviye dosyalarını üretir (npm run levels)
+mobile/shots.mjs               mobil ölçüde ekran görüntüsü + JS hatası denetimi
+mobile/fit.mjs                 "tek ekrana sığıyor mu" denetimi
 games/<oyun>/index.html        oyun sayfası
 games/<oyun>/style.css         tahtaya özgü stiller
 games/<oyun>/generator.js      üreteç + çözücü (arayüzden bağımsız, saf mantık)
@@ -320,7 +371,8 @@ pazuru.wallet              { coins, earned, spent }
 ## Futoshiki
 
 - 4×4 – 7×7 ızgara, üç zorluk kademesi. Boyut ve zorluk moddan gelir, oyuncu seçmez.
-- Bulmacalar tarayıcıda üretilir; her biri **tek çözümlü** olacak şekilde doğrulanır.
+- Bulmacalar **tek çözümlü** olacak şekilde doğrulanır. Kampanya seviyeleri önceden
+  üretilip `assets/levels/` altında saklanır; günlük görev açılışta üretilir.
   - *Kolay:* bol başlangıç ipucu, fazladan eşitsizlik işareti, sadece temel eleme ile çözülür.
   - *Orta:* daha az ipucu, yine tahmin gerektirmez.
   - *Zor:* minimum ipucu; temel eleme yetmez, ileri teknik gerekir.
@@ -413,6 +465,8 @@ KenKenCore.applyOp(op, values)                    // '=' '+' '-' '*' '/'
 
 - 5×5, 7×7, 10×10 ızgara, üç zorluk. Tahta SVG olarak çizilir.
 - Kenara sol tık: boş → çizgi → ✕ → boş; sağ tık ters yönde ilerler.
+- Dokunmatikte sağ tık yoktur: tahtanın altındaki **↻/↺** düğmesi yönü çevirir
+  (`assets/js/dirtoggle.js`).
 - Dallanan noktalar ve ihlal edilen sayılar anında kırmızıya döner; tamamlanan sayılar soluklaşır.
 - Geri al/ileri, ✕'leri temizle, duraklat, Baştan, yarım kalan oyun; ipuçları coin ile alınır.
 - Zorluk ipucu yoğunluğu ve gereken teknikle ayarlanır:
@@ -448,7 +502,8 @@ SlitherCore.isSolution(edges, topo, clues)  // tek kapalı döngü + ipuçlar ta
 ## Nurikabe
 
 - 5×5, 7×7, 9×9 ızgara, üç zorluk.
-- Sol tık: boş → **deniz** → **ada işareti** → boş; sağ tık ters yönde. Basılı tutup sürükleyerek
+- Sol tık: boş → **deniz** → **ada işareti** → boş; sağ tık ters yönde; dokunmatikte
+  **↻/↺** düğmesi. Basılı tutup sürükleyerek
   birden çok hücre boyanır (tamamı tek "geri al" adımıdır).
 - Boyanmamış her hücre ada sayılır — kazanmak için denizi doğru boyamak yeter; ada işareti
   yalnızca oyuncunun notudur.
@@ -482,7 +537,8 @@ NurikabeCore.countSolutions(puzzle, 2) // teklik kontrolü
 ## Hashiwokakero
 
 - 7×7, 9×9, 11×11 ızgara, üç zorluk.
-- İki ada arasına tıkla: köprü yok → tek → çift → yok; sağ tık ters yönde.
+- İki ada arasına tıkla: köprü yok → tek → çift → yok; sağ tık ters yönde; dokunmatikte
+  **↻/↺** düğmesi.
 - Sayısı tamamlanan ada yeşile, aşılan ada kırmızıya döner; kesişen köprüler kırmızı çizilir.
 - Geri al/ileri, duraklat, Baştan, yarım kalan oyun; ipuçları coin ile alınır.
 

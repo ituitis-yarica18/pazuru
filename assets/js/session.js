@@ -144,7 +144,8 @@
 
   /**
    * Tek satırlık bilgi barının metnini yazar (bar sayfada hazır durur).
-   * Örnek: "4×4 Zor · 22 Ağustos" ya da "4×4 Zor · Seviye 7/30".
+   * Örnek: "4×4 Zor · 22 Ağustos" ya da "4×4 Zor · Seviye 7". Toplam seviye
+   * sayısı yazılmaz — merdivenin bir tavanı varmış gibi görünmemeli.
    */
   function mount() {
     if (!S.active) return;
@@ -152,7 +153,7 @@
     if (!el) return;
     var label = S.size + '×' + S.size + ' ' + Prog.DIFF_LABEL[S.difficulty];
     el.textContent = S.mode === 'campaign'
-      ? label + ' · Seviye ' + S.level + '/' + Prog.LEVELS
+      ? label + ' · Seviye ' + S.level
       : label + ' · ' + fmtDate(S.date);
   }
 

@@ -7,6 +7,7 @@
   var el = P.el;
   var Hints = window.PazuruHints;
   var Rules = window.PazuruRules;
+  var LevelData = window.PazuruLevelData;
   var NumInput = window.PazuruNumInput;
 
   // Kampanya / günlük görev oturumu. Serbest oyunda hepsi etkisiz kalır.
@@ -146,12 +147,9 @@
   /**
    * Tahta hem genişliğe hem yüksekliğe göre ölçülür: sayfa tek ekrana sığdığı için
    * dar bir telefonda sınırlayan boyut genellikle yüksekliktir.
-   * Yazılım klavyesi açıkken ölçüm atlanır — o sırada gelen resize olayı tahtayı
-   * her tuşta yeniden çizerdi.
    */
   function sizeBoard() {
     if (!S) return;
-    if (NumInput.focused()) return;
     var stage = els.board.parentElement;
     var w = stage.clientWidth || 320;
     var h = stage.clientHeight || w;
@@ -217,6 +215,7 @@
   }
 
   function render() {
+    NumInput.refresh();          // tahta boyutu değiştiyse tuşları güncelle
     var n = S.n;
     var bad = conflicts();
     var selVal = S.selected >= 0 ? S.values[S.selected] : 0;
@@ -420,7 +419,10 @@
     genTimer = setTimeout(function () {
       genTimer = null;
       SES.seed();
-      var puzzle = Core.generate(n, difficulty);
+      /* Kampanya seviyeleri hazır: üretici yalnızca günlük görevde ve
+         seviye dosyası eksikse çalışır (bkz. assets/js/leveldata.js). */
+      var hazir = SES.mode === 'campaign' ? LevelData.get(SES.gameId, SES.level) : null;
+      var puzzle = hazir || Core.generate(n, difficulty);
       puzzle.difficulty = difficulty;
       S = makeState(puzzle);
       buildBoard();
@@ -457,7 +459,6 @@
     if (Hints.arming()) { Hints.tryTarget(idx); return; }
     S.selected = idx;
     render();
-    NumInput.open();          // dokunmatikte cihazın sayı klavyesini açar
   });
 
   els.overlay.addEventListener('click', function (e) {
@@ -534,7 +535,7 @@
 
   // Tuş takımı yok; telefonda rakamlar cihazın kendi klavyesinden geliyor.
   NumInput.mount({
-    host: document.querySelector('.board-wrap'),
+    host: el('numpad'),
     max: function () { return S ? S.n : 9; },
     enabled: function () { return !!S && !S.solved && S.selected >= 0; },
     onDigit: function (d) { place(S.selected, d); }

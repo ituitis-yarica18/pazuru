@@ -46,11 +46,8 @@
     <h1 class="brandmark">Pazuru</h1>
 
     <section class="campaign">
-      <button class="btn primary camp-btn" id="camp-btn" aria-expanded="false" aria-controls="camp-list">
-        <span>Kampanya</span>
-        <span class="camp-sum" id="camp-sum"></span>
-      </button>
-      <div class="camp-list" id="camp-list" hidden></div>
+      <h2 class="camp-title">Kampanya</h2>
+      <div class="camp-list" id="camp-list"></div>
     </section>
 
   </main>
@@ -62,6 +59,7 @@
 <script src="assets/js/wallet.js"></script>
 <script src="assets/js/progress.js"></script>
 <script src="assets/js/settings.js"></script>
+<script src="assets/js/confirm.js"></script>
 <script>
 (function () {
   'use strict';
@@ -91,37 +89,24 @@
 
   /* -------------------------------------------------------------- kampanya listesi
 
-     Ana menüde bütün merdiven değil, yalnızca her türde KALINAN seviye görünür.
-     Geçmiş seviyelere dönmek oyun içindeki "Bölümler" kutusundan yapılır. */
+     Altı tür doğrudan, açılıp kapanmadan listelenir; her satır o türde kalınan
+     seviyeyi gösterir ve tıklanınca oraya girer. Geçmiş seviyelere dönmek oyun
+     içindeki "Bölümler" kutusundan yapılır.
 
-  var campDone = 0;
-  games.forEach(function (g) { campDone += Prog.completedCount(g.id); });
-  document.getElementById('camp-sum').textContent = campDone + ' / ' + (games.length * Prog.LEVELS);
+     Toplam seviye sayısı hiçbir yerde yazmaz: merdiven bitmiyormuş gibi
+     görünmeli, oyuncu "30'da biter" diye bir tavan görmemeli. */
 
   document.getElementById('camp-list').innerHTML = games.map(function (g) {
-    var done = Prog.completedCount(g.id);
     var level = Prog.nextLevel(g.id);
-    var finished = done >= Prog.LEVELS;
     var url = Catalog.pathTo(g, '', { mode: 'campaign', level: level });
     return '<a class="camp-row" href="' + url + '">' +
       '<span class="cr-icon">' + g.icon + '</span>' +
       '<span class="cr-name">' + g.name + '</span>' +
-      '<span class="cr-level">' + (finished ? 'Tamamlandı' : 'Seviye ' + level) + '</span>' +
+      '<span class="cr-level">Seviye ' + level + '</span>' +
       '</a>';
   }).join('');
-
-  var btn = document.getElementById('camp-btn');
-  var list = document.getElementById('camp-list');
-  btn.addEventListener('click', function () {
-    var open = btn.getAttribute('aria-expanded') === 'true';
-    btn.setAttribute('aria-expanded', String(!open));
-    list.hidden = open;
-  });
-
-  /* Hiç oynanmamışsa liste kapalı dursun, oyuncu "Kampanya"ya bassın; ilerleme
-     varsa nerede kalındığı doğrudan görünsün. */
-  if (campDone > 0) btn.click();
 })();
 </script>
+<script src="assets/js/shell.js"></script>
 </body>
 </html>

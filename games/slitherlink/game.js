@@ -7,6 +7,8 @@
   var el = P.el;
   var Hints = window.PazuruHints;
   var Rules = window.PazuruRules;
+  var LevelData = window.PazuruLevelData;
+  var Dir = window.PazuruDir;
 
   // Kampanya / günlük görev oturumu. Serbest oyunda hepsi etkisiz kalır.
   var SES = P.session || {
@@ -28,7 +30,7 @@
     timer: el('timer'), lines: el('lines'), hints: el('hints'), best: el('best'),
     undo: el('undo'), redo: el('redo'), clearX: el('clear-x'),
     pause: el('pause'), info: el('info'),
-    restart: el('restart')
+    restart: el('restart'), dir: el('dir')
   };
 
   var S = null;
@@ -374,7 +376,10 @@
     genTimer = setTimeout(function () {
       genTimer = null;
       SES.seed();
-      var puzzle = Core.generate(rows, difficulty);
+      /* Kampanya seviyeleri hazır: üretici yalnızca günlük görevde ve
+         seviye dosyası eksikse çalışır (bkz. assets/js/leveldata.js). */
+      var hazir = SES.mode === 'campaign' ? LevelData.get(SES.gameId, SES.level) : null;
+      var puzzle = hazir || Core.generate(rows, difficulty);
       puzzle.difficulty = difficulty;
       S = makeState(puzzle);
       buildBoard();
@@ -406,14 +411,14 @@
     if (!hit || !S) return;
     var e = Number(hit.dataset.edge);
     if (Hints.arming()) { Hints.tryTarget(e); return; }
-    cycleEdge(e, 1);
+    cycleEdge(e, Dir.value());
   });
 
   els.board.addEventListener('contextmenu', function (ev) {
     var hit = ev.target.closest('.hit');
     if (!hit || !S) return;
     ev.preventDefault();
-    cycleEdge(Number(hit.dataset.edge), -1);
+    cycleEdge(Number(hit.dataset.edge), -Dir.value());
   });
 
   els.overlay.addEventListener('click', function (ev) {
@@ -448,6 +453,7 @@
     after: function () { render(); }
   });
   Rules.mount('slitherlink', el('info'));
+  Dir.mount(els.dir);
   P.wallet.mountBadge(el('coin-badge'));
 
   /* --------------------------------------------------------------------- açılış */

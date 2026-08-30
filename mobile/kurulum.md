@@ -1,176 +1,228 @@
-# Mobil kabuk — yapılacaklar (asıl geliştirme bilgisayarında)
+# Mobil kabuk — kurulum durumu ve kalan işler
 
-Bu dosya bir **yapılacaklar listesidir**, tamamlanmış bir kurulum anlatımı değil. Pazuru şu an
-yalnızca web olarak çalışıyor; telefon tarayıcısından test edilebiliyor ama ortada kurulabilir
-bir Android uygulaması **yok**. Aşağıdakiler o boşluğu kapatmak için gereken adımlar.
+Bu dosya 2026-08-23'te bir **yapılacaklar listesi** olarak yazılmıştı. 2026-08-30'da
+adımlar bu bilgisayarda uygulandı; dosya o günün sonucunu yansıtacak şekilde
+yeniden yazıldı. Artık iki şeyi birden anlatıyor: **neyin kurulu olduğunu** (ve
+bunun başka bir bilgisayarda nasıl tekrarlanacağını) ve **neyin kalmadığını**.
 
-Yazıldığı tarih: 2026-08-23. Yazıldığı ortamda kasten hiçbir kurulum yapılmadı — bütün adımlar
-hedef bilgisayarda ilk kez uygulanacak.
+Kısa özet: Android kabuğu kuruldu, uygulama derlendi ve **emülatörde çalışıyor**.
+Kabuk kodu yazıldı, §6 denetimlerinin otomatikleştirilebilir olanları geçildi ve
+iki gerçek hata bulunup düzeltildi. Kalanlar §6.2'de; çoğu göz kararı verilecek
+şeyler ve ikinci cihazda (eski WebView) yapılacak tur.
 
 ---
 
-## 0. Durum: elimizde ne var, ne yok
+## 0. Durum
 
-`mobile/` klasörüne bir Capacitor katmanı **planlanmış**, bağımlılıkları seçilmiş, ama proje
-hiç oluşturulmamış. Depoda izlenen dosyalar yalnızca şunlar:
+### 0.1 Sanallaştırma — çözüldü
+
+Bir süre tek engel buydu: BIOS'ta VT-x kapalıydı (`VirtualizationFirmwareEnabled: False`,
+Intel i5-1235U) ve emülatör açılmıyordu. Yazılımsal emülasyon (`-accel off`) da işe
+yaramadı — qemu 10 dakikada yalnızca 4 saniye CPU kullandı, yani boot ilerlemiyordu.
+
+Çözüm iki adımdı ve **ikisi de yapıldı**:
+
+1. BIOS/UEFI → **Intel Virtualization Technology (VT-x)** → Enabled.
+2. Hipervizör sürücüsü, yönetici olarak bir kez:
+   `%LOCALAPPDATA%\Android\Sdk\extras\google\Android_Emulator_Hypervisor_Driver\silent_install.bat`
+
+Şimdiki durum:
 
 ```
-mobile/package.json          ✓ bağımlılıklar ve betikler tanımlı
-mobile/package-lock.json     ✓
-mobile/shots.mjs             ✓ Playwright ile mobil ölçü denetimi (çalışıyor)
+emulator -accel-check  →  accel: 0
+                          AEHD (version 2.2) is installed and usable.
 ```
 
-**Eksik olanlar** — `package.json` bunlara atıf yapıyor ama dosyalar yok:
+Boot süresi 50–70 sn. Aynı hata başka bir makinede çıkarsa sıra yine budur.
 
-| Eksik | Ne işe yarar |
+### 0.2 Kurulu olanlar
+
+| Bileşen | Sürüm / yer |
 | :--- | :--- |
-| `capacitor.config.json` | Uygulama kimliği, adı, `webDir`, eklenti ayarları |
-| `sync-web.mjs` | Web kökünü `mobile/www/`ye kopyalar — `npm run sync/android/live` bunu çağırıyor |
-| `mobile/android/` | Gerçek Android Studio projesi (`npx cap add android` üretir) |
+| Node.js | 24.19.0 (npm 11.17.0) |
+| JDK | Microsoft OpenJDK **17**.0.20.1 — `JAVA_HOME` kullanıcı ortamına yazıldı |
+| Android Studio | 2026.1.3.7 |
+| Android SDK | `%LOCALAPPDATA%\Android\Sdk` — `ANDROID_HOME` / `ANDROID_SDK_ROOT` yazıldı |
+| SDK paketleri | platform-tools · platforms;android-34 · build-tools;34.0.0 · emulator · cmdline-tools;latest |
+| Sistem imajları | `android-34;google_apis;x86_64` ve `android-28;google_apis;x86_64` |
+| AVD | `Pazuru_Pixel7_API34` · `Pazuru_Nexus5_API28` |
+| APK | `mobile/android/app/build/outputs/apk/debug/app-debug.apk` (~4,0 MB) |
 
-Bu yüzden bugün `npm run android` yazılırsa **"Cannot find module sync-web.mjs"** hatası verir.
-Sıra önemli: önce iskelet, sonra Studio, sonra emülatör.
+Toplam SDK diski ≈ 8,4 GB.
 
-`mobile/node_modules/` `.gitignore`'da — hedef bilgisayarda `mobile/` içinde `npm install`
-çalıştırmayı unutma.
+### 0.3 Depoya giren yeni dosyalar
 
----
-
-## 1. Ön koşullar
-
-| Gereksinim | Sürüm | Kontrol komutu |
-| :--- | :--- | :--- |
-| Node.js | 18+ (Capacitor 6 şartı) | `node -v` |
-| JDK | **17** — Java 8/11 **yetmez** | `java -version` |
-| Android Studio | Hedgehog (2023.1) veya yenisi | — |
-| Android SDK | Platform **34** + Build-Tools 34 | — |
-| Donanım sanallaştırma | BIOS'ta açık | `systeminfo` → "Hyper-V Requirements" |
-
-> **JDK notu:** Android Studio kendi JDK'sını (JBR 17) getirir ve Gradle'ı ona yönlendirebilirsin
-> (Settings → Build, Execution, Deployment → Build Tools → Gradle → **Gradle JDK: jbr-17**).
-> Yani sistem geneline ayrıca JDK 17 kurmak şart değil, ama komut satırından `gradlew`
-> çalıştıracaksan gerekir.
-
----
-
-## 2. Adım 1 — Capacitor iskeleti
-
-Bu adım hiçbir kurulum gerektirmez, sadece dosya oluşturmak ve `npm install`.
-
-### 2.1 `mobile/capacitor.config.json`
-
-```json
-{
-  "appId": "com.pazuru.app",
-  "appName": "Pazuru",
-  "webDir": "www",
-  "android": {
-    "backgroundColor": "#111418"
-  },
-  "plugins": {
-    "SplashScreen": {
-      "launchShowDuration": 800,
-      "launchAutoHide": true,
-      "backgroundColor": "#111418",
-      "androidScaleType": "CENTER_CROP"
-    },
-    "StatusBar": {
-      "style": "DARK",
-      "backgroundColor": "#111418"
-    }
-  }
-}
+```
+mobile/capacitor.config.json   uygulama kimliği, renkler, eklenti ayarları
+mobile/sync-web.mjs            web kökü → mobile/www/ (+ --live sunucu bloğu)
+mobile/build-levels.mjs        kampanya seviyelerini üretir (npm run levels)
+mobile/android/                Android Studio projesi (53 dosya)
+assets/js/shell.js             kabuk davranışı — geri tuşu, splash, durum çubuğu
+assets/js/dirtoggle.js         sağ tıkın dokunmatik karşılığı (§5.2)
+assets/js/leveldata.js         hazır seviyeleri okur (PazuruLevelBank)
+assets/levels/<tür>.js         üretilmiş kampanya seviyeleri (elle düzenlenmez)
 ```
 
-> **`appId` bir kere seçilir.** Google Play'e yüklendikten sonra değiştirilemez — uygulamanın
-> kalıcı kimliğidir. Ters alan adı biçiminde olmalı, tire içeremez. Kendi alan adın varsa
-> `com.<alanadın>.pazuru` kullan.
->
-> Renkleri `assets/css/base.css` içindeki tema değişkenlerinden alıp buraya birebir yazmak
-> gerekiyor — açılışta kabuğun rengiyle sayfanın rengi tutmazsa göz alıcı bir "flaş" oluyor.
+Değişenler: `assets/css/base.css`, `assets/js/rules.js`, `index.html`,
+`campaign.html`, `daily.html` ve altı oyunun `index.html`'i, üç oyunun `game.js`'i.
 
-### 2.2 `mobile/sync-web.mjs`
+---
 
-Görevi: web kökünü (`..`) `mobile/www/` içine kopyalamak. **Web kökü bu katmandan habersiz
-kalmalı** — `package.json`'daki açıklama da bunu söylüyor; kopyalama tek yönlü, kaynak dosyalara
-asla dokunulmaz.
+## 1. Ön koşullar — nasıl kuruldu
 
-Kopyalanacaklar: `index.html`, `campaign.html`, `daily.html`, `assets/`, `games/`
-Kopyalanmayacaklar: `mobile/`, `.git/`, `.claude/`, `tools/`, `node_modules/`, `*.md`
+Başka bir bilgisayarda tekrarlanacaksa sıra budur. Hepsi `winget` ile yapıldı:
 
-`--live` bayrağı ise kopyalama yerine `capacitor.config.json`'a bir `server` bloğu yazmalı
-(canlı yenileme için, ayrıntısı §5'te):
+```powershell
+winget install --id OpenJS.NodeJS.LTS     --exact --source winget --silent
+winget install --id Google.AndroidStudio  --exact --source winget --silent
+winget install --id Microsoft.OpenJDK.17  --exact --source winget --silent
+```
+
+> **JDK 17 neden şart:** Capacitor 6'nın ürettiği proje **Gradle 8.2.1 + AGP 8.2.1**
+> kullanıyor (`android/gradle/wrapper/gradle-wrapper.properties`). Android Studio'nun
+> kendi JDK'sı (JBR) bu kurulumda **25** geldi ve Gradle 8.2.1 onu desteklemiyor.
+> Yani "Studio kendi JDK'sını getirir, ayrıca kurmaya gerek yok" bu sürümde geçerli
+> değil — ayrı bir JDK 17 gerekiyor ve `JAVA_HOME` ona bakmalı.
+
+Ortam değişkenleri (kullanıcı seviyesinde, kalıcı):
+
+```powershell
+[Environment]::SetEnvironmentVariable("JAVA_HOME",        "<jdk-17 yolu>",                "User")
+[Environment]::SetEnvironmentVariable("ANDROID_HOME",     "$env:LOCALAPPDATA\Android\Sdk", "User")
+[Environment]::SetEnvironmentVariable("ANDROID_SDK_ROOT", "$env:LOCALAPPDATA\Android\Sdk", "User")
+```
+
+### 1.1 SDK paketleri — GUI'siz kurulum
+
+Studio'nun sihirbazı yerine komut satırı kullanıldı. `cmdline-tools`
+([commandlinetools-win-11076708](https://dl.google.com/android/repository/commandlinetools-win-11076708_latest.zip))
+indirilip `%ANDROID_HOME%\cmdline-tools\latest\` altına açıldı, sonra:
+
+```powershell
+sdkmanager platform-tools "platforms;android-34" "build-tools;34.0.0" emulator `
+           "system-images;android-34;google_apis;x86_64" `
+           "system-images;android-28;google_apis;x86_64"
+```
+
+> **Tuzak — lisanslar:** `sdkmanager` lisansı kabul ettirmek için interaktif giriş
+> ister. Girişin olmadığı bir ortamda (betik, CI, ajan) soruyu boş cevap sayıp
+> **bütün paketleri sessizce atlar** ve `exit 0` ile çıkar — hata vermez, hiçbir şey
+> kurmaz. Kurulumdan sonra dosyaların gerçekten yerinde olduğu doğrulanmalı.
+> Çözüm, `%ANDROID_HOME%\licenses\` altına lisans hash dosyalarını yazmaktır;
+> `sdkmanager --licenses` de aynı şeyi yapar, yalnızca soruyu insana sorar.
+
+> **Zip açarken:** Windows'un `Expand-Archive`'i `cmdline-tools`'un derin yollarında
+> MAX_PATH'e takılıyor. `tar -xf` (Windows 10+ ile geliyor) sorunsuz açıyor.
+
+### 1.2 Sanal cihazlar
+
+```powershell
+avdmanager create avd -n Pazuru_Pixel7_API34 -k "system-images;android-34;google_apis;x86_64" -d pixel_7   --force
+avdmanager create avd -n Pazuru_Nexus5_API28 -k "system-images;android-28;google_apis;x86_64" -d "Nexus 5" --force
+```
+
+İki cihaz, çünkü ikisi farklı şeyi yakalar:
+
+| Cihaz | Neden |
+| :--- | :--- |
+| **Pixel 7 / API 34** | Güncel referans; çentik + hareket çubuğu (safe-area) davranışı |
+| **Nexus 5 / API 28** | 360 dp genişlik (en dar yaygın ekran) ve **eski WebView** |
+
+> Özgün planda Pixel 8 vardı; bu `cmdline-tools` sürümünün cihaz listesi `pixel_7`'ye
+> kadar gidiyor. Çentik ve hareket çubuğu davranışı aynı olduğu için fark etmiyor.
+
+---
+
+## 2. Capacitor iskeleti — yapıldı
+
+```bash
+cd mobile
+npm install
+npm run sync          # www/ üretilir
+npx cap add android   # mobile/android/ üretilir
+```
+
+### 2.1 `capacitor.config.json`
+
+`appId` **`com.pazuru.app`** olarak seçildi.
+
+> **`appId` bir kere seçilir.** Google Play'e yüklendikten sonra değiştirilemez.
+> Kendi alan adın varsa `com.<alanadın>.pazuru` daha doğru olurdu; değiştirilecekse
+> **ilk yayından önce** değiştirilmeli.
+
+İki nokta özgün taslaktan bilerek saptı:
+
+- **Renk `#0e1116`**, taslaktaki `#111418` değil. Taslağın kendi kuralı "renkleri
+  `base.css`'ten birebir al" diyordu; oradaki gerçek `--bg` değeri bu. Kabuk rengiyle
+  sayfa rengi tutmazsa açılışta göz alıcı bir "flaş" oluyor.
+- **`launchAutoHide: false`.** Splash'i süre dolunca Capacitor değil, `shell.js`
+  kapatıyor — tahta ekrana gelince (§5.4). Otomatik kapansaydı ağır seviyelerde
+  oyuncu üretim biterken boş ekrana bakardı.
+
+### 2.2 `sync-web.mjs`
+
+Web kökünü `mobile/www/` içine kopyalar. Kopyalama tek yönlü; kaynak dosyalara
+dokunulmaz.
+
+Kopyalananlar **beyaz liste** ile belirlendi: `index.html`, `campaign.html`,
+`daily.html`, `assets/`, `games/` — ve `.md` dosyaları elenir.
+
+> **Neden kara liste değil:** web köküne yarın eklenecek bir klasörün sessizce
+> apk'ya sızması, fark edilmesi zor bir hatadır. Beyaz listede yeni bir şeyi
+> **eklemeyi unutmak** hemen görünür; kara listede **çıkarmayı unutmak** görünmez.
+
+`--live` bayrağı kopyalama yerine `capacitor.config.json`'a sunucu bloğu yazar,
+bayraksız çalıştırınca **kaldırır**:
 
 ```json
 "server": { "url": "http://10.0.2.2:5173", "cleartext": true }
 ```
 
-`--live` olmadan çalıştırıldığında bu blok **kaldırılmalı**, yoksa mağazaya giden yapı da
-geliştirme sunucusuna bakmaya çalışır — bu, dağıtılmış bir uygulamayı bozan klasik hatadır.
-
-### 2.3 Android projesini üret
-
-```bash
-cd mobile
-npm install
-npm run sync          # www/ oluşsun — cap add bunu arıyor
-npx cap add android   # mobile/android/ üretilir
-```
-
-`mobile/android/` **depoya girmeli** (`.gitignore` yalnızca `android/build/`, `android/app/build/`,
-`android/.gradle/` ve `local.properties`'i dışlıyor — doğru ayarlanmış).
+Bu davranış test edildi: `npm run live` bloğu yazıyor, `npm run sync` siliyor.
+Blok yapıda unutulursa mağazaya giden derleme de geliştirme sunucusuna bakar —
+dağıtılmış bir uygulamayı bozan klasik hata budur.
 
 ---
 
-## 3. Adım 2 — Android Studio ve emülatör
+## 3. Derleme ve çalıştırma
 
-### 3.1 Kurulum
+### 3.1 Derleme — yapıldı
 
-```powershell
-winget install Google.AndroidStudio
+```bash
+cd mobile/android
+./gradlew assembleDebug
 ```
 
-İlk açılışta sihirbaz "Standard" kurulumu önerir; kabul et. Sonra **SDK Manager**'dan şunların
-işaretli olduğunu doğrula:
+İlk derleme 3 dk 10 sn sürdü (bağımlılık indirmesi dahil), `BUILD SUCCESSFUL`,
+160 görev. Sonraki derlemeler çok daha hızlı.
 
-- Android SDK Platform **34**
-- Android SDK Build-Tools **34**
-- Android SDK Platform-Tools
-- Android Emulator
-- **Google APIs Intel x86_64 Atom System Image** (API 34)
+### 3.2 Emülatörde çalıştırma — yapıldı
 
-Toplam disk: Studio + SDK + bir sistem imajı ≈ **12–15 GB**.
-
-### 3.2 Sanal cihaz (AVD)
-
-Device Manager → Create Device. İki cihaz oluştur, çünkü ikisi farklı şeyi yakalar:
-
-| Cihaz | Neden |
-| :--- | :--- |
-| **Pixel 8 / API 34** | Güncel referans; çentik + hareket çubuğu (safe-area) davranışı |
-| **Küçük ekranlı, API 26–28** | En dar ekran ve **eski WebView** — düzen ve JS uyumu burada kırılır |
-
-Eski API'li ikinci cihaz önemli: laptopundaki Chrome güncel, ucuz bir Android telefondaki
-WebView iki yıl geride olabilir ve `shots.mjs` bunu göremez.
-
-### 3.3 Çalıştır
+Uygulama `Pazuru_Pixel7_API34` üzerinde kurulu ve çalışıyor. Akış:
 
 ```bash
 cd mobile
-npm run android          # sync + cap sync + cap open android
-# ya da doğrudan:
-npx cap run android --list    # hedefleri listeler
-npx cap run android           # seçtiğin emülatörde başlatır
+npm run sync
+npx cap run android --list     # hedefleri listeler
+npx cap run android            # seçilen emülatörde başlatır
 ```
 
-İlk Gradle derlemesi bağımlılıkları indirdiği için uzun sürer (5–15 dk); sonrakiler hızlıdır.
+ya da elle:
+
+```bash
+emulator -avd Pazuru_Pixel7_API34 &
+adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+`npm run android` betiği Android Studio'yu açar (`cap open android`); emülatöre
+doğrudan kurmak için yukarıdaki `cap run` yolu daha kısa.
 
 ---
 
 ## 4. Emülatörde canlı yenileme
 
-`tools/devserver.js` kaynak değişince açık sekmeleri yeniliyor. Aynısını emülatörde de
-kullanabilirsin, ama **adres farklı**:
+`tools/devserver.js` kaynak değişince açık sekmeleri yeniliyor. Emülatörde
+**adres farklı**:
 
 | Nereden bakıyorsun | Adres |
 | :--- | :--- |
@@ -178,94 +230,162 @@ kullanabilirsin, ama **adres farklı**:
 | **Android emülatörü** | `http://10.0.2.2:5173` ← emülatörde `localhost` emülatörün kendisidir |
 | Aynı Wi-Fi'deki gerçek telefon | `http://<LAN-IP>:5173` (devserver bunu ekrana basıyor) |
 
-Alternatif ve daha temiz yol — portu cihaza tünelle, böylece her yerde `localhost` çalışır:
+Alternatif ve daha temiz yol — portu cihaza tünelle, böylece her yerde `localhost`
+çalışır:
 
 ```bash
 adb reverse tcp:5173 tcp:5173
 ```
 
-`server.url` ile `http://` kullanacaksan `"cleartext": true` şart; Android 9+ varsayılan olarak
-şifresiz HTTP'yi engelliyor.
+`server.url` ile `http://` kullanılacaksa `"cleartext": true` şart; Android 9+
+varsayılan olarak şifresiz HTTP'yi engelliyor.
 
 ---
 
-## 5. Kabuk davranışı — yazılması gereken kod
+## 5. Kabuk davranışı — yazıldı
 
-Bunlar tarayıcıda **hiç görünmez**, yalnızca gerçek kabukta ortaya çıkar. Bağımlılıklar
-`package.json`'da zaten var (`@capacitor/app`, `@capacitor/splash-screen`, `@capacitor/status-bar`)
-ama hiçbiri henüz kullanılmıyor.
+Tamamı `assets/js/shell.js` ve `assets/js/dirtoggle.js` içinde.
 
-### 5.1 Donanım geri tuşu — *en kritik madde*
+> **Sözleşme:** `shell.js` `window.Capacitor` yoksa ilk satırlarda çıkar. Yani web
+> sürümü etkilenmez, ayrı bir yapı (build) gerekmez, aynı dosyalar hem tarayıcıda
+> hem kabukta çalışır. Yeni kabuk davranışı eklerken bu korunmalı.
+>
+> Proje paketleyici kullanmadığı için eklentilere `window.Capacitor.Plugins`
+> üzerinden erişiliyor — `import` yok, olması da gerekmiyor. Kod ES5/IIFE stilinde,
+> çünkü hedeflerden biri API 28'in eski WebView'i.
 
-Android'de geri tuşuna basıldığında WebView'de gidilecek yer yoksa **uygulama kapanır**. Yarım
-kalmış bir bulmacadan çıkarken bu çok kötü bir deneyim. `@capacitor/app` ile yakalanmalı:
+### 5.1 Donanım geri tuşu ✔
 
-- Oyun sayfasındaysa → geldiği moda dön (kampanya ya da günlük)
-- Kural modalı açıksa → önce modalı kapat
-- Ana sayfadaysa → "Çıkmak istiyor musun?" onayı, sonra `App.exitApp()`
+`@capacitor/app`'in `backButton` olayı yakalanıyor. Sıra:
 
-### 5.2 Sağ tık sorunu — *tasarım kararı gerektiriyor*
+1. Açık modal varsa kapanır — kural, onay, ayarlar ve bölüm seçici kutularının
+   hepsi `.modal-back` kullandığı için tek kural yetiyor.
+2. Ana menüde açık kampanya listesi varsa toplanır.
+3. Oyun sayfasında → geldiği mod sayfasına (kampanya ya da günlük).
+4. Kampanya / günlük sayfasında → ana menü.
+5. Ana menüde → "Çıkmak istiyor musunuz?" onayı, sonra `App.exitApp()`.
 
-Üç oyun sağ tıkla ters yönde ilerliyor ve dokunmatikte sağ tık **yoktur**:
+> Geri tuşu yarım tahtayı **silmez**. Bilgi barındaki "ana menü" düğmesi siliyor ve
+> bu yüzden onay istiyor; geri tuşu ise "çıkmadım, geri baktım" demektir — oyuncu
+> döndüğünde kaldığı yerden devam eder.
 
-- [games/slitherlink/game.js:412](games/slitherlink/game.js#L412)
-- [games/hashiwokakero/game.js:407](games/hashiwokakero/game.js#L407)
-- [games/nurikabe/game.js:431](games/nurikabe/game.js#L431)
+### 5.2 Sağ tık sorunu ✔ — karar: **yön düğmesi**
 
-Telefonda karşılığı ne olacak? Üç seçenek: **uzun basma**, tahtanın altında bir **yön düğmesi**
-(ileri/geri kipi), ya da **çift dokunma**. Nurikabe'de sürükleyerek boyama olduğu için uzun
-basma orada çakışabilir — bu yüzden karar oyun bazında verilmeli. Emülatöre geçmeden, telefon
-tarayıcısında test ederken de denenebilir.
+Üç oyun sağ tıkla ters yönde ilerliyordu ve dokunmatikte sağ tık yok. Seçilen
+çözüm: tahtanın altındaki düğme sırasına eklenen **↻ / ↺ düğmesi** (`PazuruDir`).
+Basılıyken dokunuşlar döngüyü ters yönde ilerletir.
 
-### 5.3 Safe-area (çentik ve alt hareket çubuğu)
+Neden diğer ikisi değil:
 
-Depoda `safe-area` geçen tek bir satır yok ve viewport meta etiketlerinde `viewport-fit=cover`
-eksik. Çentikli cihazda üst şerit, hareket çubuğu olan cihazda alt düğme sırası kırpılır.
+- **Uzun basma** — Nurikabe'de basılı tutup sürükleyerek boyama var, çakışıyor.
+- **Çift dokunma** — tek dokunmanın tepkisini geciktiriyor, hızlı oynarken tökezliyor.
 
-- Bütün `index.html` dosyalarında:
-  `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`
-- `assets/css/base.css` içinde `env(safe-area-inset-top/bottom)` dolgusu
+Sağ tık masaüstünde çalışmayı sürdürüyor ve düğmeye **göre** ters yöne gidiyor;
+iki giriş yolu birbirini iptal etmiyor. Bağlandığı yerler:
 
-### 5.4 Splash ve durum çubuğu
+- [games/slitherlink/game.js:410](../games/slitherlink/game.js#L410)
+- [games/hashiwokakero/game.js:405](../games/hashiwokakero/game.js#L405)
+- [games/nurikabe/game.js:425](../games/nurikabe/game.js#L425)
 
-Açılışta `SplashScreen.hide()` çağrılmalı (tahta üretimi bitince — bazı seviyelerde üretim
-saniyeler sürüyor, splash'i erken kapatmak boş ekran gösterir). `StatusBar` rengi temayla
-eşleşmeli; tema değiştirilebiliyorsa durum çubuğu da güncellenmeli.
+> Üç oyuna daha döngülü etkileşim eklenirse aynı `PazuruDir` kullanılmalı; yeni bir
+> dokunma jesti icat edilmemeli.
 
-### 5.5 Dokunma ayrıntıları
+### 5.3 Safe-area ✔
 
-`touch-action: manipulation` ve `user-select: none` altı oyunun `style.css`'inde **zaten var** —
-bu iyi. Eksik kalanlar:
+`campaign.html` ve `daily.html`'de `viewport-fit=cover` eksikti, eklendi — diğer
+sayfalarda zaten vardı. `base.css` ve `menu.css` içindeki
+`env(safe-area-inset-*)` dolguları da yerinde.
 
-- `-webkit-touch-callout: none` — uzun basınca çıkan "kopyala/paylaş" balonunu engeller
-- `overscroll-behavior: none` — tahtayı sürüklerken sayfanın "yenile" hareketini tetiklemesini engeller
+### 5.4 Splash ve durum çubuğu ✔
+
+`SplashScreen.hide()` tahta ekrana gelince çağrılıyor (`#board` dolana kadar
+`MutationObserver` bekliyor), menü sayfalarında hemen. **15 saniyelik üst sınır**
+var: JS bir yerde patlarsa splash sonsuza kadar kalmasın.
+
+`StatusBar` rengi `--bg` tokeninden okunuyor ve `PazuruTheme.onChange` ile temaya
+bağlı — tema değişince durum çubuğu da değişiyor.
+
+### 5.5 Dokunma ayrıntıları ✔
+
+`base.css`'e eklendi: `overscroll-behavior: none` (tahtayı sürüklerken sayfanın
+"aşağı çekip yenile" hareketini tetiklemesi veri kaybı demek) ve
+`-webkit-touch-callout: none` (uzun basınca çıkan kopyala/paylaş balonu).
+`touch-action: manipulation` ile `user-select: none` altı oyunda zaten vardı.
 
 ### 5.6 `localStorage` kökeni — sürpriz olmasın
 
-Bütün ilerleme, cüzdan ve yarım tahtalar `localStorage`'da (`pazuru.progress.*`, `pazuru.wallet`).
-Uygulama içinde köken `http://localhost:5173` değil, `https://localhost` / `capacitor://localhost`
-olur. **Tarayıcıda biriktirdiğin ilerleme uygulamaya geçmez.** Bu bir hata değil, beklenen
-davranış — ama test ederken "ilerlemem gitti" diye paniklememek için bilmek gerekiyor.
+Bütün ilerleme, cüzdan ve yarım tahtalar `localStorage`'da (`pazuru.progress.*`,
+`pazuru.wallet`). Uygulama içinde köken `http://localhost:5173` değil,
+`https://localhost` / `capacitor://localhost` olur. **Tarayıcıda biriktirdiğin
+ilerleme uygulamaya geçmez.** Bu bir hata değil, beklenen davranış — ama test
+ederken "ilerlemem gitti" diye paniklememek için bilmek gerekiyor.
 
 ---
 
-## 6. Emülatörde denetlenecekler (kontrol listesi)
+## 6. Emülatörde denetlenecekler
 
-Tarayıcı testinin **söyleyemediği**, yalnızca burada anlaşılacak şeyler:
+### 6.1 Geçilenler
 
-- [ ] Geri tuşu her ekranda doğru davranıyor mu, uygulama beklenmedik yerde kapanıyor mu
-- [ ] Çentikli cihazda üst şerit ve süre çipi kırpılıyor mu
-- [ ] Alt hareket çubuğu, tahtanın altındaki düğme sırasını örtüyor mu
-- [ ] Splash ekranı ne kadar duruyor, kapanınca boş ekran görünüyor mu
-- [ ] Durum çubuğu rengi tema ile uyumlu mu
-- [ ] **Eski WebView'li cihazda** (API 26–28) JS hatası var mı — konsol için `chrome://inspect`
-- [ ] 12×12 Kakuro üretimi emülatörde ne kadar sürüyor (masaüstünde 0,4–5 sn; telefon çok daha yavaş)
-- [ ] Uygulama arka plana alınıp geri dönülünce süre sayacı ve yarım tahta korunuyor mu
-- [ ] Telefon döndürülünce (yatay mod) tahta ne oluyor — kilitlensin mi?
-- [ ] Uygulama ikonu ve adı doğru mu
+Emülatörde (Pixel 7 / API 34) ölçülerek doğrulandı. Dokunma testleri sahte tıklamayla
+değil, `adb shell input tap` ile **gerçek dokunma** göndererek yapıldı — kullanıcı
+hareketi gerektiren davranışlar (odak, klavye) yalnızca öyle ortaya çıkıyor.
 
-> **Not:** WebView içeriğini masaüstü Chrome'dan gerçek geliştirici araçlarıyla inceleyebilirsin:
-> Chrome'da `chrome://inspect` → emülatördeki WebView. Konsol, ağ, DOM — hepsi çalışır.
+| Denetim | Sonuç |
+| :--- | :--- |
+| Geri tuşu — açık kutuyu kapatır | ✔ |
+| Geri tuşu — oyundan geldiği mod sayfasına (`campaign.html#kakuro`) | ✔ |
+| Geri tuşu — mod sayfasından ana menüye | ✔ |
+| Geri tuşu — ana menüde çıkış onayı, uygulama kapanmaz | ✔ *(hata bulundu, düzeltildi)* |
+| Durum çubuğu rengi ve stili temayla uyumlu | ✔ *(hata bulundu, düzeltildi)* |
+| Arka plana alıp dönünce sayaç, tahta ve kayıt korunuyor | ✔ |
+| Splash süresi ve boş ekran | ✔ açılış 1,4 sn, içerik 1,1 sn'de hazır |
+| Kampanya seviyesi açılışı (6 oyun × 4 seviye) | ✔ 176–322 ms, JS hatası yok |
+| Sayı girişi — gerçek dokunmayla rakam yazılıyor ve siliniyor | ✔ *(hata bulundu, düzeltildi)* |
+| Çizgi/döngü türlerinde dokunma hamle yapıyor | ✔ |
+| Yatay mod | ✘ tahta kullanılamaz küçülüyordu → **dikey kilit** eklendi |
+| Uygulama adı ve sürümü | ✔ "Pazuru", versionName 1.0 |
+| Tek ekrana sığma (sayı klavyesi eklendikten sonra) | ✔ 90 ölçümde kaydırma yok |
+
+**Bulunan üç hata:**
+
+1. **Ana menüde geri tuşu sormadan çıkıyordu.** `confirm.js` yalnızca oyun sayfalarına
+   bağlıydı, `shell.js`'in onay dalı devreye giremiyordu. `index.html`'e eklendi.
+2. **Durum çubuğu tema rengini almıyordu.** Splash kapanışı `shell.js`'in çağrısını
+   eziyor; renk tutuyor, style `DARK`'a düşüyordu. Splash sonrası ve arka plandan
+   dönüşte yeniden boyanıyor (`repaintSoon`).
+3. **Hücreye basınca sayı klavyesi hiç açılmıyordu.** `numinput.js` yalnızca
+   `(pointer: coarse)`'a bakıyordu; emülatör fare işaretçisi bildirdiği için false
+   dönüyordu. Sonradan bu mekanizma tamamen kaldırıldı — yerine oyun içi 5×2 tuş
+   takımı geldi (§6.3).
+
+### 6.2 Kalanlar
+
+Ölçülemeyen, göz kararı verilecek ya da ikinci cihazı gerektirenler:
+
+- [ ] **Eski WebView'li cihazda** (Nexus 5 / API 28) tur: JS hatası, düzen, hız.
+      İkinci AVD hazır ama henüz açılmadı. `chrome://inspect` ile konsol izlenebilir.
+- [ ] **↻/↺ yön düğmesi** gerçek parmakla kullanışlı mı. Simge, yanındaki geri al `↶` /
+      ileri `↷` ile karışabiliyor — karar verilmedi (bkz. `TODO.md`).
+- [ ] Çentikli cihazda üst şerit ve süre çipinin kırpılması — ölçümde taşma yok ama
+      göz kontrolü yapılmadı.
+- [ ] Alt hareket çubuğunun düğme sırasını örtmesi — ölçümde 67 px pay var, gözle bakılmadı.
+- [ ] Tema değiştirme düğmesiyle durum çubuğunun anlık güncellenmesi (kod var, elle denenmedi).
+- [ ] Uygulama **ikonu** — ad doğru ama ikon hâlâ Capacitor varsayılanı (§7).
+- [ ] Bir bölümü baştan sona oynayıp kazanma akışı: ödül, coin, "sonraki seviye" düğmesi.
+
+### 6.3 Sonradan eklenenler
+
+§6 listesi yazıldıktan sonra girenler, ikisi de emülatörde doğrulandı:
+
+- **Oyun içi sayı klavyesi.** Cihazın klavyesi kullanılmıyor; tahtanın altında 5×2 tuş
+  takımı var (1–9 ve ⌫), ızgaranın kabul etmediği rakamlar soluk. Yalnızca sayı giren
+  türlerde yüklenir.
+- **Hazır kampanya seviyeleri.** Seviyeler `assets/levels/` altında; üretim beklemesi
+  kalktı (12×12 Kakuro 1,6 sn → ~250 ms). Üretici: `npm run levels`.
+
+> **Not:** WebView içeriğini masaüstü Chrome'dan gerçek geliştirici araçlarıyla
+> inceleyebilirsin: `chrome://inspect` → emülatördeki WebView. Konsol, ağ, DOM — hepsi
+> çalışır. Betikle sürmek için `adb forward tcp:9222 localabstract:webview_devtools_remote_<pid>`.
 
 ---
 
@@ -275,36 +395,37 @@ Tarayıcı testinin **söyleyemediği**, yalnızca burada anlaşılacak şeyler:
 - `versionCode` / `versionName` — `android/app/build.gradle`
 - İmzalama anahtarı (keystore) — **kaybedilirse uygulama bir daha güncellenemez**, yedekle
 - Release derlemesi: `cd android && ./gradlew bundleRelease` → `.aab`
-- Reklam entegrasyonu: seviye sonundaki **📺 Reklam İzle (2× Kazanç)** düğmesi şu an akışı
-  yalnızca simüle ediyor (bkz. README, coin ekonomisi bölümü)
+- Reklam entegrasyonu: seviye sonundaki **📺 Reklam İzle (2× Kazanç)** düğmesi şu an
+  akışı yalnızca simüle ediyor (bkz. README, coin ekonomisi bölümü)
+- `appId` gözden geçirilecekse **ilk yayından önce** (§2.1)
 
 ---
 
 ## 8. iOS
 
-**Windows'ta iOS simülatörü çalıştırmak mümkün değil.** Xcode yalnızca macOS'ta çalışır; bu
-teknik bir engel, aşılabilir bir zorluk değil. Seçenekler:
+**Windows'ta iOS simülatörü çalıştırmak mümkün değil.** Xcode yalnızca macOS'ta
+çalışır; bu teknik bir engel, aşılabilir bir zorluk değil. Seçenekler:
 
 1. Bir Mac'e erişmek (kendi ya da ödünç) — `npx cap add ios` sonrası akış Android'inkine benzer
 2. Bulut Mac / CI (Codemagic, MacinCloud, GitHub Actions'ın macOS koşucuları)
 3. Önce Android'i yayınlayıp iOS'u sonraki tura bırakmak
 
-Kod tarafında iOS için ek iş az — Capacitor katmanı aynı, `webDir` aynı. Farklar: safe-area
-davranışı (iOS'ta daha belirgin), `StatusBar` kipi ve App Store'un ayrı inceleme süreci.
+Kod tarafında iOS için ek iş az — Capacitor katmanı aynı, `webDir` aynı, `shell.js`
+aynı. Farklar: safe-area davranışı (iOS'ta daha belirgin), `StatusBar` kipi ve App
+Store'un ayrı inceleme süreci.
 
 ---
 
-## Özet sıra
+## Kalan sıra
 
 ```
-1. mobile/ içinde npm install
-2. capacitor.config.json yaz            (§2.1)
-3. sync-web.mjs yaz                     (§2.2)
-4. npm run sync && npx cap add android  (§2.3)
-5. Android Studio + SDK 34 + iki AVD    (§3)
-6. npx cap run android                  (§3.3)
-7. §5'teki kabuk kodunu yaz             ← asıl geliştirme burada
-8. §6 kontrol listesini emülatörde geç
+1. §6.2'deki kalan denetimler                 ← sıradaki iş
+   · Nexus 5 / API 28 turu (eski WebView)
+   · göz kararı verilecek maddeler
+2. §6.2'den çıkan düzeltmeler
+3. Uygulama ikonu ve splash görselleri        (§7)
+4. Yayın hazırlığı: imzalama, versionCode     (§7)
 ```
 
-1–4 arası kurulum gerektirmez, birkaç dakikadır. 5. adım indirme beklemesi. Asıl iş 7. adımda.
+Kurulum, kod ve emülatör tarafında engel yok. Bütün yol haritası (mobil + oyun)
+depo kökündeki `TODO.md` içinde.

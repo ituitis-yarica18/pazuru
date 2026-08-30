@@ -9,7 +9,8 @@
     "shots": "node shots.mjs",
     "fit": "node fit.mjs",
     "android": "node sync-web.mjs && cap sync android && cap open android",
-    "live": "node sync-web.mjs --live"
+    "live": "node sync-web.mjs --live",
+    "levels": "node build-levels.mjs"
   },
   "devDependencies": {
     "@capacitor/cli": "^6.2.0",

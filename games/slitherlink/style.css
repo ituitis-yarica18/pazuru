@@ -64,7 +64,6 @@
 #board.solved .edge { stroke: var(--good); }
 #board.solved .dot.used { fill: var(--good); }
 
-.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 
 /* ----------------------------------------------------------------- kaplama/modal */
 

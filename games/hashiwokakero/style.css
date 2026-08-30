@@ -55,7 +55,6 @@
 
 #board.solved .bridge { stroke: var(--good); }
 
-.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 
 /* ----------------------------------------------------------------- kaplama/modal */
 

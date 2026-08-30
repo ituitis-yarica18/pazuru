@@ -92,6 +92,7 @@
       controls: [
         'Kenara <b>sol tık</b>: boş → çizgi → ✕ → boş',
         '<b>Sağ tık</b>: ters sırada ilerler',
+        'Dokunmatikte sağ tık yerine <b>↻/↺</b> düğmesi yönü çevirir',
         '<kbd>Ctrl</kbd>+<kbd>Z</kbd> geri al · <kbd>Ctrl</kbd>+<kbd>Y</kbd> ileri'
       ]
     },
@@ -115,6 +116,7 @@
       ],
       controls: [
         '<b>Sol tık</b>: boş → deniz → ada işareti → boş · <b>sağ tık</b> ters yönde',
+        'Dokunmatikte sağ tık yerine <b>↻/↺</b> düğmesi yönü çevirir',
         'Basılı tutup sürükleyerek birden çok hücre boyanır',
         '<kbd>Ctrl</kbd>+<kbd>Z</kbd> geri al · <kbd>Ctrl</kbd>+<kbd>Y</kbd> ileri'
       ]
@@ -139,6 +141,7 @@
       controls: [
         'İki ada arasına <b>sol tık</b>: köprü yok → tek → çift → yok',
         '<b>Sağ tık</b>: ters sırada ilerler',
+        'Dokunmatikte sağ tık yerine <b>↻/↺</b> düğmesi yönü çevirir',
         '<kbd>Ctrl</kbd>+<kbd>Z</kbd> geri al · <kbd>Ctrl</kbd>+<kbd>Y</kbd> ileri'
       ]
     }

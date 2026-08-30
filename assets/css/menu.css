@@ -108,25 +108,16 @@ a.dc-play:hover { text-decoration: none; }
   gap: 9px;
 }
 
-.camp-btn {
-  width: 100%;
-  padding: 15px 20px;
-  border-radius: 999px;
+/* Başlık, düğme değil: liste açılıp kapanmıyor, altı tür hep görünür duruyor. */
+.camp-title {
+  margin: 0 0 2px;
   font-size: 19px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-}
-.camp-sum {
-  font-family: var(--mono);
-  font-size: 12.5px;
-  font-weight: 400;
-  opacity: 0.75;
+  font-weight: 700;
+  text-align: center;
+  color: var(--text);
 }
 
 .camp-list { display: flex; flex-direction: column; gap: 7px; }
-.camp-list[hidden] { display: none; }
 
 /* Satırda açıklama yok: yalnızca tür ve kalınan seviye. Tıklayınca o seviye açılır. */
 .camp-row {

@@ -7,6 +7,7 @@
   var el = P.el;
   var Hints = window.PazuruHints;
   var Rules = window.PazuruRules;
+  var LevelData = window.PazuruLevelData;
   var NumInput = window.PazuruNumInput;
 
   // Kampanya / günlük görev oturumu. Serbest oyunda hepsi etkisiz kalır.
@@ -167,12 +168,9 @@
    * Tahta hem genişliğe hem yüksekliğe göre ölçülür: sayfa tek ekrana sığdığı için
    * dar bir telefonda sınırlayan boyut genellikle yüksekliktir. Izgara kare değil,
    * bu yüzden iki eksen ayrı hesaplanıp küçük olan alınır (aradaki 1px boşluklar dahil).
-   * Yazılım klavyesi açıkken ölçüm atlanır — o sırada gelen resize olayı tahtayı
-   * her tuşta yeniden çizerdi.
    */
   function sizeBoard() {
     if (!S) return;
-    if (NumInput.focused()) return;
     var stage = els.board.parentElement;
     var w = stage.clientWidth || 320;
     var h = stage.clientHeight || w;
@@ -211,6 +209,7 @@
   }
 
   function render() {
+    NumInput.refresh();          // tahta boyutu değiştiyse tuşları güncelle
     var bad = conflicts();
     var selVal = S.selected >= 0 ? valueAt(S.selected) : 0;
     var peers = {};
@@ -416,6 +415,20 @@
     els.pause.textContent = '⏸'; els.pause.title = 'Duraklat';
 
     SES.seed();
+
+    /* Kampanya seviyesi hazır dosyadan geliyorsa üretim hiç başlamaz: dilimli
+       üretim burada saniyeler sürebiliyordu, hazır tahta anında kuruluyor. */
+    var hazir = SES.mode === 'campaign' ? LevelData.get(SES.gameId, SES.level) : null;
+    if (hazir) {
+      hazir.difficulty = difficulty;
+      S = makeState(hazir);
+      buildBoard();
+      hideOverlay();
+      render();
+      saveState();
+      return;
+    }
+
     var job = Core.createJob(rows, difficulty);
     var started = Date.now();
     showOverlay('<div class="spinner"></div><p>Bulmaca hazırlanıyor…' +
@@ -476,7 +489,6 @@
     if (Hints.arming()) { Hints.tryTarget(idx); return; }
     S.selected = idx;
     render();
-    NumInput.open();          // dokunmatikte cihazın sayı klavyesini açar
   });
 
   els.overlay.addEventListener('click', function (e) {
@@ -562,7 +574,7 @@
 
   // Tuş takımı yok; telefonda rakamlar cihazın kendi klavyesinden geliyor.
   NumInput.mount({
-    host: document.querySelector('.board-wrap'),
+    host: el('numpad'),
     max: function () { return 9; },
     enabled: function () { return !!S && !S.solved && S.selected >= 0; },
     onDigit: function (d) { place(S.selected, d); }

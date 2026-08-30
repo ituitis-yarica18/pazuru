@@ -214,6 +214,14 @@
 html, body {
   margin: 0;
   padding: 0;
+
+  /* Yerel kabukta ortaya çıkan iki davranış; tarayıcıda da zararsız.
+     overscroll-behavior: tahtayı sürüklerken sayfanın "aşağı çekip yenile"
+     hareketini tetiklemesini engeller — oyun ortasında yenilenme veri kaybıdır.
+     touch-callout: uzun basınca çıkan kopyala/paylaş balonunu susturur; üç oyunda
+     uzun basma zaten oynanışın parçası. */
+  overscroll-behavior: none;
+  -webkit-touch-callout: none;
 }
 
 body {
@@ -711,6 +719,14 @@ body.game-page {
   line-height: 1;
 }
 .btn.icon[hidden] { display: none; }        /* display:grid, hidden'ı ezerdi */
+
+/* Açık/kapalı taşıyan simge düğmesi (döngü yönü). Basılı durum yalnızca simgeyle
+   anlatılamaz — ↻ ile ↺ arasındaki fark küçük ekranda hızlı bakışta kaçıyor. */
+.btn.icon[aria-pressed="true"] {
+  background: var(--accent-dim);
+  border-color: var(--accent-edge);
+  color: var(--on-accent);
+}
 .infobar .btn.icon { width: 36px; height: 36px; font-size: 15px; border-radius: 999px; }
 .infobar .btn.icon svg { width: 18px; height: 18px; display: block; color: var(--muted); }
 
@@ -772,34 +788,69 @@ a.ds-item:hover { text-decoration: none; background: var(--btn-hover); color: va
 }
 .game-page .board-stage > #board { max-width: 100%; max-height: 100%; }
 
+/* --- oyun içi sayı klavyesi (yalnızca sayı giren türlerde) ---
+
+   Tahta ile kısayol satırı arasında sabit yükseklikli bir blok. .board-stage
+   "flex: 1 1 auto; min-height: 0" olduğu için tahta bu bloğun aldığı yer kadar
+   kendiliğinden küçülür — sayfa yine kaydırmasız kalır.
+
+   Yükseklik clamp ile: 360×640 gibi kısa ekranlarda tuşlar küçülüp tahtaya yer
+   bırakır, geniş ekranda gereğinden fazla büyümez. */
+.numpad {
+  flex: 0 0 auto;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-auto-rows: clamp(38px, 6.2vh, 52px);
+  gap: 6px;
+}
+
+.np-key {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 0;
+  font-family: var(--mono);
+  font-size: clamp(17px, 2.6vh, 21px);
+  font-weight: 600;
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.1s, border-color 0.1s;
+}
+.np-key:hover { background: var(--btn-hover); border-color: var(--btn-hover-line); }
+.np-key:active { background: var(--b-sel); }
+
+/* Izgaranın kabul ettiğinden büyük rakam: yerinde durur ama basılamaz — düzen
+   her tahtada aynı kalsın, tuşlar yer değiştirip kas hafızasını bozmasın. */
+.np-key:disabled { opacity: 0.28; cursor: default; }
+
+.np-key.np-del { font-size: clamp(15px, 2.3vh, 19px); color: var(--muted); }
+
+/* Kısayol düğmeleri satırın tamamını kaplar ve genişliği eşit paylaşır: parmakla
+   vurulan hedefler olabildiğince büyük olsun. Sayı düğmelerin sayısıyla değişiyor
+   (üç oyunda yön düğmesi de var), bu yüzden sabit genişlik değil flex payı. */
 .game-page .actions {
   flex: 0 0 auto;
   display: flex;
   flex-wrap: nowrap;
-  justify-content: center;
-  gap: 6px;
+  gap: 8px;
+  width: 100%;
+}
+.game-page .actions > .btn.icon {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+  height: 52px;
+  font-size: 22px;
 }
 
 /* Kazanma kutusu ödül bölümüyle birlikte kısa bir ekranda tahtadan uzun kalabilir;
    sayfa kaydırılamadığı için kaydırma kaplamanın kendi içinde olmalı. */
 .game-page .overlay { overflow-y: auto; }
-
-/* Dokunmatikte rakam girişi: hücreye basınca odaklanan görünmez alan cihazın
-   sayı klavyesini açar. Fiziksel klavye zaten document keydown'ından çalışır. */
-.ghost-input {
-  position: absolute;
-  left: 50%;
-  bottom: 6px;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  border: 0;
-  opacity: 0;
-  background: transparent;
-  color: transparent;
-  font-size: 16px;            /* 16px altı iOS'ta odaklanınca sayfayı yakınlaştırır */
-  pointer-events: none;
-}
 
 /* ================================================================ bölüm seçici
 

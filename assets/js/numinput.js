@@ -1,94 +1,92 @@
-/* Pazuru — dokunmatikte rakam girişi.
+/* Pazuru — oyun içi sayı klavyesi.
  *
- * Tahtanın altındaki 1–9 tuş takımı kaldırıldı; girişler klavyeden yapılıyor.
- * Masaüstünde bu zaten çalışıyordu (game.js'teki document keydown), ama telefonda
- * fiziksel klavye yok. Bu dosya aradaki boşluğu kapatır: dokunmatik bir cihazda
- * hücreye basıldığında görünmez bir <input> odaklanır ve işletim sistemi kendi
- * sayı klavyesini açar.
+ * Cihazın kendi klavyesi KULLANILMAZ. Önceden görünmez bir <input> odaklanıp
+ * işletim sisteminin sayı klavyesi açılıyordu; o klavye ekranın yarısını kaplıyor,
+ * tahtayı ittiriyor ve her cihazda farklı davranıyordu. Yerine tahtanın altında
+ * duran, her zaman görünür, 5×2'lik kendi tuş takımımız var.
  *
- * Neden keydown değil de input olayı: Android yazılım klavyeleri çoğu zaman
- * anlamlı bir `key` değeri üretmez (hepsi "Unidentified" gelir), ama `input`
- * olayı her zaman doğru metni taşır.
+ * Düzen sabit: üst sırada 1–5, alt sırada 6–9 ve silme. Sıfır yok — bulmacalarda
+ * 0 ve iki basamaklı sayı kullanılmıyor. Tahtanın kabul ettiği en büyük rakamdan
+ * (max) büyük tuşlar soluk ve tıklanamaz durur; 4×4 bir ızgarada 7'ye basılamaz.
  *
- * Silme hilesi: alan boşken Backspace hiçbir olay üretmez. Bu yüzden içeride
- * her zaman tek bir dolgu karakteri tutulur — Backspace onu silince değer
- * boşalır ve bunu "sil" komutu olarak okuruz.
+ * Yalnızca sayı giren türler bu dosyayı yükler (Kakuro, KenKen, Futoshiki).
+ * Çizgi/döngü çeken türlerde tuş takımı hiç yoktur.
  *
  *   PazuruNumInput.mount({
- *     host:    tahtanın kapsayıcısı (input buraya eklenir),
+ *     host:    tuş takımının yerleştirileceği kap (HTML'de yeri belli),
  *     max:     function () { return S.n; },      // kabul edilen en büyük rakam
  *     enabled: function () { return !!S && S.selected >= 0 && !S.solved; },
  *     onDigit: function (d) { place(S.selected, d); }   // d = 0 → sil
  *   });
- *   PazuruNumInput.open();     // hücre seçildiğinde, kullanıcı hareketi içinde
+ *   PazuruNumInput.refresh();   // tahta kurulunca: max değişmiş olabilir
  */
 (function (global) {
   'use strict';
 
-  var FILLER = ' ';        // görünmez dolgu: Backspace'in olay üretmesi için
+  var SIL = 'sil';
+  var DIZILIM = [
+    ['1', '2', '3', '4', '5'],
+    ['6', '7', '8', '9', SIL]
+  ];
+
   var cfg = null;
-  var input = null;
+  var pad = null;
 
-  /** Yalnızca dokunmatik cihazlarda klavye açılır; farede zaten fiziksel klavye var. */
-  function isTouch() {
-    return global.matchMedia && global.matchMedia('(pointer: coarse)').matches;
+  function tusHtml(t) {
+    if (t === SIL) {
+      return '<button type="button" class="np-key np-del" data-d="0" ' +
+        'aria-label="Sil">⌫</button>';
+    }
+    return '<button type="button" class="np-key" data-d="' + t + '">' + t + '</button>';
   }
 
-  function reset() {
-    if (!input) return;
-    input.value = FILLER;
-    try { input.setSelectionRange(FILLER.length, FILLER.length); } catch (e) { /* desteklemeyen tarayıcı */ }
-  }
+  var sonMax = -1;
 
-  function onInput() {
-    if (!cfg || !input) return;
-    var raw = input.value;
-    reset();
-    if (!cfg.enabled()) return;
-
-    if (raw.length <= FILLER.length) { cfg.onDigit(0); return; }   // dolgu silindi → sil
-
-    var last = raw.charAt(raw.length - 1);
-    if (last === '0') { cfg.onDigit(0); return; }
-    var d = Number(last);
-    if (d >= 1 && d <= cfg.max()) cfg.onDigit(d);
+  /**
+   * max değiştiğinde (yeni tahta, farklı boyut) fazla rakamları kapatır.
+   * Her çizimde çağrılabilsin diye önce değişiklik var mı diye bakar: 4×4 bir
+   * ızgarada 5–9 kapalı, 9×9 Kakuro'da hepsi açık olmalı ve bu ancak tahta
+   * kurulduktan sonra bilinir.
+   */
+  function refresh() {
+    if (!pad || !cfg) return;
+    var enBuyuk = cfg.max ? cfg.max() : 9;
+    if (enBuyuk === sonMax) return;
+    sonMax = enBuyuk;
+    var tuslar = pad.querySelectorAll('.np-key');
+    for (var i = 0; i < tuslar.length; i++) {
+      var d = Number(tuslar[i].dataset.d);
+      var kapali = d > 0 && d > enBuyuk;
+      tuslar[i].disabled = kapali;
+    }
   }
 
   function mount(hooks) {
     cfg = hooks;
-    if (!cfg || !cfg.host || input) return;
+    if (!cfg || !cfg.host || pad) return;
 
-    input = document.createElement('input');
-    input.className = 'ghost-input';
-    input.type = 'text';
-    input.inputMode = 'numeric';
-    input.setAttribute('aria-hidden', 'true');
-    input.setAttribute('tabindex', '-1');
-    /* Klavyenin kendi yardımcılarını sustur: düzeltme ve büyük harf burada zararlı. */
-    input.autocapitalize = 'off';
-    input.autocomplete = 'off';
-    input.spellcheck = false;
+    pad = cfg.host;
+    pad.classList.add('numpad');
+    pad.setAttribute('role', 'group');
+    pad.setAttribute('aria-label', 'Sayı tuşları');
+    pad.innerHTML = DIZILIM.map(function (satir) {
+      return satir.map(tusHtml).join('');
+    }).join('');
 
-    input.addEventListener('input', onInput);
-    cfg.host.appendChild(input);
-    reset();
+    /* pointerdown değil click: sürükleyerek yanlış tuşa basmak istenmiyor ve
+       tahtanın kendi dokunma işleyicileriyle yarışmamalı. */
+    pad.addEventListener('click', function (ev) {
+      var tus = ev.target.closest ? ev.target.closest('.np-key') : null;
+      if (!tus || tus.disabled) return;
+      ev.preventDefault();
+      if (cfg.enabled && !cfg.enabled()) return;      // hücre seçili değil: sessizce yok say
+      var d = Number(tus.dataset.d);
+      if (d === 0) { cfg.onDigit(0); return; }        // silme
+      if (d >= 1 && d <= (cfg.max ? cfg.max() : 9)) cfg.onDigit(d);
+    });
+
+    refresh();
   }
 
-  /** Hücre seçildiğinde çağrılır — tarayıcının klavyeyi açması için tıklama olayının içinde olmalı. */
-  function open() {
-    if (!input || !isTouch()) return;
-    reset();
-    input.focus({ preventScroll: true });
-  }
-
-  function close() {
-    if (input) input.blur();
-  }
-
-  /** Tahtayı ölçerken kullanılır: klavye açıkken yeniden boyutlandırma istenmez. */
-  function focused() {
-    return !!input && document.activeElement === input;
-  }
-
-  global.PazuruNumInput = { mount: mount, open: open, close: close, focused: focused };
+  global.PazuruNumInput = { mount: mount, refresh: refresh };
 })(window);

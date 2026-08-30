@@ -32,8 +32,11 @@ birebir aynıdır**. 4. günün Kakuro'su kimde açılırsa açılsın aynı tah
 
 Bunun için:
 
-* **Bulmacalar saklanmaz, türetilir.** Her `(tür, seviye)` ve `(tür, tarih)` çifti tek bir
+* **Her bulmaca bir tohumdan doğar.** Her `(tür, seviye)` ve `(tür, tarih)` çifti tek bir
   **tohum** üretir (ör. `pazuru:daily:kakuro:2026-08-14`). Tohum, üreteci deterministik kılar.
+  *Uygulamada:* kampanya seviyeleri bu tohumlarla **önceden** üretilip `assets/levels/`
+  altına yazıldı (anında açılsınlar diye); günlük görev açılışta üretilmeye devam ediyor.
+  Kural değişmedi — aynı seviye her yerde aynı tahtayı verir.
 * **Rastgelelik tek bir kaynaktan akar.** Üreteçler `Math.random` çağırmaz; hepsi
   `Pazuru.random` üzerinden çalışır (mulberry32 + metin karması). Aynı tohum → aynı dizi.
 * **Hiçbir üretim kararı saate bağlı değildir.** Deneme sınırları milisaniye değil **sayaç**
@@ -267,7 +270,8 @@ bulmacaları).
 
 ## 9. Kayıt Yapısı
 
-İçerik türetildiği için saklanan tek şey ilerlemedir:
+Oyuncuya ait saklanan tek şey ilerlemedir (bulmaca içeriği ya tohumdan türer ya da
+`assets/levels/` altındaki hazır dosyalardan gelir):
 
 ```
 pazuru.progress.campaign   { futoshiki: { "7": {time, hints, at} }, ... }
