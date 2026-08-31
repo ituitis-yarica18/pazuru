@@ -10,7 +10,9 @@
     "fit": "node fit.mjs",
     "android": "node sync-web.mjs && cap sync android && cap open android",
     "live": "node sync-web.mjs --live",
-    "levels": "node build-levels.mjs"
+    "levels": "node build-levels.mjs",
+    "emu": "node emulator.mjs",
+    "app": "node install-app.mjs"
   },
   "devDependencies": {
     "@capacitor/cli": "^6.2.0",

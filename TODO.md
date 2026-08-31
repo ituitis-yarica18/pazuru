@@ -70,9 +70,9 @@ kararı ya da ikinci cihaz istiyor.
 
 ## 6. Teknik borç
 
-- [ ] **`daily.html` sabit renkler kullanıyor** (`#182029`, `#16301f` …) — tema token'ları
-      yerine ham hex. Açık temada takvim ve gün kutuları yanlış görünüyor. Tamamlanan
-      görev satırı token'a çevrildi, gerisi duruyor.
+- [x] **`daily.html` sabit renkleri** tema token'larına çevrildi (2026-08-31). Açık temada
+      takvimde gün numaraları okunmuyordu — koyu kutu + koyu yazı; yalnızca kendi rengini
+      veren tamamlanmış günler görünüyordu.
 - [ ] **Küçük dokunma hedefleri.** `shots.mjs` her turda Slitherlink'te 2, Hashiwokakero'da
       4 hedefi 34 px altında raporluyor. Bunlar SVG vurma alanları; parmakla ıskalanabilir.
 - [x] Oyun `style.css`'lerindeki ölü `.actions` kuralları kaldırıldı (2026-08-31).
@@ -104,6 +104,10 @@ kararı ya da ikinci cihaz istiyor.
 - [x] Kampanya seviyeleri önceden üretiliyor (`assets/levels/`) — 12×12 Kakuro 1,6 sn → ~250 ms
 - [x] Oyun içi 5×2 sayı klavyesi; cihaz klavyesi tamamen devre dışı
 - [x] Günlük ekranı üst barı: ev ikonu, fazladan rozet kaldırıldı
+- [x] Bitmiş bulmacada ana menüye dönerken onay sorulmuyor — silinecek hamle yok (2026-08-31)
+- [x] Kural modalındaki kontrol metinleri mobil gerçeğe göre yazıldı: dokunma + tuş takımı +
+      düğmeler; klavye tek satırlık nota indi. "Yan panelde listelenir" maddeleri de kalktı,
+      öyle bir panel yoktu (2026-08-31)
 - [x] Temizlik turu (2026-08-31): ölü CSS kuralları, kullanılmayan API'ler ve türetilmiş
       ekran görüntüleri kaldırıldı; `fingerprint.js` kampanyayı artık hazır dosyalardan
       okuyor (üreteci çağırmak oyunun göstermediği tahtayı ölçüyordu)

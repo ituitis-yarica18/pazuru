@@ -157,15 +157,31 @@
       : label + ' · ' + fmtDate(S.date);
   }
 
+  /** Bulmaca çözülmüş mü? Her hamlede yazılan tahta kaydının içinde duruyor. */
+  function isSolved() {
+    var d = P.store.get(stateKey(), null);
+    return !!(d && d.solved);
+  }
+
   /**
-   * Ana menü düğmesi. Doğrudan çıkmaz: çıkış yarım tahtayı sildiği için önce onay
-   * ister. Tarayıcının geri düğmesi bu yoldan geçmez ve tahtayı silmez — orası
+   * Ana menü düğmesi. Yarım tahtadan çıkarken onay ister, çünkü çıkış o tahtayı siler.
+   *
+   * Bulmaca BİTMİŞSE onay sorulmaz: kaybedilecek bir hamle yok, bölüm zaten
+   * tamamlandı ve sonucu ilerlemeye yazıldı. Bitmiş bir oyunda "ilerlemeniz
+   * silinecek" diye sormak yanlış bilgi veriyordu.
+   *
+   * Tarayıcının/cihazın geri düğmesi bu yoldan geçmez ve tahtayı silmez — orası
    * "çıkmadım, geri baktım" demek.
    */
   function mountHome() {
     var btn = document.getElementById('home');
     if (!btn || !S.active) return;
     btn.addEventListener('click', function () {
+      if (isSolved()) {
+        P.store.remove(stateKey());
+        global.location.href = S.root + 'index.html';
+        return;
+      }
       Confirm.ask({
         title: 'Ana menüye dön',
         text: 'Ana menüye dönmek istediğinize emin misiniz? ' +

@@ -68,6 +68,63 @@ Değişenler: `assets/css/base.css`, `assets/js/rules.js`, `index.html`,
 
 ---
 
+## Günlük kullanım — oyunu test etmek
+
+Bilgisayar her kapandığında emülatör de kapanır; bu normaldir. **AVD'ler ve içine kurulu
+uygulama silinmez** — sanal diskte durur, yalnızca emülatörü yeniden başlatmak gerekir.
+
+İki komut yeter, ikisi de `mobile/` klasöründe çalışır:
+
+```bash
+cd mobile
+
+npm run emu     # 1) emülatörü aç — bu terminali AÇIK BIRAK
+npm run app     # 2) başka bir terminalde: derle, kur, başlat
+```
+
+- **`npm run emu`** Pixel 7 / API 34'ü açar (ilk açılış 50–70 sn). Terminali kapatırsan
+  emülatör de kapanır. Zaten açıksa ikinci kez başlatmaz — iki emülatör aynı anda RAM'i
+  tüketiyor. Eski WebView turu için: `npm run emu -- --eski` (Nexus 5 / API 28).
+- **`npm run app`** kodda ne değiştiyse onu emülatöre taşır: web dosyalarını kopyalar,
+  Capacitor'a aktarır, APK'yı derler, kurar ve uygulamayı açar. **Kod değiştirdiğin her
+  seferde tek çalıştırman gereken komut budur.** Emülatör açık değilse derlemeye
+  başlamadan uyarır.
+
+> Yalnızca oynamak istiyorsan `npm run app` şart değil: uygulama emülatörde zaten
+> kurulu, uygulama çekmecesinden **Pazuru** simgesine dokunman yeter. `npm run app`
+> son kod değişikliklerini içeri almak içindir.
+
+### Emülatörde siyah ekran
+
+Uygulama çalışıyor ama emülatör penceresi siyah kalıyorsa sorun oyunda değil, emülatörün
+grafik katmanındadır. Bu makinede bir kez yaşandı: logcat'te kare süreleri
+`app_time_stats avg=59993ms` (60 saniye!) çıkıyordu ve `adb exec-out screencap -p` boş kare
+veriyordu — oysa WebView içeriği sağlamdı, sayfa yüklü ve tahta çizilmişti.
+
+Sebep, emülatörün varsayılan `-gpu host` modunun entegre GPU'da tıkanması. `npm run emu`
+artık **ANGLE** arka ucuyla açıyor (`-gpu angle_indirect`) ve sorun tekrarlamadı.
+
+Yine olursa sırasıyla:
+
+```bash
+npm run emu -- --yazilim     # swiftshader: CPU ile çizer, yavaş ama en sağlam
+```
+
+Ekranın gerçekten çizilip çizilmediğini şununla ayırt edebilirsin — dolu kare yüzlerce KB,
+boş/siyah kare ~10 KB olur:
+
+```bash
+adb exec-out screencap -p > kontrol.png
+```
+
+Tarayıcıda test etmek istersen (daha hızlı döngü, mobil kabuk davranışı hariç):
+
+```bash
+node tools/devserver.js      # web kökünde — http://localhost:5173
+```
+
+---
+
 ## 1. Ön koşullar — nasıl kuruldu
 
 Başka bir bilgisayarda tekrarlanacaksa sıra budur. Hepsi `winget` ile yapıldı:

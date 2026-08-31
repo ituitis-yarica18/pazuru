@@ -23,9 +23,10 @@
         ['Kesişim eleme', 'Bir hücrenin olasılıkları, aynı satır ve sütunda kullanılmış rakamlar elenerek daraltılır.']
       ],
       controls: [
-        '<kbd>1</kbd>–<kbd>7</kbd> rakam yaz · <kbd>0</kbd>/<kbd>Backspace</kbd> sil',
-        'Ok tuşlarıyla hücreler arasında gez · <kbd>Boşluk</kbd> not modu',
-        '<kbd>Ctrl</kbd>+<kbd>Z</kbd> geri al · <kbd>Ctrl</kbd>+<kbd>Y</kbd> ileri'
+        'Hücreye dokun, alttaki tuş takımından rakamı seç · <b>⌫</b> siler',
+        '<b>✏️</b> not modu: hücreye küçük olasılık notları yazar',
+        '<b>↶</b> geri al · <b>↷</b> ileri · <b>🗑️</b> tahtayı baştan',
+        'Masaüstünde klavye de çalışır: rakam tuşları, <kbd>Ctrl</kbd>+<kbd>Z</kbd>'
       ]
     },
 
@@ -44,9 +45,10 @@
         ['Kalan toplam', 'Blokta yazılmış rakamları hedeften düş; kalan toplamı kalan hücre sayısıyla tekrar tabloda ara.']
       ],
       controls: [
-        '<kbd>1</kbd>–<kbd>9</kbd> rakam yaz · <kbd>0</kbd>/<kbd>Backspace</kbd> sil',
-        'Ok tuşlarıyla beyaz hücreler arasında gez · <kbd>Boşluk</kbd> not modu',
-        'Seçili hücrenin blok kombinasyonları yan panelde listelenir'
+        'Beyaz hücreye dokun, tuş takımından rakamı seç · <b>⌫</b> siler',
+        '<b>✏️</b> not modu: olası rakamları hücreye küçük yazar',
+        '<b>↶</b> geri al · <b>↷</b> ileri · <b>🗑️</b> tahtayı baştan',
+        'Masaüstünde klavye de çalışır: rakam tuşları, <kbd>Ctrl</kbd>+<kbd>Z</kbd>'
       ]
     },
 
@@ -66,9 +68,10 @@
         ['Kesişim eleme', 'Kafesin olası kümeleriyle satır/sütunda kalan rakamların kesişimi çoğu zaman tek değere iner.']
       ],
       controls: [
-        '<kbd>1</kbd>–<kbd>7</kbd> rakam yaz · <kbd>0</kbd>/<kbd>Backspace</kbd> sil',
-        'Ok tuşlarıyla gez · <kbd>Boşluk</kbd> not modu',
-        'Seçili kafesin olası rakam kümeleri yan panelde listelenir'
+        'Hücreye dokun, alttaki tuş takımından rakamı seç · <b>⌫</b> siler',
+        '<b>✏️</b> not modu: kafesteki olasılıkları küçük yazar',
+        '<b>↶</b> geri al · <b>↷</b> ileri · <b>🗑️</b> tahtayı baştan',
+        'Masaüstünde klavye de çalışır: rakam tuşları, <kbd>Ctrl</kbd>+<kbd>Z</kbd>'
       ]
     },
 
@@ -90,10 +93,10 @@
         ['Erken kapanma', 'Halkayı kapatmadan önce dışarıda kalan çizgi ya da tamamlanmamış sayı var mı diye bak — döngü <i>tek</i> olmak zorunda.']
       ],
       controls: [
-        'Kenara <b>sol tık</b>: boş → çizgi → ✕ → boş',
-        '<b>Sağ tık</b>: ters sırada ilerler',
-        'Dokunmatikte sağ tık yerine <b>↻/↺</b> düğmesi yönü çevirir',
-        '<kbd>Ctrl</kbd>+<kbd>Z</kbd> geri al · <kbd>Ctrl</kbd>+<kbd>Y</kbd> ileri'
+        'İki nokta arasına <b>dokun</b>: boş → çizgi → ✕ → boş',
+        '<b>↻/↺</b> düğmesi yönü çevirir: dokunuş ters sırada ilerler',
+        '<b>↶</b> geri al · <b>↷</b> ileri · <b>🧹</b> ✕ işaretlerini temizler',
+        'Masaüstünde sağ tık da ters yönde ilerler · <kbd>Ctrl</kbd>+<kbd>Z</kbd> geri al'
       ]
     },
 
@@ -115,10 +118,11 @@
         ['Ulaşılamayan hücreler', 'Hiçbir sayının kendi büyüklüğü içinde uzanamayacağı hücreler kesin denizdir.']
       ],
       controls: [
-        '<b>Sol tık</b>: boş → deniz → ada işareti → boş · <b>sağ tık</b> ters yönde',
-        'Dokunmatikte sağ tık yerine <b>↻/↺</b> düğmesi yönü çevirir',
-        'Basılı tutup sürükleyerek birden çok hücre boyanır',
-        '<kbd>Ctrl</kbd>+<kbd>Z</kbd> geri al · <kbd>Ctrl</kbd>+<kbd>Y</kbd> ileri'
+        'Hücreye <b>dokun</b>: boş → deniz → ada işareti → boş',
+        '<b>↻/↺</b> düğmesi yönü çevirir: dokunuş ters sırada ilerler',
+        'Parmağını kaldırmadan sürükleyerek birden çok hücre boyanır',
+        '<b>↶</b> geri al · <b>↷</b> ileri · <b>🧹</b> ada işaretlerini temizler',
+        'Masaüstünde sağ tık da ters yönde ilerler · <kbd>Ctrl</kbd>+<kbd>Z</kbd> geri al'
       ]
     },
 
@@ -139,10 +143,10 @@
         ['Ağı bölme', 'Bir grubu erken kapatıp kalan adaları dışarıda bırakan seçenekler elenir; ağ sonunda tek parça olmalıdır.']
       ],
       controls: [
-        'İki ada arasına <b>sol tık</b>: köprü yok → tek → çift → yok',
-        '<b>Sağ tık</b>: ters sırada ilerler',
-        'Dokunmatikte sağ tık yerine <b>↻/↺</b> düğmesi yönü çevirir',
-        '<kbd>Ctrl</kbd>+<kbd>Z</kbd> geri al · <kbd>Ctrl</kbd>+<kbd>Y</kbd> ileri'
+        'İki ada arasına <b>dokun</b>: köprü yok → tek → çift → yok',
+        '<b>↻/↺</b> düğmesi yönü çevirir: dokunuş ters sırada ilerler',
+        '<b>↶</b> geri al · <b>↷</b> ileri · <b>🗑️</b> tahtayı baştan',
+        'Masaüstünde sağ tık da ters yönde ilerler · <kbd>Ctrl</kbd>+<kbd>Z</kbd> geri al'
       ]
     }
   };
