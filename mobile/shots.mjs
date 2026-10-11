@@ -38,7 +38,7 @@ function screens() {
   GAMES.forEach((g, i) => {
     const n = (k) => String(10 + i * 2 + k).padStart(2, '0');
     list.push({ name: `${n(0)}-${g}-kolay`, url: `/games/${g}/index.html?mode=campaign&level=1`, game: true });
-    list.push({ name: `${n(1)}-${g}-zor`, url: `/games/${g}/index.html?mode=campaign&level=28`, game: true });
+    list.push({ name: `${n(1)}-${g}-zor`, url: `/games/${g}/index.html?mode=campaign&level=96`, game: true });
   });
   return list;
 }

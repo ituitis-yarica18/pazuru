@@ -30,30 +30,12 @@
     dayBonus: 60     // günün 6'sı da bitince ek (gün toplamı 120)
   };
 
-  /**
-   * "Reklam İzle (2× Kazanç)" — reklam entegrasyonu henüz yok, düğme yalnızca
-   * akışı ve ödülü simüle eder: kısa bir bekleme, sonra aynı miktar bir kez daha.
-   */
-  function wireAdButton(scope) {
-    var btn = scope.querySelector('#watch-ad');
-    if (!btn) return;
-    btn.addEventListener('click', function () {
-      if (btn.disabled) return;
-      var amount = Number(btn.dataset.reward) || 0;
-      btn.disabled = true;
-      btn.textContent = '📺 Reklam oynatılıyor…';
-
-      setTimeout(function () {
-        P.wallet.add(amount);
-        P.wallet.toast(amount, 'reklam ödülü');
-        btn.textContent = '✓ 2× kazanç alındı';
-        var amountEl = scope.querySelector('#reward-amount');
-        if (amountEl) amountEl.textContent = '+' + (amount * 2);
-        var note = scope.querySelector('.note');
-        if (note) note.textContent += ' · reklam ×2';
-      }, 1200);
-    });
-  }
+  /* Ödül kutusunda bir zamanlar "📺 Reklam İzle (2× Kazanç)" düğmesi vardı. Reklam
+     entegrasyonu hiç yapılmadı; düğme 1,2 sn bekleyip ödülü ikinci kez veriyordu,
+     yani oyuncuya izlemediği bir reklam karşılığı ödeme yapıyordu. Mağazaya giden
+     bir derlemede bu "yanıltıcı davranış" sayılır, bu yüzden v1.0'da kaldırıldı.
+     Geri gelecekse ödülü veren yer gerçek bir reklam SDK'sının tamamlanma geri
+     çağrısı olmalı, setTimeout değil. */
 
   function param(name) {
     var m = new RegExp('[?&]' + name + '=([^&]*)').exec(global.location.search);
@@ -265,15 +247,23 @@
     /** Kazanma kutusunu moda göre yeniden yazar, ilerlemeyi kaydeder, coin verir. */
     afterWin: function (seconds, hints) {
       if (!S.active) return;
-      var res, extra = '', reward = 0, breakdown = [];
+      var res, extra = '', reward = 0, breakdown = [], lastNote = '';
 
       if (S.mode === 'campaign') {
         res = Prog.recordCampaign(S.gameId, S.level, seconds, hints);
         if (res.first) { reward = REWARD.level; breakdown.push('Seviye tamamlandı +' + REWARD.level); }
         var nxt = nextUrl();
-        extra = '<a class="btn primary" href="' + (nxt || backUrl()) + '">' +
-          (nxt ? 'Seviye ' + (S.level + 1) + ' ▶' : 'Kampanya tamam 🏁') + '</a>' +
-          '<a class="btn" href="' + backUrl() + '">Seviyeler</a>';
+        if (nxt) {
+          extra = '<a class="btn primary" href="' + nxt + '">Seviye ' + (S.level + 1) + ' ▶</a>' +
+            '<a class="btn" href="' + backUrl() + '">Seviyeler</a>';
+        } else {
+          /* Merdivenin sonu. "Sonraki seviye" düğmesi gösterilemez; yerine ne
+             olduğu söylenir, yoksa oyuncu bir hata olduğunu düşünüyor. */
+          lastNote = 'Bu türdeki bütün bölümleri bitirdin 🏁 ' +
+            'Yeni bölümler bir sonraki güncellemede geliyor; o zamana kadar ' +
+            'günlük görevler ve bitirdiğin bölümlerin süreleri seni bekliyor.';
+          extra = '<a class="btn primary" href="' + backUrl() + '">Seviyeler</a>';
+        }
       } else {
         res = Prog.recordDaily(S.gameId, S.date, seconds, hints);
         if (res.first) {
@@ -299,15 +289,19 @@
             rewardBox.className = 'reward';
             rewardBox.innerHTML =
               '<div class="amount"><span>🪙</span><span id="reward-amount">+' + reward + '</span></div>' +
-              '<div class="note">' + breakdown.join(' · ') + '</div>' +
-              '<div class="row" style="margin-top:10px">' +
-              '<button class="btn ad" id="watch-ad" data-reward="' + reward + '">📺 Reklam İzle (2× Kazanç)</button>' +
-              '</div>';
+              '<div class="note">' + breakdown.join(' · ') + '</div>';
             row.parentNode.insertBefore(rewardBox, row);
-            wireAdButton(rewardBox);
           }
           row.innerHTML = extra + '<button class="btn" data-act="close">Tahtayı gör</button>';
         }
+        if (lastNote) {
+          var endBox = document.createElement('p');
+          endBox.className = 'end-note';
+          endBox.textContent = lastNote;
+          var anchor = box.querySelector('.reward') || box.querySelector('.row');
+          if (anchor) anchor.parentNode.insertBefore(endBox, anchor);
+        }
+
         var p = box.querySelector('p');
         if (p && res && !res.first) {
           p.innerHTML += '<br><span style="font-size:12px">Bu bölüm zaten çözülmüştü' +

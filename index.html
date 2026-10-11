@@ -94,15 +94,24 @@
      içindeki "Bölümler" kutusundan yapılır.
 
      Toplam seviye sayısı hiçbir yerde yazmaz: merdiven bitmiyormuş gibi
-     görünmeli, oyuncu "30'da biter" diye bir tavan görmemeli. */
+     görünmeli, oyuncu "100'de biter" diye bir tavan görmemeli.
+
+     Merdivenin sonu geldiğinde satır sıradaki seviyeyi göstermeyi bırakır: tavanda
+     nextLevel() son seviyeyi döndürüyor ve satır tıklanınca bitirilmiş bölümü
+     yeniden açıyordu. Bitmiş türde satır kampanya ekranına gider, oradan istenen
+     bölüm tekrar oynanabilir. */
 
   document.getElementById('camp-list').innerHTML = games.map(function (g) {
+    var bitti = Prog.isCampaignDone(g.id);
     var level = Prog.nextLevel(g.id);
-    var url = Catalog.pathTo(g, '', { mode: 'campaign', level: level });
+    var url = bitti
+      ? 'campaign.html#' + g.id
+      : Catalog.pathTo(g, '', { mode: 'campaign', level: level });
     return '<a class="camp-row" href="' + url + '">' +
       '<span class="cr-icon">' + g.icon + '</span>' +
       '<span class="cr-name">' + g.name + '</span>' +
-      '<span class="cr-level">Seviye ' + level + '</span>' +
+      '<span class="cr-level' + (bitti ? ' done' : '') + '">' +
+      (bitti ? 'Tamamlandı 🏁' : 'Seviye ' + level) + '</span>' +
       '</a>';
   }).join('');
 })();

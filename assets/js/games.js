@@ -19,31 +19,31 @@
   }
 
   var GAMES = [
-    { id: 'futoshiki',     name: 'Futoshiki',     short: 'Futoshiki', glyph: '3 < 4',   ready: true, sizes: [4, 5, 6, 7],
+    { id: 'futoshiki',     name: 'Futoshiki',     short: 'Futoshiki', glyph: '3 < 4',   ready: true, sizes: [4, 5, 6, 7, 8],
       /* İki hücre ve aralarındaki eşitsizlik: "□ < □". Tek bir "<" geri tuşuna,
          karşılıklı "> <" ise KenKen'in çarpı ikonuna benziyordu. */
       icon: svg('<rect x="0.9" y="6" width="5.6" height="8" rx="1.3"/>' +
         '<rect x="13.5" y="6" width="5.6" height="8" rx="1.3"/>' +
         '<path d="M11.6 6.7 8.3 10l3.3 3.3"/>'),
       desc: 'Satır ve sütunlarda 1–N; aradaki < ve > işaretlerine uy.' },
-    { id: 'kakuro',        name: 'Kakuro',        short: 'Kakuro',    glyph: '16 ↘',    ready: true, sizes: [8, 10, 12],
+    { id: 'kakuro',        name: 'Kakuro',        short: 'Kakuro',    glyph: '16 ↘',    ready: true, sizes: [8, 9, 10, 11, 12],
       /* çapraz bölünmüş ipucu hücresi */
       icon: svg('<rect x="3" y="3" width="14" height="14" rx="2"/><path d="M3.6 3.6 16.4 16.4"/>'),
       desc: 'Sayısal çengel bulmaca: her blok verilen toplamı tutturmalı, rakamlar tekrarsız.' },
-    { id: 'kenken',        name: 'KenKen',        short: 'KenKen',    glyph: '6×',      ready: true, sizes: [4, 5, 6, 7],
+    { id: 'kenken',        name: 'KenKen',        short: 'KenKen',    glyph: '6×',      ready: true, sizes: [4, 5, 6, 7, 8],
       /* kafes + aritmetik işlem */
       icon: svg('<rect x="3" y="3" width="14" height="14" rx="2"/><path d="m7.4 7.4 5.2 5.2M12.6 7.4l-5.2 5.2"/>'),
       desc: 'Kafeslerdeki aritmetik hedefleri tutturarak ızgarayı doldur.' },
-    { id: 'slitherlink',   name: 'Slitherlink',   short: 'Slither',   glyph: '┐└',      ready: true, sizes: [5, 7, 10],
+    { id: 'slitherlink',   name: 'Slitherlink',   short: 'Slither',   glyph: '┐└',      ready: true, sizes: [5, 6, 7, 8, 9, 10],
       /* tek kapalı döngü */
       icon: svg('<path d="M4 4h6v5h6v7H4z"/>'),
       desc: 'Sayıların çevresindeki çizgi sayısına uyan tek kapalı döngüyü çiz.' },
-    { id: 'nurikabe',      name: 'Nurikabe',      short: 'Nurikabe',  glyph: '▨',       ready: true, sizes: [5, 7, 9],
+    { id: 'nurikabe',      name: 'Nurikabe',      short: 'Nurikabe',  glyph: '▨',       ready: true, sizes: [5, 6, 7, 8, 9, 10],
       /* boyanmış deniz / boş ada */
       icon: svg('<rect x="3" y="3" width="14" height="14" rx="2"/>' +
         '<path d="M3.8 3.8h6.2v6.2H3.8zM10 10h6.2v6.2H10z" fill="currentColor" stroke="none"/>'),
       desc: 'Adaları ayıran tek parça denizi boya.' },
-    { id: 'hashiwokakero', name: 'Hashiwokakero', short: 'Köprüler',  glyph: '╪',       ready: true, sizes: [7, 9, 11],
+    { id: 'hashiwokakero', name: 'Hashiwokakero', short: 'Köprüler',  glyph: '╪',       ready: true, sizes: [7, 8, 9, 10, 11],
       /* iki ada, çift köprü */
       icon: svg('<circle cx="5" cy="10" r="2.8"/><circle cx="15" cy="10" r="2.8"/>' +
         '<path d="M7.9 8.6h4.2M7.9 11.4h4.2"/>'),

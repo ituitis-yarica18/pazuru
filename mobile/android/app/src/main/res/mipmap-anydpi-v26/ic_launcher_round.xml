@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- ELLE DÜZENLENDİ. `npx capacitor-assets generate` bu dosyayı geri yazar ve
+     <background>'a yeniden <inset> koyar; o zaman burayı tekrar düzeltmek gerekir
+     (bkz. mobile/yayin.md). Arka katman tam alanı kaplamalı, yalnızca ÖN katman
+     içeri çekilir: maskeleme dış %25'i kırpabiliyor. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@color/ic_launcher_background"/>
-    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+    <background android:drawable="@drawable/ic_launcher_bg" />
+    <foreground>
+        <inset android:drawable="@mipmap/ic_launcher_foreground" android:inset="16.7%" />
+    </foreground>
 </adaptive-icon>

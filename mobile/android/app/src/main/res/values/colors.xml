@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Pencere arka planı: WebView'in arkasında kalan ve saydam sistem çubuklarının
+    altında görünen renk. Oyunun koyu zeminiyle (base.css içindeki bg tokeni) AYNI
+    değer olmalı, ikisi birlikte değişmeli.
+
+    Neden koyu değer sabit: Capacitor WebView'i kendi AppCompat temasıyla kuruyor
+    ve oyun sistem açık modda bile koyu açılıyor (emülatörde ölçüldü). Oyuncu
+    uygulama içinden açık temaya geçerse Android 14 ve altındaki cihazlarda bu
+    şerit koyu kalır; Android 15+ zaten kenardan kenara çizdiği için orada
+    şerit diye bir şey yok.
+-->
+<resources>
+    <color name="pazuruWindowBackground">#FF0E1116</color>
+</resources>

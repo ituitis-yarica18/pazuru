@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Uyarlanabilir simgenin arka katmanı.
+
+     Neden PNG değil: @capacitor/assets arka katmanı da %16,7 içeri çekiyor
+     (ic_launcher.xml'deki <inset>) ve 48 dp'lik bir PNG üretiyor. 108 dp'lik
+     katmanın dış halkası böylece SAYDAM kalıyor; başlatıcının parallax
+     kaydırmasında ya da geniş maskelerde köşelerde boşluk görünüyor.
+     Çözünürlükten bağımsız bir shape katmanı tüm alanı doldurur ve ölçeklenmez.
+
+     Renkler mobile/assets/icon.svg'deki gradyanın aynısı. İkisi birlikte
+     değişmeli: biri simgenin kaynağı, bu da Android'in zemin katmanı. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+       android:shape="rectangle">
+    <gradient
+        android:type="linear"
+        android:angle="315"
+        android:startColor="#2F6AA8"
+        android:centerColor="#1D4470"
+        android:endColor="#14233A" />
+</shape>

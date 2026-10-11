@@ -42,15 +42,15 @@
   .day.blank { border: none; background: none; }
   .day.locked { opacity: 0.3; }
   .day.today { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-dim); }
-  /* Gün durumu: tamamlandı / kısmen çözüldü. Zeminler rgba, çünkü ikisinin de her
-     iki temada aynı anlamı taşıyan bir tokeni yok; yazı rengi tokenden geliyor. */
+  /* Gün durumu: tamamlandı / kısmen çözüldü. Zeminler artık --good-dim / --warn-dim
+     tokenlerinden geliyor; iki temada ayrı ayrı tanımlı (bkz. base.css). */
   .day.full {
-    background: rgba(110, 231, 168, 0.14);
+    background: var(--good-dim);
     border-color: var(--good-line);
     color: var(--good);
   }
   .day.partial {
-    background: rgba(245, 194, 107, 0.14);
+    background: var(--warn-dim);
     border-color: var(--warn-line);
     color: var(--warn);
   }
@@ -83,7 +83,7 @@
     font-family: var(--mono); color: var(--muted);
   }
   /* Tamamlanan satir tokenlerle ayrilir: sabit hex, acik temada gorunmez olurdu. */
-  .task.solved { border-color: var(--good-line); background: var(--good-dim, rgba(110, 231, 168, 0.10)); }
+  .task.solved { border-color: var(--good-line); background: var(--good-dim); }
   .task.solved .mark { color: var(--good); font-weight: 700; }
   .task.solved .name { font-weight: 600; }
 </style>

@@ -1,6 +1,6 @@
 {
   "name": "pazuru-mobile",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Pazuru web sürümünü Android/iOS kabuğuna saran katman. Web kökü bu klasörden habersizdir.",
   "type": "module",
@@ -12,17 +12,23 @@
     "live": "node sync-web.mjs --live",
     "levels": "node build-levels.mjs",
     "emu": "node emulator.mjs",
-    "app": "node install-app.mjs"
+    "app": "node install-app.mjs",
+    "smoke": "node smoke.mjs",
+    "ikon": "capacitor-assets generate --android",
+    "release": "node release.mjs",
+    "play-ikon": "node play-ikon.mjs",
+    "store": "node store-shots.mjs"
   },
   "devDependencies": {
-    "@capacitor/cli": "^6.2.0",
+    "@capacitor/assets": "3.0.5",
+    "@capacitor/cli": "8.5.3",
     "playwright": "^1.49.0"
   },
   "dependencies": {
-    "@capacitor/android": "^6.2.0",
-    "@capacitor/app": "^6.0.2",
-    "@capacitor/core": "^6.2.0",
-    "@capacitor/splash-screen": "^6.0.3",
-    "@capacitor/status-bar": "^6.0.2"
+    "@capacitor/android": "8.5.3",
+    "@capacitor/app": "8.0.1",
+    "@capacitor/core": "8.5.3",
+    "@capacitor/splash-screen": "8.0.1",
+    "@capacitor/status-bar": "8.0.1"
   }
 }

@@ -54,6 +54,8 @@
   --good-line: #2f6b46;
   --warn-line: #6b5a2f;
   --danger-line: #6d3b39;
+  --good-dim: rgba(110, 231, 168, 0.14);
+  --warn-dim: rgba(245, 194, 107, 0.14);
 
   /* coin */
   --coin-line: #6b5a2f;
@@ -61,12 +63,6 @@
   --coin-bg-2: #201c12;
   --coin-ink: #f3d98a;
   --coin-ink-dim: #d8bd72;
-  --ad-1: #b8862f;
-  --ad-2: #8a6420;
-  --ad-1h: #d0993a;
-  --ad-2h: #a07626;
-  --ad-line: #d7a63f;
-  --ad-ink: #1c1408;
 
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
   --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.5);
@@ -158,18 +154,14 @@
   --good-line: #7fca9f;
   --warn-line: #dcbb72;
   --danger-line: #e6a19b;
+  --good-dim: rgba(23, 146, 90, 0.12);
+  --warn-dim: rgba(168, 116, 26, 0.12);
 
   --coin-line: #d9b95e;
   --coin-bg-1: #fdf3d8;
   --coin-bg-2: #f7e7bd;
   --coin-ink: #8a6a15;
   --coin-ink-dim: #99771c;
-  --ad-1: #e0a93c;
-  --ad-2: #c08c26;
-  --ad-1h: #ecb95a;
-  --ad-2h: #cf9a2e;
-  --ad-line: #b8862f;
-  --ad-ink: #2a1e05;
 
   --shadow: 0 8px 24px rgba(23, 51, 87, 0.10);
   --shadow-lg: 0 20px 50px rgba(23, 51, 87, 0.20);
@@ -240,10 +232,22 @@ body {
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
 
+/* Menü sayfalarının gövdesi.
+
+   Dolguya safe-area ekleniyor: hedef SDK 35'ten itibaren Android kenardan kenara
+   çizimi ZORUNLU kılıyor, yani WebView durum çubuğunun ve gezinme çubuğunun
+   ALTINA da çiziyor. Eskiden (hedef 34) sistem pencereyi kendisi içeri alıyordu
+   ve env(safe-area-inset-*) sıfır geliyordu; artık gelmiyor. Bu satır olmadan
+   ana menüdeki coin rozeti ve tema düğmesi çentiğin altında kalıyor.
+
+   Oyun sayfasının kendi dolgusu ayrı (.game-page .wrap) ve zaten safe-area
+   kullanıyordu. */
 .wrap {
   width: min(1080px, 100% - 32px);
   margin: 0 auto;
-  padding: 28px 0 56px;
+  padding:
+    calc(28px + env(safe-area-inset-top, 0px)) 0
+    calc(56px + env(safe-area-inset-bottom, 0px));
 }
 
 .topbar {
@@ -314,6 +318,10 @@ p { margin: 0 0 10px; }
 }
 .btn:hover { background: var(--btn-hover); border-color: var(--btn-hover-line); }
 .btn:active { transform: translateY(1px); }
+/* Bağlantı olarak kullanılan düğmeler (<a class="btn">): a:hover genel kuralı
+   altını çiziyor ve satır içi kalınca dikey dolgu hizalanmıyor. */
+a.btn { display: inline-block; text-align: center; }
+a.btn:hover { text-decoration: none; }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .btn.primary {
   background: linear-gradient(180deg, var(--primary-1), var(--primary-2));
@@ -612,14 +620,19 @@ body.picking-target #board .hit { cursor: crosshair !important; }
   display: flex; align-items: center; justify-content: center; gap: 7px;
 }
 .reward .note { font-size: 12px; color: var(--muted); margin-top: 3px; }
-.btn.ad {
-  background: linear-gradient(180deg, var(--ad-1), var(--ad-2));
-  border-color: var(--ad-line);
-  color: var(--ad-ink);
-  font-weight: 700;
+
+/* Merdivenin son bölümü bitince kazanma kutusuna giren bilgilendirme. */
+.end-note {
+  margin: 14px 0 4px;
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent-edge);
+  background: var(--accent-dim);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: left;
 }
-.btn.ad:hover { background: linear-gradient(180deg, var(--ad-1h), var(--ad-2h)); }
-.btn.ad:disabled { opacity: 0.55; }
 
 /* Başlık çubuğunun sağ kümesi (coin + tür rozeti) */
 .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }

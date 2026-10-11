@@ -7,7 +7,7 @@ Tarayıcıda oynanan mantık bulmacaları koleksiyonu. Kurulum, paket veya derle
 
 ```
 index.html            → ana sayfa (iki mod)
-campaign.html         → kampanya: 6 tür × 30 seviye
+campaign.html         → kampanya: 6 tür × 100 seviye
 daily.html            → günlük görev takvimi
 games/<oyun>/         → oyun sayfaları (yalnızca mod bağlantılarından açılır)
 ```
@@ -59,7 +59,7 @@ taşır, her bulmacaya biri üzerinden girilir.
 
 ### Kampanya
 
-Her tür için **birbirinden bağımsız 30 seviyelik bir yol**. Bir türdeki ilerleme diğerlerini
+Her tür için **birbirinden bağımsız 100 seviyelik bir yol**. Bir türdeki ilerleme diğerlerini
 etkilemez; tür içinde seviyeler sırayla açılır (seviye N, N−1 tamamlanınca).
 
 Zorluk eğrisi hiçbir yerde geriye düşmez: ızgara boyu hiç küçülmez, aynı boyut içinde
@@ -67,7 +67,12 @@ kolay → orta → zor yükselir ve **"kolay" yalnızca en küçük ızgarada** 
 bulunur — sonraki boyutlar doğrudan **orta**'dan başlar. Böylece "4×4 zor bitti, şimdi
 5×5 kolay" geri düşüşü yaşanmaz. İlk seviye en küçük + kolay, son seviye en büyük + zor.
 
+Merdiven **11–13 basamaktan** oluşur (türün boyut listesi kadar: k boyut → 3 + 2(k−1)
+basamak) ve 100 seviye bunlara eşit bölünür, yani her **7–10 seviyede** bir tarife değişir.
+
 Tamamlanan seviyeler tekrar oynanabilir; süre yalnızca iyileştirildiğinde güncellenir.
+Bir türün 100 seviyesi de bitince ana menüdeki satır "Tamamlandı 🏁" olur ve kampanya
+ekranına gider; kazanma kutusu da yeni bölümlerin bir sonraki güncellemede geleceğini yazar.
 
 ### Günlük görev
 
@@ -86,7 +91,7 @@ Kesintisiz tamamlanan gün sayısı seri olarak gösterilir.
 Bu, tasarımın temel kuralı: **aynı seviye ve aynı gün, hangi bilgisayarda açılırsa açılsın
 birebir aynı tahtayı verir.** Kural iki ayrı yolla tutulur:
 
-- **Kampanya seviyeleri hazır dosyalarda durur.** `assets/levels/<tür>.js` içinde 30 seviyenin
+- **Kampanya seviyeleri hazır dosyalarda durur.** `assets/levels/<tür>.js` içinde 100 seviyenin
   tahtası yazılı; oyun açılırken üretim yapılmaz, dosyadan okunur. Böylece seviye anında açılır
   ve tüm oyuncular aynı tahtayı görür. Dosyaları `mobile/build-levels.mjs` üretir
   (`npm run levels`) ve üretim aşağıdaki tohum kurallarına uyduğu için çıktı deterministiktir —
@@ -156,9 +161,13 @@ Her iki modda da bölüm bitirmek coin kazandırır; coin'ler ipucu almak için 
 | Yeni oyuncu başlangıcı | 100 🪙 |
 
 Ödüller yalnızca **ilk bitirişte** verilir; tamamlanmış bir bölümü tekrar oynamak coin
-üretmez (yoksa kolay bir seviye döngüye alınıp sınırsız coin basılabilirdi). Seviye sonu
-ekranındaki **📺 Reklam İzle (2× Kazanç)** düğmesi ödülü bir kez daha ekler — reklam
-entegrasyonu henüz yok, düğme şimdilik akışı simüle ediyor.
+üretmez (yoksa kolay bir seviye döngüye alınıp sınırsız coin basılabilirdi).
+
+> Seviye sonu ekranında bir zamanlar **📺 Reklam İzle (2× Kazanç)** düğmesi vardı. Reklam
+> entegrasyonu hiç yapılmadı; düğme 1,2 sn bekleyip ödülü ikinci kez veriyordu, yani
+> izlenmemiş bir reklam karşılığı ödeme yapıyordu. Mağazaya giden bir derlemede bu
+> "yanıltıcı davranış" sayıldığı için v1.0'da kaldırıldı. Geri gelecekse ödülü veren yer
+> gerçek bir reklam SDK'sının tamamlanma geri çağrısı olmalı.
 
 **Harcama — üç kademeli ipucu**
 

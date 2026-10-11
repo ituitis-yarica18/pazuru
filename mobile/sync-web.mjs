@@ -23,7 +23,7 @@ const CONFIG = path.join(HERE, 'capacitor.config.json');
 /* Beyaz liste: yalnızca burada sayılanlar kabuğa girer. Kara liste yerine beyaz
    liste, çünkü web köküne yarın eklenecek bir klasörün sessizce apk'ya sızması
    fark edilmesi zor bir hatadır. mobile/, .git/, .claude/, tools/, *.md dışarıda. */
-const COPY = ['index.html', 'campaign.html', 'daily.html', 'assets', 'games'];
+const COPY = ['index.html', 'campaign.html', 'daily.html', 'privacy.html', 'assets', 'games'];
 
 /* Emülatörde localhost emülatörün kendisidir; geliştirme bilgisayarı 10.0.2.2'dir. */
 const LIVE_SERVER = { url: 'http://10.0.2.2:5173', cleartext: true };

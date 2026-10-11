@@ -1,7 +1,7 @@
 /* Pazuru — ayarlar kutusu.
  *
- * Şimdilik yalnızca tema seçimi var; ses ve gizlilik politikası buraya gelecek.
- * Kutu kural/onay modallarıyla aynı .modal-back görünümünü kullanır.
+ * Tema seçimi ve gizlilik politikasına giden bağlantı. Kutu kural/onay
+ * modallarıyla aynı .modal-back görünümünü kullanır.
  *
  *   PazuruSettings.mount(document.getElementById('settings-btn'));
  */
@@ -11,24 +11,36 @@
   var Theme = global.PazuruTheme;
   var overlay = null;
 
+  /* Kök yolu: oyun sayfaları iki klasör içeride, menü sayfaları kökte (shell.js
+     ile aynı kural). Gizlilik bağlantısının her sayfadan çalışması için gerekli. */
+  var ROOT = document.body && document.body.dataset.game ? '../../' : '';
+
   function close() { if (overlay) overlay.hidden = true; }
 
+  /**
+   * "Ses" bölümü yoktu ve "Yakında" yazan devre dışı bir düğme gösteriyordu; ses
+   * eklenene kadar tıklanamayan bir denetim boş yer tutuyor, bu yüzden düğme
+   * kaldırılıp satır bilgi satırına indirildi.
+   *
+   * Gizlilik satırı artık gerçek bir bağlantı: Play Console her uygulamada
+   * yayımlanmış bir gizlilik metni istiyor ve oyuncunun da uygulama içinden
+   * ulaşabilmesi gerekiyor (bkz. privacy.html).
+   */
   function rows() {
     return '<h3>Görünüm</h3>' +
       '<div class="set-row">' +
       '<div><b>Tema</b><span>Koyu ve açık arasında geçiş</span></div>' +
       '<button class="btn" data-act="theme" id="set-theme"></button>' +
       '</div>' +
+      '<h3>Gizlilik</h3>' +
+      '<div class="set-row">' +
+      '<div><b>Gizlilik politikası</b>' +
+      '<span>Veri toplanmaz; ilerleme yalnızca bu cihazda saklanır.</span></div>' +
+      '<a class="btn" href="' + ROOT + 'privacy.html">Oku</a>' +
+      '</div>' +
       '<h3>Ses</h3>' +
       '<div class="set-row muted-row">' +
-      '<div><b>Ses efektleri</b><span>Henüz ses yok — eklenince buradan kapatılabilecek.</span></div>' +
-      '<button class="btn" disabled>Yakında</button>' +
-      '</div>' +
-      '<h3>Gizlilik</h3>' +
-      '<div class="set-row muted-row">' +
-      '<div><b>Gizlilik politikası</b>' +
-      '<span>İlerleme yalnızca bu cihazda saklanır; hiçbir veri sunucuya gönderilmez.</span></div>' +
-      '<button class="btn" disabled>Yakında</button>' +
+      '<div><b>Ses efektleri</b><span>Bu sürümde ses yok.</span></div>' +
       '</div>';
   }
 

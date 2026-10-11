@@ -60,12 +60,15 @@ bağımsız bir ilerleme kaydetmesini sağlamak.
 ### 3.1 Bağımsız İlerleme Yolları
 
 * **6 Ayrı Yol:** Her bulmaca türü tamamen bağımsız bir seviye haritasına sahiptir.
-  Her yol **30 seviyedir**.
+  Her yol **100 seviyedir**.
 * **Serbest Geçiş:** Oyuncu dilediği türün seviyelerini oynayabilir. Futoshiki'de 5. seviyede
   olup KenKen'de 12. seviyede olmak mümkündür; bir türdeki durum diğerlerini etkilemez.
 * **Tür İçi Çizgisel İlerleme:** Seviye 1 daima açıktır; seviye N, N−1 tamamlanınca açılır.
 * Tamamlanan seviyeler istendiğinde tekrar oynanabilir. Süre yalnızca **iyileştirildiğinde**
   güncellenir.
+* **Yolun sonu:** 100. seviye de bitince ana menüdeki satır "Tamamlandı 🏁" gösterir ve
+  kampanya ekranına gider (sıradaki seviye diye bitmiş bölümü yeniden açmaz). Kazanma
+  kutusu ve kampanya ekranı yeni bölümlerin sonraki güncellemede geleceğini yazar.
 
 ### 3.2 Zorluk Eğrisi — "Giderek Zorlaşır"
 
@@ -77,16 +80,34 @@ Merdiven hiçbir noktada geriye düşmez:
   boyutlar doğrudan **orta**'dan başlar — böylece "4×4 zor bitti, şimdi 5×5 kolay" gibi bir
   geri düşüş yaşanmaz.
 
-Örnek (Futoshiki, 30 seviye):
+Merdiven, türün boyut listesinden türeyen **basamaklara** bölünür: k boyut → 3 + 2(k−1)
+basamak. 100 seviye bu basamaklara eşit dağıtılır.
+
+| Tür | Boyutlar | Basamak | Basamak başına |
+| :--- | :--- | ---: | ---: |
+| Futoshiki | 4–8 | 11 | 9–10 seviye |
+| Kakuro | 8–12 | 11 | 9–10 seviye |
+| KenKen | 4–8 | 11 | 9–10 seviye |
+| Slitherlink | 5–10 | 13 | 7–8 seviye |
+| Nurikabe | 5–10 | 13 | 7–8 seviye |
+| Hashiwokakero | 7–11 | 11 | 9–10 seviye |
+
+Örnek (Futoshiki, 100 seviye):
 
 ```
-4×4 Kolay ×4 → 4×4 Orta ×3 → 4×4 Zor ×3
-            → 5×5 Orta ×4 → 5×5 Zor ×3
-            → 6×6 Orta ×3 → 6×6 Zor ×4
-            → 7×7 Orta ×3 → 7×7 Zor ×3
+4×4 Kolay ×10 → 4×4 Orta ×9 → 4×4 Zor ×9
+              → 5×5 Orta ×9 → 5×5 Zor ×9
+              → 6×6 Orta ×9 → 6×6 Zor ×9
+              → 7×7 Orta ×9 → 7×7 Zor ×9
+              → 8×8 Orta ×9 → 8×8 Zor ×9
 ```
 
 İlk seviye daima **en küçük ızgara + kolay**, son seviye daima **en büyük ızgara + zor**.
+
+> Boyut listeleri 100 seviye için genişletildi. Üç boyutla basamak sayısı 7'de kalıyordu
+> ve arka arkaya 14 seviye birebir aynı tarifeye düşüyordu — merdiven düzleşiyordu.
+> Eklenen ara boyutların hepsi üretim süresi ölçülerek seçildi; Kakuro 13×13'te tek
+> çözümlü bulmaca üretilemediği için tavan 12'de kaldı.
 
 ---
 
@@ -141,14 +162,19 @@ Her gün, 6 türden **rastgele 3'ü ZOR**, kalan **3'ü ORTA** zorlukta gelir. G
 tekrar oynamak coin üretmez — aksi hâlde kolay bir seviye döngüye alınıp sınırsız coin
 basılabilirdi. Tekrar oynandığında kazanma ekranı bunu açıkça yazar.
 
-### 5.2 Reklam ile 2× Kazanç
+### 5.2 Reklam ile 2× Kazanç — v1.0'da yok
 
-Seviye sonu ve günlük görev sonu ekranında **"📺 Reklam İzle (2× Kazanç)"** düğmesi bulunur.
-Reklam entegrasyonu henüz aktif değildir; düğme şu an yalnızca akışı simüle eder:
-tıklanınca kısa bir "oynatılıyor" durumu gösterir, ardından aynı miktarı bir kez daha
-ekler ve kendini kilitler (bölüm başına tek kullanım).
+Seviye sonu ekranında bir zamanlar **"📺 Reklam İzle (2× Kazanç)"** düğmesi vardı. Reklam
+entegrasyonu hiç yapılmadı: düğme 1,2 sn "oynatılıyor" gösterip ödülü ikinci kez veriyordu,
+yani oyuncuya **izlemediği bir reklam karşılığı** ödeme yapıyordu.
 
-Düğme yalnızca **gerçekten ödül kazanılan** bitirişlerde görünür; tekrar oynamada çıkmaz.
+Mağazaya giden bir derlemede bu Google Play'in "Yanıltıcı Davranış" politikasına girdiği
+için düğme v1.0'da kaldırıldı. Ekonominin geri kalanı değişmedi; yalnızca 2× yolu kapandı.
+
+Geri geleceği zaman doğru sıra şudur: AdMob (ya da başka bir ağ) hesabı ve ödüllü reklam
+birimi → `@capacitor-community/admob` → `AD_ID` izni → GDPR/UMP onay akışı → `app-ads.txt`
+→ gizlilik politikasına reklam bölümü. Ödülü veren yer **SDK'nın tamamlanma geri çağrısı**
+olmalı, `setTimeout` değil.
 
 ### 5.3 Coin Harcama — Üç Kademeli İpucu
 
@@ -225,7 +251,7 @@ ayrılmadan görülebilir.
 
 | Özellik | Kampanya Modu | Günlük Görev Modu |
 | :--- | :--- | :--- |
-| **İlerleme Yapısı** | 6 tür için 6 ayrı bağımsız yol, her biri 30 seviye | Takvim tabanlı günlük içerik seti |
+| **İlerleme Yapısı** | 6 tür için 6 ayrı bağımsız yol, her biri 100 seviye | Takvim tabanlı günlük içerik seti |
 | **Oynanış Sırası** | Tür içi sıralı (Seviye 1 ➔ 2 ➔ 3) | Gün içindeki 6 bulmaca serbest sırayla |
 | **Bağımsızlık** | Türler kesişmez (A'da Lvl 5, C'de Lvl 10) | Her güne 6 türden 1'er bulmaca |
 | **Zorluk** | Giderek artar; kolay yalnızca en küçük ızgarada | Her gün 3 zor + 3 orta, rastgele dağılım |
@@ -264,9 +290,9 @@ Ekranda yalnızca tahta, süre çipi, araç sırası ve ipucu dükkânı vardır
 Araç sırasında bulunanlar: geri al/ileri, duraklat, **Baştan** (tahtayı temizler) ve
 **ℹ️ Kurallar**. Altında coin ile çalışan üç kademeli ipucu dükkânı yer alır.
 
-Kazanma ekranı sırasıyla şunları gösterir: süre, bölüm künyesi, kazanılan coin dökümü,
-**Reklam İzle (2× Kazanç)** düğmesi ve ilerleme bağlantısı (sonraki seviye / günün diğer
-bulmacaları).
+Kazanma ekranı sırasıyla şunları gösterir: süre, bölüm künyesi, kazanılan coin dökümü ve
+ilerleme bağlantısı (sonraki seviye / günün diğer bulmacaları). Türün son bölümünde
+"sonraki seviye" yerine yeni bölümlerin geleceğini söyleyen bir not çıkar.
 
 ## 9. Kayıt Yapısı
 

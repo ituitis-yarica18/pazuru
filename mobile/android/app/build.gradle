@@ -1,23 +1,54 @@
 apply plugin: 'com.android.application'
 
+/* İmzalama anahtarı ve parolaları DEPOYA GİRMEZ: hem keystore.properties hem de
+   *.jks .gitignore'da. Dosya yoksa release derlemesi imzasız kalır — bu bilerek
+   böyle: eksik anahtarla sessizce imzasız bir .aab üretilip Play'e yüklenmeye
+   çalışılmasın. Kurulum için bkz. mobile/yayin.md. */
+def imzaDosyasi = rootProject.file('keystore.properties')
+def imza = new Properties()
+if (imzaDosyasi.exists()) {
+    imzaDosyasi.withInputStream { imza.load(it) }
+}
+
 android {
-    namespace "com.pazuru.app"
-    compileSdk rootProject.ext.compileSdkVersion
+    namespace = "com.pazuru.app"
+    compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "com.pazuru.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
+        /* versionCode Play'in sürümleri sıraladığı tek sayıdır: her yüklemede
+           ARTMALI ve asla düşmemeli. versionName yalnızca oyuncuya gösterilir. */
         versionCode 1
-        versionName "1.0"
+        versionName "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
-            ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            if (imzaDosyasi.exists()) {
+                storeFile file(imza['storeFile'])
+                storePassword imza['storePassword']
+                keyAlias imza['keyAlias']
+                keyPassword imza['keyPassword']
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (imzaDosyasi.exists()) {
+                signingConfig signingConfigs.release
+            } else {
+                logger.warn('UYARI: keystore.properties yok — release derlemesi İMZASIZ çıkacak.')
+            }
+            /* R8 kapalı: Java tarafı yalnızca Capacitor köprüsü ve o köprü
+               eklentileri yansımayla (reflection) buluyor. Kazanç da yok —
+               paketin ağırlığı web varlıklarında. */
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

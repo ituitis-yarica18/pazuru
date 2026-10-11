@@ -9,14 +9,42 @@
         <item name="colorAccent">@color/colorAccent</item>
     </style>
 
+    <!--
+        Capacitor'ın BridgeActivity'si onCreate içinde setTheme(AppTheme.NoActionBar)
+        çağırıyor, yani etkinlik splash'tan sonra bu temaya geçiyor. Aynı ad
+        kütüphanede de tanımlı ama kaynak birleştirmede uygulamanınki kazanıyor.
+    -->
     <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <item name="android:windowBackground">@color/pazuruWindowBackground</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 
+    <!--
+        Açılış (splash) teması. Manifest'te etkinliğe verilen tema budur, yani
+        PENCERE nitelikleri buradan okunur: Capacitor sonradan temayı değiştirse de
+        pencere o anda çoktan kurulmuş oluyor.
 
+        SİSTEM ÇUBUKLARININ RENGİ. Çubuklar saydam bırakılıyor ve altlarında pencere
+        arka planı görünüyor; o da oyunun koyu zemini. Böyle yapılmasının nedeni:
+
+          · StatusBar.setBackgroundColor hedef SDK 35+ olan uygulamalarda eklentinin
+            kendisi tarafından yutuluyor (StatusBar.java → shouldSetStatusBarColor),
+            yani rengi JS'ten vermek artık mümkün değil.
+          · Saydam yapılmazsa çubuklar Theme.SplashScreen'in açık varsayılanıyla
+            boyanıyor ve koyu oyunun üstünde beyaz bir bant kalıyor
+            (emülatörde ölçüldü: #fafafa).
+
+        windowLayoutInDisplayCutoutMode burada BİLEREK yok: shortEdges denendi,
+        WebView'i aşağı kaydırıp ana menünün HUD satırını ekran dışına itti.
+    -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
+        <item name="android:windowBackground">@color/pazuruWindowBackground</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 </resources>

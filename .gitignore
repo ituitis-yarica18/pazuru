@@ -8,3 +8,12 @@ mobile/android/.gradle/
 mobile/android/local.properties
 mobile/ios/App/Pods/
 mobile/ios/App/build/
+
+# İmzalama sırları. Bunlar depoya ASLA girmez: anahtar deposu kaybolursa uygulama
+# bir daha güncellenemez, sızarsa başkası senin adına güncelleme yayımlayabilir.
+mobile/android/keystore.properties
+*.jks
+*.keystore
+
+# Yayın çıktıları (her derlemede yeniden üretilir)
+mobile/android/app/release/

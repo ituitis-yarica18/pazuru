@@ -40,12 +40,12 @@ Boot süresi 50–70 sn. Aynı hata başka bir makinede çıkarsa sıra yine bud
 | Bileşen | Sürüm / yer |
 | :--- | :--- |
 | Node.js | 24.19.0 (npm 11.17.0) |
-| JDK | Microsoft OpenJDK **17**.0.20.1 — `JAVA_HOME` kullanıcı ortamına yazıldı |
+| JDK | Microsoft OpenJDK **21**.0.12.101 — `JAVA_HOME` kullanıcı ortamına yazıldı (JDK 17 de duruyor, artık kullanılmıyor) |
 | Android Studio | 2026.1.3.7 |
 | Android SDK | `%LOCALAPPDATA%\Android\Sdk` — `ANDROID_HOME` / `ANDROID_SDK_ROOT` yazıldı |
-| SDK paketleri | platform-tools · platforms;android-34 · build-tools;34.0.0 · emulator · cmdline-tools;latest |
-| Sistem imajları | `android-34;google_apis;x86_64` ve `android-28;google_apis;x86_64` |
-| AVD | `Pazuru_Pixel7_API34` · `Pazuru_Nexus5_API28` |
+| SDK paketleri | platform-tools · platforms;android-34 **ve 36** · build-tools;34.0.0 · emulator · cmdline-tools;latest |
+| Sistem imajları | `android-36`, `android-34` ve `android-28` (hepsi `google_apis;x86_64`) |
+| AVD | `Pazuru_Pixel7_API36` · `Pazuru_Pixel7_API34` · `Pazuru_Nexus5_API28` |
 | APK | `mobile/android/app/build/outputs/apk/debug/app-debug.apk` (~4,0 MB) |
 
 Toplam SDK diski ≈ 8,4 GB.
@@ -132,10 +132,22 @@ Başka bir bilgisayarda tekrarlanacaksa sıra budur. Hepsi `winget` ile yapıld�
 ```powershell
 winget install --id OpenJS.NodeJS.LTS     --exact --source winget --silent
 winget install --id Google.AndroidStudio  --exact --source winget --silent
-winget install --id Microsoft.OpenJDK.17  --exact --source winget --silent
+winget install --id Microsoft.OpenJDK.21  --exact --source winget --silent
 ```
 
-> **JDK 17 neden şart:** Capacitor 6'nın ürettiği proje **Gradle 8.2.1 + AGP 8.2.1**
+> **JDK 21 neden şart:** Capacitor 8 ürettiği projede `sourceCompatibility`/
+> `targetCompatibility` değerlerini **JavaVersion.VERSION_21** olarak yazıyor
+> (`android/app/capacitor.build.gradle`, her `cap sync`'te yeniden üretilir).
+> JDK 17 ile derleme başlamadan düşüyor. Capacitor 7 de aynısını istiyor, yani
+> API 35'e çıkmanın da koşulu buydu.
+>
+> Kurulumdan sonra `JAVA_HOME` JDK 21'e bakmalı:
+>
+> ```powershell
+> [Environment]::SetEnvironmentVariable("JAVA_HOME", "C:\Program Files\Microsoft\jdk-21.0.12.101-hotspot", "User")
+> ```
+>
+> **Eski not (Capacitor 6 dönemi, artık geçerli değil):** o proje **Gradle 8.2.1 + AGP 8.2.1**
 > kullanıyor (`android/gradle/wrapper/gradle-wrapper.properties`). Android Studio'nun
 > kendi JDK'sı (JBR) bu kurulumda **25** geldi ve Gradle 8.2.1 onu desteklemiyor.
 > Yani "Studio kendi JDK'sını getirir, ayrıca kurmaya gerek yok" bu sürümde geçerli
@@ -174,6 +186,7 @@ sdkmanager platform-tools "platforms;android-34" "build-tools;34.0.0" emulator `
 ### 1.2 Sanal cihazlar
 
 ```powershell
+avdmanager create avd -n Pazuru_Pixel7_API36 -k "system-images;android-36;google_apis;x86_64" -d pixel_7   --force
 avdmanager create avd -n Pazuru_Pixel7_API34 -k "system-images;android-34;google_apis;x86_64" -d pixel_7   --force
 avdmanager create avd -n Pazuru_Nexus5_API28 -k "system-images;android-28;google_apis;x86_64" -d "Nexus 5" --force
 ```
@@ -182,7 +195,8 @@ avdmanager create avd -n Pazuru_Nexus5_API28 -k "system-images;android-28;google
 
 | Cihaz | Neden |
 | :--- | :--- |
-| **Pixel 7 / API 34** | Güncel referans; çentik + hareket çubuğu (safe-area) davranışı |
+| **Pixel 7 / API 36** | Hedef SDK ile aynı sürüm. **Kenardan kenara zorunlu** — safe-area dolguları ve durum çubuğu davranışı YALNIZCA burada gerçekçi ölçülür |
+| **Pixel 7 / API 34** | Eski pencere modeli; sistem çubukları pencerenin dışında |
 | **Nexus 5 / API 28** | 360 dp genişlik (en dar yaygın ekran) ve **eski WebView** |
 
 > Özgün planda Pixel 8 vardı; bu `cmdline-tools` sürümünün cihaz listesi `pixel_7`'ye

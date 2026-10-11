@@ -3,9 +3,16 @@
  * Emülatör bir programdır; makine kapanınca kapanır. AVD'ler ve içine kurulu
  * uygulama SİLİNMEZ — sanal diskte durur, yalnızca yeniden başlatılması gerekir.
  *
- *   npm run emu                 Pixel 7 / API 34 (günlük test cihazı)
+ *   npm run emu                 Pixel 7 / API 34 (günlük test cihazı, en hızlı açılan)
+ *   npm run emu -- --yeni       Pixel 7 / API 36 (hedef SDK ile aynı sürüm)
  *   npm run emu -- --eski       Nexus 5 / API 28 (eski WebView turu için)
  *   npm run emu -- --yazilim    ekran siyah kalırsa: yazılımsal render (yavaş ama sağlam)
+ *
+ * **API 36 neden ayrı bir cihaz:** hedef SDK 35'ten itibaren Android kenardan kenara
+ * çizimi zorunlu kılıyor ve `StatusBar.setBackgroundColor`'ı etkisizleştiriyor. Yani
+ * safe-area dolguları ve sistem çubuklarının rengi API 34 imajında GERÇEKÇİ ÖLÇÜLMEZ;
+ * o ekranlara dokunan bir değişiklik --yeni ile de denenmelidir. İlk açılışı uzun
+ * sürüyor (entegre GPU'da birkaç dakika), sonrakiler hızlanır.
  *
  * Terminali kapatmadan bırak: emülatör bu süreçle birlikte kapanır.
  */
@@ -16,8 +23,9 @@ const SDK = process.env.ANDROID_HOME || path.join(process.env.LOCALAPPDATA, 'And
 const emulator = path.join(SDK, 'emulator', 'emulator.exe');
 const adb = path.join(SDK, 'platform-tools', 'adb.exe');
 
-const eski = process.argv.includes('--eski');
-const avd = eski ? 'Pazuru_Nexus5_API28' : 'Pazuru_Pixel7_API34';
+const avd = process.argv.includes('--eski') ? 'Pazuru_Nexus5_API28'
+  : process.argv.includes('--yeni') ? 'Pazuru_Pixel7_API36'
+  : 'Pazuru_Pixel7_API34';
 
 /* Render arka ucu ANGLE'a sabitlendi. Varsayılan "-gpu host" bu makinenin entegre
    GPU'sunda tıkanıyordu: uygulama sorunsuz çalışırken emülatör penceresi SİYAH

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Pazuru uygulama simgesi. Marka işareti: 2×2 dama deseni — altı bulmaca
+       türünün ortak yanı ızgara olduğu için tek bir türe bağlanmıyor. İşaret
+       merkezde ve kenarlardan uzak: Android uyarlanabilir simge maskesi dış
+       %25'i kırpabiliyor. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2f6aa8"/>
+      <stop offset="0.55" stop-color="#1d4470"/>
+      <stop offset="1" stop-color="#14233a"/>
+    </linearGradient>
+    <clipPath id="markClip">
+      <rect x="282" y="282" width="460" height="460" rx="64"/>
+    </clipPath>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+
+  <g clip-path="url(#markClip)">
+    <rect x="282" y="282" width="230" height="230" fill="#e9f2fb"/>
+    <rect x="512" y="512" width="230" height="230" fill="#e9f2fb"/>
+  </g>
+  <rect x="282" y="282" width="460" height="460" rx="64"
+        fill="none" stroke="#e9f2fb" stroke-width="34"/>
+  <path d="M512 282V742M282 512H742" stroke="#e9f2fb" stroke-width="26" stroke-linecap="square"/>
+</svg>

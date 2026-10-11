@@ -10,7 +10,9 @@
   var P = global.Pazuru;
   var Catalog = global.PazuruGames;
 
-  var LEVELS = 30;                                   // her tür için seviye sayısı
+  /* Her tür için seviye sayısı. Bütün merdiven buna göre dağıtılır (bkz. ladder) ve
+     seviye dosyaları bu sayıya göre üretilir — değiştirince `npm run levels` şart. */
+  var LEVELS = 100;
   var DIFFS = ['kolay', 'orta', 'zor'];
   var DIFF_LABEL = { kolay: 'Kolay', orta: 'Orta', zor: 'Zor' };
 
@@ -28,6 +30,11 @@
    * küçük ızgarada, öğretici basamak olarak bulunur — sonraki boyutlar ORTA'dan başlar.
    * Böylece merdiven "4×4 zor → 5×5 kolay" gibi geriye düşmez ama boyut da
    * 4→5→4 diye zıplamaz. İlk seviye en küçük + kolay, son seviye en büyük + zor.
+   *
+   * Basamak sayısı boyut listesinin uzunluğuna bağlı: k boyut → 3 + 2(k−1) basamak.
+   * 100 seviye bunlara eşit bölünür, yani her 7–9 seviyede bir tarife değişir. Boyut
+   * listeleri (games.js) bu yüzden geniş tutuldu — üç boyutla basamak başına 14 seviye
+   * düşüyordu ve merdiven düzleşiyordu.
    */
   function ladder(gameId) {
     if (ladderCache[gameId]) return ladderCache[gameId];
@@ -75,6 +82,16 @@
     Object.keys(done).forEach(function (k) { var n = Number(k); if (n > max) max = n; });
     return Math.min(LEVELS, max + 1);
   }
+
+  /**
+   * Merdivenin sonuna gelindi mi? Son seviyenin kaydı varsa evet — oraya ancak
+   * öncekilerin hepsi bitirilerek gelinir (bkz. isUnlocked).
+   *
+   * Çağıranlar bunu "Seviye 100" yazmak yerine bitiş durumu göstermek için sorar:
+   * nextLevel() tavanda sapladığı için bitmiş bir türde sonsuza kadar son seviyeyi
+   * döndürüyordu ve oyuncu tıklayınca bitirdiği bölümü yeniden açıyordu.
+   */
+  function isCampaignDone(gameId) { return !!campaignDone(gameId)[LEVELS]; }
 
   /** Seviye 1 hep açık; sonrası bir öncekinin tamamlanmasına bağlı. */
   function isUnlocked(gameId, level) {
@@ -202,6 +219,7 @@
     campaignDone: campaignDone,
     completedCount: completedCount,
     nextLevel: nextLevel,
+    isCampaignDone: isCampaignDone,
     isUnlocked: isUnlocked,
     recordCampaign: recordCampaign,
     todayKey: todayKey,

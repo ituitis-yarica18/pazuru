@@ -23,8 +23,13 @@
   .path-head .spacer { flex: 1 1 auto; }
   .path-head .count { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
-  .meter { height: 5px; border-radius: 999px; background: #232c38; overflow: hidden; flex: 0 0 130px; }
-  .meter i { display: block; height: 100%; background: linear-gradient(90deg, #3d8ed1, #6ee7a8); }
+  /* RENK KURALI: burada ham renk yazılmaz, hepsi base.css tokenlerinden gelir.
+     Daha önce sabit hex kullanılıyordu ve AÇIK TEMADA seviye kutuları okunmuyordu —
+     kutu koyu (#182029), yazı da koyu gri kalıyordu; yalnızca kendi rengini veren
+     tamamlanmış kutular görünüyordu. daily.html'de aynı hata 31 Ağustos'ta
+     düzeltilmişti, bu ekran gözden kaçmış. */
+  .meter { height: 5px; border-radius: 999px; background: var(--line-soft); overflow: hidden; flex: 0 0 130px; }
+  .meter i { display: block; height: 100%; background: linear-gradient(90deg, var(--primary-1), var(--good)); }
 
   .levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 7px; }
   .lvl {
@@ -32,24 +37,44 @@
     display: grid; place-items: center;
     border-radius: 9px;
     border: 1px solid var(--line);
-    background: #182029;
-    color: var(--muted);
+    background: var(--panel-2);
+    color: var(--text);
     font-family: var(--mono); font-size: 14px;
     position: relative;
     transition: transform 0.12s, border-color 0.12s, background 0.12s;
   }
-  a.lvl:hover { text-decoration: none; transform: translateY(-2px); border-color: #4a9ada; color: var(--text); }
-  .lvl.done { background: #16301f; border-color: #2f6b46; color: #8fd8ae; }
-  .lvl.next { background: var(--accent-dim); border-color: var(--accent); color: #cfe8ff; font-weight: 700; }
+  a.lvl:hover { text-decoration: none; transform: translateY(-2px); border-color: var(--accent); }
+  .lvl.done { background: var(--good-dim); border-color: var(--good-line); color: var(--good); }
+  .lvl.next { background: var(--accent-dim); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
   .lvl.locked { opacity: 0.35; }
   .lvl .t {
     position: absolute; bottom: 2px; left: 0; right: 0;
-    font-size: 8.5px; letter-spacing: 0.2px; color: #6f8ba3;
+    font-size: 8.5px; letter-spacing: 0.2px; color: var(--muted);
   }
-  .lvl.done .t { color: #5f9d7c; }
+  .lvl.done .t { color: var(--good); opacity: 0.8; }
 
   .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); margin-top: 12px; }
-  .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .legend i {
+    display: inline-block; width: 11px; height: 11px; border-radius: 3px;
+    margin-right: 5px; vertical-align: -1px;
+    border: 1px solid var(--line); background: var(--panel-2);
+  }
+  /* Lejant kutuları seviye kutularının küçük hâli; aynı tokenleri kullanırlar ki
+     ekrandaki renkle lejanttaki renk ayrı yerlerden gelmesin. */
+  .legend i.lg-done { background: var(--good-dim); border-color: var(--good-line); }
+  .legend i.lg-next { background: var(--accent-dim); border-color: var(--accent); }
+  .legend i.lg-locked { opacity: 0.35; }
+
+  /* Bir türün bütün bölümleri bitince o bölümün altına giren bilgilendirme. */
+  .path-done {
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--good-line);
+    background: var(--good-dim);
+    color: var(--text);
+    font-size: 13px;
+  }
 </style>
 </head>
 <body>
@@ -128,6 +153,11 @@
         '<span class="count">' + count + ' tamamlandı</span>' +
       '</div>' +
       '<div class="levels">' + cells.join('') + '</div>' +
+      (Prog.isCampaignDone(game.id)
+        ? '<p class="path-done">Bu türün bütün bölümlerini bitirdin 🏁 ' +
+          'Yeni bölümler bir sonraki güncellemede geliyor — istediğin bölüme ' +
+          'dönüp süreni iyileştirebilirsin.</p>'
+        : '') +
       '</section>';
   }).join('');
 
@@ -139,10 +169,10 @@
     return '<span class="tag' + (c ? ' live' : '') + '">' + game.short + ' ' + c + '</span>';
   }).join('') +
     '<span class="legend" style="width:100%">' +
-    '<span><i style="background:#16301f;border:1px solid #2f6b46"></i>Tamamlandı</span>' +
-    '<span><i style="background:rgba(92,178,255,.16);border:1px solid #5cb2ff"></i>Sıradaki</span>' +
-    '<span><i style="background:#182029;border:1px solid #2c3746"></i>Açık</span>' +
-    '<span><i style="background:#182029;border:1px solid #2c3746;opacity:.35"></i>Kilitli</span>' +
+    '<span><i class="lg-done"></i>Tamamlandı</span>' +
+    '<span><i class="lg-next"></i>Sıradaki</span>' +
+    '<span><i></i>Açık</span>' +
+    '<span><i class="lg-locked"></i>Kilitli</span>' +
     '<span>Rozetteki <b>5K</b> = 5×5 Kolay</span>' +
     '</span>';
 

@@ -134,7 +134,14 @@
       gCross.appendChild(cross);
       gfx.crosses[e] = cross;
 
-      var pad = 6, thick = 15;
+      /* Dokunma alanı çizginin kendisinden kalın: parmak 12 px'lik bir şeridi
+         ıskalıyor. thick 15 → 22 birim; komşu paralel kenar U=40 birim uzakta
+         olduğu için çakışma yok. pad 6 → 9 ise kenarların UÇLARINI kısaltıyor:
+         yatay ve dikey kenarın hit dikdörtgenleri köşede üst üste biniyordu ve
+         köşeye basınca yanlış kenar seçiliyordu. 9/22 ile binişme 2 birime
+         (~1,3 px) düşüyor. Mutlak 34 px hedefine çıkmak mümkün değil — 10×10
+         bir tahtada hücrenin kendisi ~29 px. */
+      var pad = 9, thick = 22;
       var hit = svg('rect', {
         x: horizontal ? x1 + pad : mx - thick / 2,
         y: horizontal ? my - thick / 2 : y1 + pad,

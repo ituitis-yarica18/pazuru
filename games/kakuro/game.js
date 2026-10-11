@@ -176,7 +176,15 @@
     var h = stage.clientHeight || w;
     var byW = (w - S.cols - 4) / S.cols;
     var byH = (h - S.rows - 4) / S.rows;
-    var cell = Math.max(22, Math.min(72, Math.min(byW, byH)));
+    /* RAHAT-DOKUNMA TABANI YOK — bilerek. Burada bir alt sınır (28/24/22 px)
+       vardı ve sahneye sığmayan tahtayı zorla büyütüyordu; .board-stage
+       `overflow: hidden` taşıdığı için taşan ALT SIRALAR sessizce kırpılıyor,
+       bulmaca oynanamaz hâle geliyordu. 360×640 gibi kısa ekranlarda gerçekten
+       oluyordu ve fit.mjs bunu görmüyordu: sayfa kaydırması oluşmuyor, kırpma
+       sahnenin içinde kalıyor. Küçük ama tamamı görünen bir tahta, büyük ama
+       yarısı kesik olandan iyidir. 8 px'lik sınır yalnızca ölçüm oturmadan
+       çizilirse sıfır boy çıkmasın diye; resize'da yeniden hesaplanıyor. */
+    var cell = Math.max(8, Math.min(72, Math.min(byW, byH)));
     els.board.style.setProperty('--cell', cell.toFixed(1) + 'px');
   }
 

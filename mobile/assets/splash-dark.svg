@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2732" height="2732" viewBox="0 0 2732 2732">
+  <!-- Açılış ekranı. Zemin capacitor.config.json'daki backgroundColor ile AYNI
+       (#0e1116); farklı olursa splash kapanırken bir renk sıçraması görülüyor.
+       Kare tuval: Capacitor her yönde ortadan kırpıyor. -->
+  <rect width="2732" height="2732" fill="#0e1116"/>
+  <g transform="translate(1366 1366) scale(1.15) translate(-512 -512)">
+    <g clip-path="url(#c)">
+      <rect x="282" y="282" width="230" height="230" fill="#e9f2fb"/>
+      <rect x="512" y="512" width="230" height="230" fill="#e9f2fb"/>
+    </g>
+    <defs><clipPath id="c"><rect x="282" y="282" width="460" height="460" rx="64"/></clipPath></defs>
+    <rect x="282" y="282" width="460" height="460" rx="64" fill="none" stroke="#e9f2fb" stroke-width="34"/>
+    <path d="M512 282V742M282 512H742" stroke="#e9f2fb" stroke-width="26" stroke-linecap="square"/>
+  </g>
+</svg>

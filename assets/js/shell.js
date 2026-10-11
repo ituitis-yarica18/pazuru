@@ -61,14 +61,10 @@
       return;
     }
 
-    /* 2) Ana menüde açık kampanya listesi varsa önce o toplanır. */
+    /* 2) Ana menü geri yığınının dibidir: buradan geri = uygulamadan çık.
+          (Eskiden burada açık kampanya akordeonunu toplayan bir dal vardı;
+          akordeon kaldırıldı, altı tür artık doğrudan listeleniyor.) */
     if (isHomePage()) {
-      var campBtn = document.getElementById('camp-btn');
-      var campList = document.getElementById('camp-list');
-      if (campBtn && campList && !campList.hidden) {
-        campBtn.click();
-        return;
-      }
       askExit();
       return;
     }
@@ -117,6 +113,19 @@
     return v || '#0e1116';
   }
 
+  /**
+   * Durum çubuğunun YAZI/SİMGE rengi. Zemin rengi artık buradan gelmiyor.
+   *
+   * Hedef SDK 35'ten itibaren Android kenardan kenara çizimi zorunlu kılıyor ve
+   * StatusBar.setBackgroundColor eklentinin kendi içinde devre dışı kalıyor
+   * (StatusBar.java → shouldSetStatusBarColor, hedef 36'da her zaman false).
+   * Çağrı hata vermiyor, sessizce hiçbir şey yapmıyor.
+   *
+   * Yerine zemin ANDROID TEMASINDAN geliyor: sistem çubukları saydam bırakıldı ve
+   * altlarında pencere arka planı (@color/pazuruWindowBackground) duruyor — o da
+   * oyunun koyu zeminiyle aynı değer. Bkz. android/app/src/main/res/values/.
+   * Çağrı yine de duruyor: zararsız ve eski cihazlarda bir işe yarıyorsa yarar.
+   */
   function paintStatusBar() {
     var SB = Plugins.StatusBar;
     if (!SB) return;

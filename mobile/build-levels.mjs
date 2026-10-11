@@ -44,10 +44,36 @@ const GAMES = [
   { id: 'hashiwokakero', core: 'HashiCore' }
 ];
 
+/* Oyun sayfasının hiç okumadığı alanlar dosyaya girmesin: seviye bankası her oyun
+   açılışında <script> olarak ayrıştırılıyor, ölü veri doğrudan açılış süresidir.
+   Kırpma oyun başına ELLE yazılır — "şuna benziyorsa at" gibi bir kural sessizce
+   gerekli bir alanı silebilir.
+
+   KenKen: cage.tuples, o kafese yazılabilecek bütün geçerli dizilerin listesi ve
+   yalnızca generator.js'in çözücüsü kullanıyor; game.js kafesten sadece
+   {cells, op, target} alıyor (bkz. makeState). puzzle.owner da orada kafeslerden
+   yeniden hesaplanıyor. İkisi birlikte seviye başına ~26 KB'ın ~25,9 KB'ıydı. */
+const KIRP = {
+  kenken: (p) => {
+    (p.cages || []).forEach((c) => { delete c.tuples; });
+    delete p.owner;
+  }
+};
+
 await mkdir(OUT, { recursive: true });
 const browser = await chromium.launch();
 const page = await browser.newPage();
 page.on('pageerror', (e) => console.error('  sayfa hatası:', String(e).split('\n')[0]));
+
+/* devserver.js sunduğu her .html'e bir canlı-yenileme istemcisi ekliyor; o istemci
+   web kökündeki HER değişiklikte sayfayı yeniliyor. Bu betik tam oraya yazıyor
+   (assets/levels/), yani ilk türün dosyası yazılır yazılmaz sayfa altımızdan
+   yenileniyor ve sıradaki tür "Execution context was destroyed" ile düşüyordu.
+   EventSource baştan devre dışı bırakılırsa istemci hiç kurulmaz; sayfa kaynağına
+   dokunulmuyor, yalnızca bu tarayıcı oturumu etkileniyor. */
+await page.addInitScript(() => {
+  window.EventSource = function () { return { close: function () {} }; };
+});
 
 let toplamBayt = 0;
 
@@ -67,50 +93,59 @@ for (const game of GAMES) {
   /* Seviyeler tek tek üretiliyor: tek bir uzun evaluate zaman aşımına takılıyordu
      ve hangi seviyede takıldığı görünmüyordu. */
   for (let lv = 1; lv <= toplamSeviye && !hata; lv++) {
-    const r = await page.evaluate(async ({ core, lv }) => {
-      const Prog = window.PazuruProgress;
-      const Core = window[core];
-      const spec = Prog.levelSpec(document.body.dataset.game, lv);
-      window.Pazuru.setSeed(spec.seed);
-      const t0 = performance.now();
+    let r;
+    try {
+      r = await page.evaluate(async ({ core, lv }) => {
+        const Prog = window.PazuruProgress;
+        const Core = window[core];
+        const spec = Prog.levelSpec(document.body.dataset.game, lv);
+        window.Pazuru.setSeed(spec.seed);
+        const t0 = performance.now();
 
-      let puzzle;
-      if (Core.createJob && Core.tick) {
-        /* Kakuro dilimli üretiyor; game.js de bu yolu kullanıyor. Çevrimdışı
-           üretimde bütçe cömert: ekranda kimse beklemiyor. */
-        const job = Core.createJob(spec.size, spec.difficulty);
-        while (performance.now() - t0 < 120000) {
-          puzzle = Core.tick(job, 50);
-          if (puzzle) break;
-          await new Promise((r) => setTimeout(r, 0));
+        let puzzle;
+        if (Core.createJob && Core.tick) {
+          /* Kakuro dilimli üretiyor; game.js de bu yolu kullanıyor. Çevrimdışı
+             üretimde bütçe cömert: ekranda kimse beklemiyor. */
+          const job = Core.createJob(spec.size, spec.difficulty);
+          while (performance.now() - t0 < 120000) {
+            puzzle = Core.tick(job, 50);
+            if (puzzle) break;
+            await new Promise((r) => setTimeout(r, 0));
+          }
+          /* Profile tam uyan bulunamazsa game.js'in düştüğü yere düş: tek çözümlü
+             eldeki aday. Seviyenin boş kalmasındansa bu iyidir. */
+          if (!puzzle && Core.settle) puzzle = Core.settle(job);
+        } else {
+          puzzle = Core.generate(spec.size, spec.difficulty);
         }
-        /* Profile tam uyan bulunamazsa game.js'in düştüğü yere düş: tek çözümlü
-           eldeki aday. Seviyenin boş kalmasındansa bu iyidir. */
-        if (!puzzle && Core.settle) puzzle = Core.settle(job);
-      } else {
-        puzzle = Core.generate(spec.size, spec.difficulty);
-      }
-      /* Tahtalar Int8Array/Int32Array gibi tipli diziler taşıyor. Düz JSON bunları
-         {"0":1,"1":2,...} biçiminde bir NESNEYE çevirir; geri yüklendiğinde .length
-         ve dizi davranışı kaybolur, çözücü de bulmacayı çözemez hale gelir. Bu
-         yüzden tipli diziler tip adıyla birlikte sarılıyor, leveldata.js geri açıyor. */
-      function sar(v) {
-        if (ArrayBuffer.isView(v) && !(v instanceof DataView)) {
-          return { __ta: v.constructor.name, d: Array.prototype.slice.call(v) };
+        /* Tahtalar Int8Array/Int32Array gibi tipli diziler taşıyor. Düz JSON bunları
+           {"0":1,"1":2,...} biçiminde bir NESNEYE çevirir; geri yüklendiğinde .length
+           ve dizi davranışı kaybolur, çözücü de bulmacayı çözemez hale gelir. Bu
+           yüzden tipli diziler tip adıyla birlikte sarılıyor, leveldata.js geri açıyor. */
+        function sar(v) {
+          if (ArrayBuffer.isView(v) && !(v instanceof DataView)) {
+            return { __ta: v.constructor.name, d: Array.prototype.slice.call(v) };
+          }
+          if (Array.isArray(v)) return v.map(sar);
+          if (v && typeof v === 'object') {
+            const o = {};
+            for (const k in v) if (Object.prototype.hasOwnProperty.call(v, k)) o[k] = sar(v[k]);
+            return o;
+          }
+          return v;
         }
-        if (Array.isArray(v)) return v.map(sar);
-        if (v && typeof v === 'object') {
-          const o = {};
-          for (const k in v) if (Object.prototype.hasOwnProperty.call(v, k)) o[k] = sar(v[k]);
-          return o;
-        }
-        return v;
-      }
 
-      return { puzzle: puzzle ? sar(puzzle) : null, ms: Math.round(performance.now() - t0) };
-    }, { core: game.core, lv });
+        return { puzzle: puzzle ? sar(puzzle) : null, ms: Math.round(performance.now() - t0) };
+      }, { core: game.core, lv });
+    } catch (e) {
+      /* Tarayıcı tarafı düşerse yalnızca bu tür atlanır, betik sürer: tek bir
+         türün hatası kalan beşin dosyasını yazılmamış bırakmamalı. */
+      hata = `seviye ${lv}: ` + (e && e.message ? e.message : String(e));
+      break;
+    }
 
     if (!r.puzzle) { hata = `seviye ${lv} üretilemedi`; break; }
+    if (KIRP[game.id]) KIRP[game.id](r.puzzle);
     out[lv] = r.puzzle;
     sure[lv] = r.ms;
   }

@@ -136,7 +136,11 @@
       gLine.appendChild(single);
       gfx.lines[ei] = { single: single, pair: pair };
 
-      var thick = 22;
+      /* Köprü şeridinin dokunma kalınlığı. Adalar U=46 birim arayla durduğu için
+         paralel köprüler çakışmıyor; kesişen köprüler zaten üst üste biniyor ve
+         kalınlığı daha fazla büyütmek kesişimde yanlış köprüyü seçtiriyor. 26,
+         parmağa yetecek en büyük güvenli değer. */
+      var thick = 26;
       var hit = svg('rect', {
         x: horiz ? Math.min(x1, x2) : Math.min(x1, x2) - thick / 2,
         y: horiz ? Math.min(y1, y2) - thick / 2 : Math.min(y1, y2),

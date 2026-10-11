@@ -3,7 +3,7 @@
 Tamamlananlar işaretlenir, satır silinmez: neyin ne zaman ve **neden** yapıldığı
 kayıtta kalsın. Mobil kabuğun kendi kurulum durumu ayrı dosyada: `mobile/kurulum.md`.
 
-Son güncelleme: 2026-08-30
+Son güncelleme: 2026-10-12
 
 ---
 
@@ -12,6 +12,14 @@ Son güncelleme: 2026-08-30
 `mobile/kurulum.md` §6.2'nin özeti. Otomatikleştirilebilenler geçildi; kalanlar göz
 kararı ya da ikinci cihaz istiyor.
 
+- [ ] **Android 16 (API 36) turu.** `npm run emu -- --yeni`. Hedef SDK ile aynı sürüm;
+      kenardan kenara çizim YALNIZCA orada gerçek. Görülmesi gereken: `.wrap` ve
+      `.game-page .wrap` safe-area dolguları içeriği durum çubuğundan kurtarıyor mu,
+      şeridin rengi ne oluyor, çentik nasıl davranıyor. AVD oluşturuldu ve imaj
+      indirildi ama **bu makinede açılamadı**: entegre GPU'da ilk açılış 25 dakikada
+      bitmedi (hem `swiftshader` hem `angle` denendi; AEHD çalışıyor, log'da hata yok,
+      yalnızca çok yavaş). Daha güçlü bir makine ya da gerçek bir Android 15/16
+      telefonu gerekiyor.
 - [ ] **Nexus 5 / API 28 turu.** İkinci AVD hazır ama hiç açılmadı. Asıl aranan: eski
       WebView'de (Chrome 113 değil, çok daha eskisi) JS hatası, bozuk düzen, yavaşlık.
       Ucuz telefonlardaki WebView yıllarca geride kalabiliyor ve `shots.mjs` bunu göremez.
@@ -37,10 +45,17 @@ kararı ya da ikinci cihaz istiyor.
 
 ## 3. Seviye içeriği
 
-- [ ] **Seviye sayısı gerçekten 30.** Arayüzde tavan gösterilmiyor ama merdiven 30'da
-      bitiyor; oyuncu oraya varınca ne olacağı tanımsız. Ya seviye üretilip sayı artırılmalı
-      ya da bitiş ekranı tasarlanmalı.
-- [ ] Zorluk eğrisi gözden geçirilmesi: seviye 1 ile 30 arasındaki artış oynanarak
+- [x] **Seviye sayısı 30 → 100** (2026-10-10). Altı tür × 100 = 600 bulmaca önceden
+      üretildi. Merdiven de inceltildi: boyut listeleri genişletildi (Kakuro 8–12,
+      Slitherlink/Nurikabe 5–10, Futoshiki/KenKen 4–8, Hashi 7–11), böylece basamak
+      sayısı 7'den 11–13'e çıktı. Üç boyutla 100 seviye arka arkaya 14 kez aynı
+      tarifeye düşüyordu. Eklenen her ara boyut önce üretim süresiyle ölçüldü;
+      Kakuro 13×13 tek çözümlü bulmaca vermediği için tavan 12'de kaldı.
+- [x] **Merdivenin sonu tanımlandı** (2026-10-10). 100. bölüm bitince ana menü satırı
+      "Tamamlandı 🏁" gösterip kampanya ekranına gidiyor (eskiden sonsuza kadar
+      "Seviye 30" yazıyor ve bitmiş bölümü yeniden açıyordu). Kazanma kutusu ve
+      kampanya ekranı yeni bölümlerin güncellemeyle geleceğini yazıyor.
+- [ ] Zorluk eğrisi gözden geçirilmesi: seviye 1 ile 100 arasındaki artış oynanarak
       denenmedi, yalnızca boyut/zorluk tablosundan geliyor.
 - [ ] Hazır seviyelerin kalite denetimi: hepsi tek çözümlü mü? Kakuro/KenKen/Nurikabe
       için doğrulandı; diğer üçünde çözücü imzaları farklı olduğu için sadece
@@ -48,22 +63,51 @@ kararı ya da ikinci cihaz istiyor.
 
 ## 4. Yayın öncesi
 
-- [ ] **Uygulama ikonu ve splash görselleri.** Şu an Capacitor varsayılanı. `@capacitor/assets`
-      tek kaynaktan üretir.
-- [ ] `versionCode` / `versionName` düzeni (`android/app/build.gradle`).
-- [ ] **İmzalama anahtarı (keystore).** Kaybolursa uygulama bir daha güncellenemez — üretildiği
-      gün yedeklenmeli.
-- [ ] Release derlemesi: `cd android && ./gradlew bundleRelease` → `.aab`.
-- [ ] `appId` son kararı: şu an `com.pazuru.app`. Kendi alan adın olacaksa **ilk yayından
-      önce** değişmeli; sonrası mümkün değil.
-- [ ] Gizlilik metni ve mağaza sayfası (Play Console ekran görüntüsü, açıklama, kategori).
+Süreç ve komutlar ayrı dosyada: **`mobile/yayin.md`**.
+
+- [x] **Hedef API 34 → 36** (2026-10-10). Play yeni uygulamalarda güncel API'yi şart
+      koşuyor; Capacitor 6 `compileSdk 34`'te kilitliydi, bu yüzden Capacitor 8.5.3'e
+      yükseltildi (Gradle 8.14.3, AGP 8.13.0, minSdk 24) ve JDK 21 kuruldu — Cap 7 ve 8
+      `JavaVersion.VERSION_21` istiyor, JDK 17 yetmiyordu.
+- [x] **Uygulama ikonu ve splash görselleri** (2026-10-10). Kaynak `mobile/assets/*.svg`,
+      `@capacitor/assets` ile üretiliyor. Uyarlanabilir simgenin arka katmanı elle
+      düzeltildi: araç ona da `<inset>` koyuyor ve zeminin dışı saydam kalıyordu.
+- [x] `versionCode 1` / `versionName "1.0.0"` (2026-10-10).
+- [x] **İmzalama yapılandırması** (2026-10-10). `keystore.properties` varsa release
+      imzalanıyor, yoksa Gradle açıkça uyarıyor — sessizce imzasız `.aab` çıkmasın.
+      Anahtar ve parolalar `.gitignore`'da.
+- [x] Release derlemesi uçtan uca denendi: `npm run release` → `app-release.aab` (3,0 MB).
+- [x] `appId` kararı: **`com.pazuru.app`** kalıyor (2026-10-10).
+- [x] **Gizlilik metni** yazıldı: `privacy.html`, uygulama içinden de açılıyor
+      (Ayarlar → Gizlilik politikası → Oku).
+- [ ] **İmzalama anahtarını üret ve YEDEKLE.** `mobile/yayin.md` §1. Kaybolursa uygulama
+      bir daha güncellenemez. Elle yapılacak tek iş bu.
+- [x] `privacy.html` iletişim adresi yazıldı: enesyarica@gmail.com (2026-10-12).
+- [x] **Mağaza ekran görüntüleri** üretildi (2026-10-12): `mobile/store/` içinde altı adet,
+      1080×1920. Betik `mobile/store-shots.mjs` (`npm run store`). Ölçü 9:16 seçildi çünkü
+      Play telefon görselinde kenar oranını sınırlıyor ve gerçek cihaz karesi
+      (1080×2400 = 9:20) kabul edilmiyor. İlerleme ve cüzdan tohumlanıyor, oyun
+      ekranlarında ipucu düğmesine basılarak tahtanın bir kısmı doğru değerlerle
+      açılıyor — ekranlar boş görünmesin diye.
+- [x] 512×512 mağaza simgesi: `npm run play-ikon` → `mobile/assets/play-icon-512.png`.
+- [ ] Gizlilik metnini herkese açık bir adrese koy — GitHub Pages açılınca adres
+      `https://ituitis-yarica18.github.io/pazuru/privacy.html` olacak. Play URL istiyor.
+- [ ] Mağaza sayfasının kalanı: öne çıkan grafik (1024×500), kısa (≤80 krk) ve
+      tam (≤4000 krk) açıklama.
 
 ## 5. Oyun özellikleri
 
-- [ ] **Reklam entegrasyonu.** Seviye sonundaki "📺 Reklam İzle (2× Kazanç)" düğmesi şu an
-      yalnızca akışı simüle ediyor: 1,2 sn bekliyor ve ödülü bir kez daha veriyor.
+- [x] **Sahte reklam düğmesi kaldırıldı** (2026-10-10). "📺 Reklam İzle (2× Kazanç)"
+      1,2 sn bekleyip ödülü ikinci kez veriyordu, yani izlenmemiş bir reklam karşılığı
+      ödeme yapıyordu; mağazaya giden derlemede bu "yanıltıcı davranış" sayılır.
+      v1.0 reklamsız çıkıyor.
+- [ ] **Gerçek reklam entegrasyonu (v1.1+).** Sıra: AdMob hesabı ve ödüllü reklam birimi →
+      `@capacitor-community/admob` → `AD_ID` izni → GDPR/UMP onay akışı → `app-ads.txt` →
+      gizlilik metnine reklam bölümü → Veri Güvenliği formunu güncelle. Ödülü veren yer
+      SDK'nın tamamlanma geri çağrısı olmalı, `setTimeout` değil.
 - [ ] **Ses.** Ayarlar kutusunda "yakında" olarak duruyor.
-- [ ] Gizlilik/veri ayarları — ayarlar kutusunda yer tutucu var.
+- [x] Gizlilik politikası ayarlar kutusundan açılıyor (2026-10-10); "Yakında" yazan
+      devre dışı düğmeler kaldırıldı. Ses satırı bilgi satırına indi.
 - [ ] İlerlemenin cihaz dışına taşınması (yedek/aktarım). Şu an her şey `localStorage`'da
       ve uygulama ile tarayıcı **ayrı köken** olduğu için ilerleme birbirine geçmiyor.
 - [ ] Günlük görev serisi (streak) için görünür bir yer — rozet üst bardan kaldırıldı.
@@ -73,8 +117,44 @@ kararı ya da ikinci cihaz istiyor.
 - [x] **`daily.html` sabit renkleri** tema token'larına çevrildi (2026-08-31). Açık temada
       takvimde gün numaraları okunmuyordu — koyu kutu + koyu yazı; yalnızca kendi rengini
       veren tamamlanmış günler görünüyordu.
-- [ ] **Küçük dokunma hedefleri.** `shots.mjs` her turda Slitherlink'te 2, Hashiwokakero'da
-      4 hedefi 34 px altında raporluyor. Bunlar SVG vurma alanları; parmakla ıskalanabilir.
+- [x] **Küçük dokunma hedefleri büyütüldü** (2026-10-10). Slitherlink kenar şeridi 15 → 22
+      birim (uçları da kısaldı: köşede yatay/dikey kenarın alanları üst üste biniyor ve
+      yanlış kenar seçiliyordu), Hashiwokakero köprü şeridi 22 → 26. Rapor Slitherlink'te
+      2 → 1 (o da 33×33, eşiğin 1 px altında), Hashi'de 4 hedef 22 → 26 px. Mutlak 34 px'e
+      çıkmak mümkün değil: 10×10 tahtada hücrenin kendisi ~29 px.
+- [x] **`campaign.html` sabit renkleri** tema token'larına çevrildi (2026-10-10). `daily.html`
+      ile aynı hataydı ve gözden kaçmıştı: açık temada seviye kutuları koyu zemin + koyu
+      yazı kalıyor, numaralar okunmuyordu.
+- [x] **Tahta kırpılması** düzeltildi (2026-10-10). `sizeBoard()` hücre boyutuna 22–28 px
+      taban koyuyordu; sığmayan tahta zorla büyüyor ve `.board-stage`'in `overflow: hidden`
+      kuralı ALT SIRALARI sessizce kesiyordu. 360×640'ta bile oluyordu. `fit.mjs` bunu
+      görmüyordu çünkü yalnızca sayfa kaydırmasına bakıyordu — ölçüm eklendi, taban kalktı.
+- [x] **`fit.mjs` yanlış seviyeyi ölçüyordu** (2026-10-10): ilerlemeyi 1–29 tohumluyor,
+      "seviye 100" isteyince kilitli olduğu için `nextLevel()`'a düşüyordu. Ayrıca günlük
+      test tarihleri (3/5/7) boyut listeleri genişleyince artık en büyük tahtaları
+      kapsamıyordu; 1/2/3/4 olarak yeniden hesaplandı.
+- [x] **`build-levels.mjs` canlı yenilemeye takılıyordu** (2026-10-10): seviye dosyalarını
+      devserver'ın izlediği ağaca yazıyor, sayfa altından yenileniyor ve sıradaki tür
+      "Execution context was destroyed" ile düşüyordu. EventSource devre dışı bırakıldı,
+      ayrıca bir türün hatası artık kalan türleri iptal etmiyor.
+- [x] **KenKen seviye dosyası 585 KB → 85 KB** (2026-10-10). `cage.tuples` yalnızca
+      üretecin çözücüsüne ait; `game.js` kafesten {cells, op, target} alıyor, `owner`'ı
+      da yeniden hesaplıyor. Her oyun açılışında ayrıştırılan ölü veriydi.
+- [x] **Sistem çubukları beyaz kalıyordu** (2026-10-11). Koyu oyunun üstünde ve altında
+      beyaz bant vardı (ölçüldü: #fafafa, yani pencere arka planı).
+      `StatusBar.setBackgroundColor` hedef SDK 35+ olan uygulamalarda eklentinin kendisi
+      tarafından yutuluyor (`StatusBar.java` → `shouldSetStatusBarColor`).
+      Çözüm Android tarafında: sistem çubukları saydam bırakıldı ve altlarında pencere
+      arka planı (`@color/pazuruWindowBackground` = `#0E1116`) duruyor — oyunun koyu
+      zemininin aynısı. API 34 emülatöründe ölçüldü: çubuk alanları artık tam olarak
+      `#0e1116`.
+      Denenip GERİ ALINAN iki yol (tekrar denenmesin): `setDecorFitsSystemWindows(false)`
+      ve `StatusBar.setOverlaysWebView(true)`. WebView'i çubukların altına taşımadılar
+      — Capacitor WebView'i CoordinatorLayout içine koyuyor ve insets orada tüketiliyor
+      — `shortEdges` çentik kipiyle birlikte ana menünün HUD satırını ekran dışına itti.
+      Kalan küçük kusur: oyuncu açık temaya geçerse Android ≤14'te şerit koyu kalır
+      (pencere arka planı sabit). Android 15+ kenardan kenara çizdiği için orada böyle
+      bir şerit yok.
 - [x] Oyun `style.css`'lerindeki ölü `.actions` kuralları kaldırıldı (2026-08-31).
 - [ ] `campaign.html` ve `daily.html` kendi `<style>` bloklarını taşıyor; ortak katmana
       taşınabilir.
