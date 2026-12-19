@@ -199,9 +199,32 @@
     inCur[root] = 1;
     var banned = new Uint8Array(n * n);
 
+    /* Budama: şekli k'ya tamamlayacak kadar hücre hâlâ ulaşılabilir mi? Eskiden
+       yalnızca o anki uzantı listesi sayılıyordu (cur + ext < k); ama liste ada
+       büyüdükçe genişliyor, yani bu sınır geçerli şekilleri de atıyordu (ör. kökün
+       2 komşusu olan bir 4'lük ada hiç şekil vermiyordu). Çözücü bazı geçerli
+       bulmacalara "0 çözüm" diyor, ikinci bir çözümü de kaçırabiliyordu — günlük
+       görevlerde tek-çözüm güvencesi delikti (2026-12-19, tools/check-unique.js
+       denetiminin yan bulgusu). Doğru sınır: mevcut şekilden, yasaklı olmayan
+       izinli hücreler üzerinden ulaşılabilen hücre sayısı. */
+    function reachable(need) {
+      var seen = new Uint8Array(n * n), queue = cur.slice(), count = 0;
+      for (var q = 0; q < queue.length; q++) seen[queue[q]] = 1;
+      for (q = 0; q < queue.length && count < need; q++) {
+        var nb = neighbors(queue[q], n);
+        for (var j = 0; j < nb.length; j++) {
+          var w = nb[j];
+          if (seen[w] || !allowed[w] || banned[w]) continue;
+          seen[w] = 1; queue.push(w);
+          if (++count >= need) break;
+        }
+      }
+      return count >= need;
+    }
+
     function grow(ext) {
       if (cur.length === k) { out.push(cur.slice()); return; }
-      if (cur.length + ext.length < k) return;                // yeterli hücre kalmadı
+      if (!reachable(k - cur.length)) return;                 // yeterli hücre kalmadı
       var addedBans = [];
       for (var i = 0; i < ext.length; i++) {
         var v = ext[i];

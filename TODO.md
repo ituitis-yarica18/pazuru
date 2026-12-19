@@ -115,14 +115,13 @@ kararı ya da ikinci cihaz istiyor.
       kampanya ekranı yeni bölümlerin güncellemeyle geleceğini yazıyor.
 - [ ] Zorluk eğrisi gözden geçirilmesi: seviye 1 ile 100 arasındaki artış oynanarak
       denenmedi, yalnızca boyut/zorluk tablosundan geliyor.
-- [ ] Hazır seviyelerin kalite denetimi: hepsi tek çözümlü mü? Kakuro/KenKen/Nurikabe
-      için doğrulandı; diğer üçünde çözücü imzaları farklı olduğu için sadece
-      "açılıyor ve oynanıyor" seviyesinde bakıldı.
-
-## 4. Yayın öncesi
-
-Süreç ve komutlar ayrı dosyada: **`mobile/yayin.md`**.
-
+- [x] **Hazır seviyelerin kalite denetimi** (2026-12-19): `tools/check-unique.js`, altı tür
+      için bağımsız sayan çözücü (2 çözümde durur, ~2 sn). 600/600 tek çözümlü, kayıtlı
+      çözümle birebir. `npm run levels` artık denetimi kendiliğinden çalıştırıyor.
+      Yan bulgu düzeltildi: Nurikabe üretecinin `enumerateShapes` budaması geçerli ada
+      şekillerini atıyordu (çözücü bazı bulmacalara "0 çözüm" diyor, ikinci çözümü
+      kaçırabiliyordu → günlük görevlerde tek-çözüm güvencesi delikti). Düzeltme bazı
+      günlerin 10×10 günlük Nurikabe'sini değiştirdi; yayından önce olduğu için sorun değil.
 - [x] **Hedef API 34 → 36** (2026-10-10). Play yeni uygulamalarda güncel API'yi şart
       koşuyor; Capacitor 6 `compileSdk 34`'te kilitliydi, bu yüzden Capacitor 8.5.3'e
       yükseltildi (Gradle 8.14.3, AGP 8.13.0, minSdk 24) ve JDK 21 kuruldu — Cap 7 ve 8

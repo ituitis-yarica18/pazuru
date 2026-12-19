@@ -10,7 +10,7 @@
     "fit": "node fit.mjs",
     "android": "node sync-web.mjs && cap sync android && cap open android",
     "live": "node sync-web.mjs --live",
-    "levels": "node build-levels.mjs",
+    "levels": "node build-levels.mjs && node ../tools/check-unique.js",
     "emu": "node emulator.mjs",
     "app": "node install-app.mjs",
     "smoke": "node smoke.mjs",
