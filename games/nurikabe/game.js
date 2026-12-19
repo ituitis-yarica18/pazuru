@@ -182,8 +182,55 @@
    * Şu anki boyamanın kesin ihlalleri. Çözüm ilerledikçe değişen belirsizlikler
    * (henüz birleşmemiş bölgeler gibi) bilerek işaretlenmez — yoksa tahta baştan kırmızı olur.
    */
+  /**
+   * Ana denizden kesin olarak kopmuş deniz parçaları.
+   *
+   * Bir parça yalnızca KAPALIYSA işaretlenir: çevresinde boyanmamış hücre kalmamış,
+   * yani artık hiçbir hamleyle başka denize bağlanamaz. Oyunun ortasında henüz
+   * birleştirilmemiş parçalar bu yüzden sessiz kalır. Eskiden bu ihlal hiç
+   * gösterilmiyordu: adalar doğru olunca bütün sayılar yeşil yanıyor, tahta bitmiş
+   * görünüyor ama oyun bitmiyordu (2026-12-19, kullanıcı telefonda takıldı).
+   *
+   * En büyük parça (açık ya da kapalı) "ana deniz" sayılır ve işaretlenmez; diğer
+   * her kapalı parça ihlaldir. İlk sürüm "açık parça varsa bütün kapalıları
+   * işaretle" diyordu ve tek bir açık hücre yüzünden ana deniz de kırmızı oluyordu.
+   */
+  function cutOffSea() {
+    var n = S.n, size = n * n, seen = new Uint8Array(size), comps = [];
+    for (var s = 0; s < size; s++) {
+      if (seen[s] || !isSea(s)) continue;
+      var cells = [], open = false, stack = [s];
+      seen[s] = 1;
+      while (stack.length) {
+        var i = stack.pop(), r = (i / n) | 0, c = i % n;
+        cells.push(i);
+        var nb = [];
+        if (r > 0) nb.push(i - n);
+        if (r < n - 1) nb.push(i + n);
+        if (c > 0) nb.push(i - 1);
+        if (c < n - 1) nb.push(i + 1);
+        for (var k = 0; k < nb.length; k++) {
+          var j = nb[k];
+          if (isSea(j)) { if (!seen[j]) { seen[j] = 1; stack.push(j); } }
+          else if (S.clues[j] === 0 && S.marks[j] === 0) open = true;   // hâlâ boyanabilir
+        }
+      }
+      comps.push({ cells: cells, open: open });
+    }
+
+    var bad = {};
+    if (comps.length < 2) return bad;
+    var keep = comps.reduce(function (a, b) { return b.cells.length > a.cells.length ? b : a; });
+    comps.forEach(function (x) {
+      if (!x.open && x !== keep) x.cells.forEach(function (i) { bad[i] = true; });
+    });
+    return bad;
+  }
+
   function violations() {
     var badCells = seaSquares(), badClues = {}, doneClues = {};
+    var cut = cutOffSea();
+    for (var ci in cut) if (cut.hasOwnProperty(ci)) badCells[ci] = true;
 
     whiteRegions().forEach(function (reg) {
       if (reg.clues.length === 0) {
