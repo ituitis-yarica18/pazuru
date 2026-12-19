@@ -91,7 +91,9 @@ a.dc-play:hover { text-decoration: none; }
 /* --------------------------------------------------------------------- marka */
 
 .brandmark {
-  margin: 2px 0 0;
+  /* Dikeyde artan boşluk eskiden tamamen logo ile liste arasına yığılıyordu;
+     auto üst kenar onu kart ile liste arasında paylaştırır. */
+  margin: auto 0 0;
   font-size: 40px;
   font-weight: 800;
   letter-spacing: -1px;

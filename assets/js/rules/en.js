@@ -22,8 +22,7 @@ PazuruRules.add('en', {
       controls: [
         'Tap a cell, then pick a number on the keypad below · <b>⌫</b> erases',
         '<b>✏️</b> note mode: writes small candidate notes in the cell',
-        '<b>↶</b> undo · <b>↷</b> redo · <b>🗑️</b> restart the board',
-        'On desktop the keyboard works too: number keys, <kbd>Ctrl</kbd>+<kbd>Z</kbd>'
+        '<b>↶</b> undo · <b>↷</b> redo · <b>🗑️</b> restart the board'
       ]
     },
 
@@ -44,8 +43,7 @@ PazuruRules.add('en', {
       controls: [
         'Tap a white cell, then pick a digit on the keypad · <b>⌫</b> erases',
         '<b>✏️</b> note mode: writes possible digits small in the cell',
-        '<b>↶</b> undo · <b>↷</b> redo · <b>🗑️</b> restart the board',
-        'On desktop the keyboard works too: number keys, <kbd>Ctrl</kbd>+<kbd>Z</kbd>'
+        '<b>↶</b> undo · <b>↷</b> redo · <b>🗑️</b> restart the board'
       ]
     },
 
@@ -67,8 +65,7 @@ PazuruRules.add('en', {
       controls: [
         'Tap a cell, then pick a number on the keypad below · <b>⌫</b> erases',
         '<b>✏️</b> note mode: writes the cage’s candidates small',
-        '<b>↶</b> undo · <b>↷</b> redo · <b>🗑️</b> restart the board',
-        'On desktop the keyboard works too: number keys, <kbd>Ctrl</kbd>+<kbd>Z</kbd>'
+        '<b>↶</b> undo · <b>↷</b> redo · <b>🗑️</b> restart the board'
       ]
     },
 
@@ -92,8 +89,7 @@ PazuruRules.add('en', {
       controls: [
         '<b>Tap</b> between two dots: empty → line → ✕ → empty',
         'The <b>↻/↺</b> button flips the direction: taps cycle in reverse',
-        '<b>↶</b> undo · <b>↷</b> redo · <b>🧹</b> clears the ✕ marks',
-        'On desktop, right-click also cycles in reverse · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo'
+        '<b>↶</b> undo · <b>↷</b> redo · <b>🧹</b> clears the ✕ marks'
       ]
     },
 
@@ -118,8 +114,7 @@ PazuruRules.add('en', {
         '<b>Tap</b> a cell: empty → sea → island mark → empty',
         'The <b>↻/↺</b> button flips the direction: taps cycle in reverse',
         'Drag without lifting your finger to paint several cells',
-        '<b>↶</b> undo · <b>↷</b> redo · <b>🧹</b> clears the island marks',
-        'On desktop, right-click also cycles in reverse · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo'
+        '<b>↶</b> undo · <b>↷</b> redo · <b>🧹</b> clears the island marks'
       ]
     },
 
@@ -142,8 +137,7 @@ PazuruRules.add('en', {
       controls: [
         '<b>Tap</b> between two islands: no bridge → single → double → none',
         'The <b>↻/↺</b> button flips the direction: taps cycle in reverse',
-        '<b>↶</b> undo · <b>↷</b> redo · <b>🗑️</b> restart the board',
-        'On desktop, right-click also cycles in reverse · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo'
+        '<b>↶</b> undo · <b>↷</b> redo · <b>🗑️</b> restart the board'
       ]
     }
   }

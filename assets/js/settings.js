@@ -34,14 +34,13 @@
       '</div>' +
       '<h3>Privacy</h3>' +
       '<div class="set-row">' +
-      '<div><b>Privacy policy</b>' +
-      '<span>No data is collected; progress is stored only on this device.</span></div>' +
+      '<div><b>Privacy policy</b></div>' +
       '<a class="btn" href="' + ROOT + 'privacy.html">Read</a>' +
-      '</div>' +
-      '<h3>Sound</h3>' +
-      '<div class="set-row muted-row">' +
-      '<div><b>Sound effects</b><span>No sound in this version.</span></div>' +
       '</div>';
+    /* "Ses — bu sürümde ses yok" satırı ve gizlilik satırındaki "ilerleme bu cihazda
+       saklanır" alt metni 2026-12-19'da kaldırıldı (kullanıcı geri bildirimi): işlevi
+       olmayan bilgilendirme satırları oyuncuya bir şey kazandırmıyordu. Ses
+       eklenince Ses bölümü geri gelir. */
   }
 
   function refresh() {

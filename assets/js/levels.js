@@ -53,12 +53,16 @@
     var game = Catalog.byId(cfg.gameId);
     var done = Prog.campaignDone(cfg.gameId);
 
-    box.querySelector('[data-sub]').textContent =
-      (game ? game.name : '') + ' · completed levels can be replayed; your time updates only when you beat it';
+    box.querySelector('[data-sub]').textContent = game ? game.name : '';
 
+    /* Yalnızca bitirilmiş bölümler, şu an oynanan ve sıradaki bölüm görünür;
+       ileri kilitli bölümler basılmaz (campaign.html ile aynı kural — oyuncu
+       merdivenin uzunluğunu görmesin). */
+    var next = Prog.isCampaignDone(cfg.gameId) ? 0 : Prog.nextLevel(cfg.gameId);
     var cells = [];
     for (var lv = 1; lv <= Prog.LEVELS; lv++) {
       var rec = done[lv];
+      if (!rec && lv !== cfg.level && lv !== next) continue;
       var unlocked = Prog.isUnlocked(cfg.gameId, lv);
       var cls = 'lv' + (lv === cfg.level ? ' now' : (rec ? ' done' : (unlocked ? '' : ' locked')));
       var inner = lv + (rec ? '<small>' + P.formatTime(rec.time) + '</small>' : '');

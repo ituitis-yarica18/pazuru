@@ -21,8 +21,7 @@ PazuruRules.add('fr', {
       controls: [
         'Touche une case, puis choisis un nombre sur le pavé ci-dessous · <b>⌫</b> efface',
         '<b>✏️</b> mode notes : écrit de petits candidats dans la case',
-        '<b>↶</b> annuler · <b>↷</b> rétablir · <b>🗑️</b> recommencer la grille',
-        'Sur ordinateur, le clavier marche aussi : touches numériques, <kbd>Ctrl</kbd>+<kbd>Z</kbd>'
+        '<b>↶</b> annuler · <b>↷</b> rétablir · <b>🗑️</b> recommencer la grille'
       ]
     },
 
@@ -43,8 +42,7 @@ PazuruRules.add('fr', {
       controls: [
         'Touche une case blanche, puis choisis un chiffre sur le pavé · <b>⌫</b> efface',
         '<b>✏️</b> mode notes : écrit en petit les chiffres possibles',
-        '<b>↶</b> annuler · <b>↷</b> rétablir · <b>🗑️</b> recommencer la grille',
-        'Sur ordinateur, le clavier marche aussi : touches numériques, <kbd>Ctrl</kbd>+<kbd>Z</kbd>'
+        '<b>↶</b> annuler · <b>↷</b> rétablir · <b>🗑️</b> recommencer la grille'
       ]
     },
 
@@ -66,8 +64,7 @@ PazuruRules.add('fr', {
       controls: [
         'Touche une case, puis choisis un nombre sur le pavé ci-dessous · <b>⌫</b> efface',
         '<b>✏️</b> mode notes : écrit en petit les candidats de la cage',
-        '<b>↶</b> annuler · <b>↷</b> rétablir · <b>🗑️</b> recommencer la grille',
-        'Sur ordinateur, le clavier marche aussi : touches numériques, <kbd>Ctrl</kbd>+<kbd>Z</kbd>'
+        '<b>↶</b> annuler · <b>↷</b> rétablir · <b>🗑️</b> recommencer la grille'
       ]
     },
 
@@ -91,8 +88,7 @@ PazuruRules.add('fr', {
       controls: [
         '<b>Touche</b> entre deux points : vide → trait → ✕ → vide',
         'Le bouton <b>↻/↺</b> inverse le sens : les touches parcourent le cycle à l’envers',
-        '<b>↶</b> annuler · <b>↷</b> rétablir · <b>🧹</b> efface les marques ✕',
-        'Sur ordinateur, le clic droit parcourt aussi le cycle à l’envers · <kbd>Ctrl</kbd>+<kbd>Z</kbd> annuler'
+        '<b>↶</b> annuler · <b>↷</b> rétablir · <b>🧹</b> efface les marques ✕'
       ]
     },
 
@@ -117,8 +113,7 @@ PazuruRules.add('fr', {
         '<b>Touche</b> une case : vide → mer → marque d’île → vide',
         'Le bouton <b>↻/↺</b> inverse le sens : les touches parcourent le cycle à l’envers',
         'Fais glisser sans lever le doigt pour colorier plusieurs cases',
-        '<b>↶</b> annuler · <b>↷</b> rétablir · <b>🧹</b> efface les marques d’île',
-        'Sur ordinateur, le clic droit parcourt aussi le cycle à l’envers · <kbd>Ctrl</kbd>+<kbd>Z</kbd> annuler'
+        '<b>↶</b> annuler · <b>↷</b> rétablir · <b>🧹</b> efface les marques d’île'
       ]
     },
 
@@ -141,8 +136,7 @@ PazuruRules.add('fr', {
       controls: [
         '<b>Touche</b> entre deux îles : pas de pont → simple → double → aucun',
         'Le bouton <b>↻/↺</b> inverse le sens : les touches parcourent le cycle à l’envers',
-        '<b>↶</b> annuler · <b>↷</b> rétablir · <b>🗑️</b> recommencer la grille',
-        'Sur ordinateur, le clic droit parcourt aussi le cycle à l’envers · <kbd>Ctrl</kbd>+<kbd>Z</kbd> annuler'
+        '<b>↶</b> annuler · <b>↷</b> rétablir · <b>🗑️</b> recommencer la grille'
       ]
     }
   }

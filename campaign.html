@@ -3,83 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Campaign — Pazuru</title>
+<title>Levels — Pazuru</title>
 <link rel="stylesheet" href="assets/css/base.css">
 <script src="assets/js/theme.js"></script>
 <style>
-  .hero { padding: 22px 24px; margin-bottom: 20px; }
-  .hero .bars { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 14px; }
-
-  .path { padding: 18px 20px; margin-bottom: 14px; scroll-margin-top: 16px; }
-  .path-head {
-    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-    margin-bottom: 14px;
+  /* Bölümler ekranı. 2026-12-19'da sadeleştirildi (kullanıcı geri bildirimi):
+     altı tür alt alta 100'er kutuyla uzun bir duvar oluşturuyordu ve oyuncu
+     merdivenin sonunu, kilitli bölümleri, zorlukları görüyordu. Artık:
+       · üstte altı türün simge sekmesi, bir seferde tek tür görünür;
+       · yalnızca BİTİRİLMİŞ bölümler + sıradaki tek bölüm listelenir;
+       · sayaç, ilerleme çubuğu, lejant ve zorluk etiketi yok.
+     Toplam bölüm sayısı hiçbir yerde görünmez (index.html'deki kuralla aynı).
+     Kutular oyun içindeki bölüm kutusuyla aynı sınıfları kullanır (.lv). */
+  .tabs {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;
+    padding: 6px; margin-bottom: 14px;
   }
-  .path-head h2 { margin: 0; font-size: 17px; }
-  .path-head .glyph {
-    font-family: var(--mono); font-size: 12px; color: var(--accent);
-    border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px;
+  .tab {
+    display: grid; place-items: center; height: 46px;
+    border-radius: var(--radius-sm); border: 1px solid transparent;
+    background: transparent; color: var(--muted); cursor: pointer;
   }
-  .path-head .spacer { flex: 1 1 auto; }
-  .path-head .count { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .tab.on { background: var(--accent-dim); border-color: var(--accent-edge); color: var(--accent); }
+  .tab svg { display: block; }
 
-  /* RENK KURALI: burada ham renk yazılmaz, hepsi base.css tokenlerinden gelir.
-     Daha önce sabit hex kullanılıyordu ve AÇIK TEMADA seviye kutuları okunmuyordu —
-     kutu koyu (#182029), yazı da koyu gri kalıyordu; yalnızca kendi rengini veren
-     tamamlanmış kutular görünüyordu. daily.html'de aynı hata 31 Ağustos'ta
-     düzeltilmişti, bu ekran gözden kaçmış. */
-  .meter { height: 5px; border-radius: 999px; background: var(--line-soft); overflow: hidden; flex: 0 0 130px; }
-  .meter i { display: block; height: 100%; background: linear-gradient(90deg, var(--primary-1), var(--good)); }
+  .path { padding: 18px 18px 20px; }
+  .path h2 { margin: 0 0 14px; font-size: 19px; }
+  .path .levels-grid { grid-template-columns: repeat(5, 1fr); }
 
-  .levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 7px; }
-  .lvl {
-    aspect-ratio: 1;
-    display: grid; place-items: center;
-    border-radius: 9px;
-    border: 1px solid var(--line);
-    background: var(--panel-2);
-    color: var(--text);
-    font-family: var(--mono); font-size: 14px;
-    position: relative;
-    transition: transform 0.12s, border-color 0.12s, background 0.12s;
-  }
-  a.lvl:hover { text-decoration: none; transform: translateY(-2px); border-color: var(--accent); }
-  .lvl.done { background: var(--good-dim); border-color: var(--good-line); color: var(--good); }
-  .lvl.next { background: var(--accent-dim); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
-  .lvl.locked { opacity: 0.35; }
-  .lvl .t {
-    position: absolute; bottom: 3px; left: 0; right: 0;
-    display: flex; align-items: center; justify-content: center; gap: 4px;
-    font-size: 8.5px; letter-spacing: 0.2px; color: var(--muted); line-height: 1;
-  }
-  .dots { display: inline-flex; gap: 2px; vertical-align: middle; }
-  .dots i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: 0.3; }
-  .dots i.on { opacity: 1; }
-  .lg-diff { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-  .legend .dots i { width: 5px; height: 5px; margin: 0; border: 0; border-radius: 50%; background: currentColor; vertical-align: middle; }
-  .lvl.done .t { color: var(--good); opacity: 0.8; }
-
-  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); margin-top: 12px; }
-  .legend i {
-    display: inline-block; width: 11px; height: 11px; border-radius: 3px;
-    margin-right: 5px; vertical-align: -1px;
-    border: 1px solid var(--line); background: var(--panel-2);
-  }
-  /* Lejant kutuları seviye kutularının küçük hâli; aynı tokenleri kullanırlar ki
-     ekrandaki renkle lejanttaki renk ayrı yerlerden gelmesin. */
-  .legend i.lg-done { background: var(--good-dim); border-color: var(--good-line); }
-  .legend i.lg-next { background: var(--accent-dim); border-color: var(--accent); }
-  .legend i.lg-locked { opacity: 0.35; }
-
-  /* Bir türün bütün bölümleri bitince o bölümün altına giren bilgilendirme. */
   .path-done {
-    margin: 12px 0 0;
-    padding: 10px 12px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--good-line);
-    background: var(--good-dim);
-    color: var(--text);
-    font-size: 13px;
+    margin: 14px 0 0; padding: 10px 12px;
+    border-radius: var(--radius-sm); border: 1px solid var(--good-line);
+    background: var(--good-dim); color: var(--text); font-size: 13px;
   }
 </style>
 </head>
@@ -87,26 +42,16 @@
 <div class="wrap">
 
   <header class="topbar">
-    <a class="brand" href="index.html">
-      <span class="logo">◧</span>
-      <span>Pazuru<small>← home</small></span>
-    </a>
+    <a class="btn icon home" href="index.html" title="Main menu" aria-label="Main menu"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5 10 3l7 5.5V16a1 1 0 0 1-1 1h-3v-5H7v5H4a1 1 0 0 1-1-1z"/></svg></a>
     <div class="topbar-right">
       <span class="coin-badge" id="coin-badge"></span>
-      <span class="tag live" id="total-tag"></span>
     </div>
   </header>
 
-  <nav class="gamebar" data-root="" data-mode="campaign"></nav>
+  <nav class="panel tabs" id="tabs" role="tablist" aria-label="Puzzles"></nav>
 
-  <section class="panel hero">
-    <h1>Campaign</h1>
-    <div class="bars" id="summary"></div>
-  </section>
+  <section class="panel path" id="path" role="tabpanel"></section>
 
-  <div id="paths"></div>
-
-  <p class="footer">Progress is saved on this device</p>
 </div>
 
 <script src="assets/js/common.js"></script>
@@ -119,83 +64,68 @@
   'use strict';
   window.Pazuru.wallet.mountBadge();
   var P = window.Pazuru, Catalog = window.PazuruGames, Prog = window.PazuruProgress;
-  /* Kutunun altındaki etiket: boyut + zorluk noktaları (●○○ kolay, ●●○ orta, ●●● zor).
-     Eskiden "8K" / "7O" yazıyordu — Kolay/Orta/Zor'un baş harfi; oyuncu "70" diye
-     okuyup ne olduğunu anlamıyordu ve İngilizce arayüzde harfler hiç anlamsızdı. */
-  var DIFF_DOTS = { kolay: 1, orta: 2, zor: 3 };
-  function tagHtml(spec) {
-    var n = DIFF_DOTS[spec.difficulty] || 1, dots = '';
-    for (var k = 1; k <= 3; k++) dots += '<i' + (k <= n ? ' class="on"' : '') + '></i>';
-    return spec.size + '×' + spec.size + '<span class="dots">' + dots + '</span>';
-  }
+  var KEY = 'campaignTab';
 
   var games = Catalog.list.filter(function (g) { return g.ready; });
-  var totalDone = 0;
 
-  var html = games.map(function (game) {
+  function byId(id) {
+    for (var i = 0; i < games.length; i++) if (games[i].id === id) return games[i];
+    return null;
+  }
+
+  /* Seçili tür: adres (#kakuro — oyundaki "Levels" düğmesi ve ana menü böyle
+     gelir) → son bakılan sekme → ilk tür. */
+  var selected = byId(location.hash.slice(1)) || byId(P.store.get(KEY, '')) || games[0];
+
+  function renderTabs() {
+    document.getElementById('tabs').innerHTML = games.map(function (g) {
+      var on = g === selected;
+      return '<button class="tab' + (on ? ' on' : '') + '" role="tab" data-id="' + g.id + '"' +
+        ' aria-selected="' + on + '" title="' + g.name + '" aria-label="' + g.name + '">' +
+        g.icon + '</button>';
+    }).join('');
+  }
+
+  /* Yalnızca bitirilmiş bölümler ve sıradaki bölüm. Kilitli ileri bölümler
+     basılmaz — oyuncu merdivenin ne kadar uzun olduğunu bilmesin. */
+  function renderPath() {
+    var game = selected;
     var done = Prog.campaignDone(game.id);
-    var count = Object.keys(done).length;
-    totalDone += count;
-    var next = Prog.nextLevel(game.id);
+    var finished = Prog.isCampaignDone(game.id);
+    var next = finished ? 0 : Prog.nextLevel(game.id);
 
     var cells = [];
     for (var lv = 1; lv <= Prog.LEVELS; lv++) {
-      var spec = Prog.levelSpec(game.id, lv);
       var rec = done[lv];
-      var unlocked = Prog.isUnlocked(game.id, lv);
-      var tag = tagHtml(spec);
-      var cls = 'lvl' + (rec ? ' done' : (unlocked ? (lv === next ? ' next' : '') : ' locked'));
-      var title = 'Level ' + lv + ' · ' + spec.size + '×' + spec.size + ' · ' +
-        Prog.DIFF_LABEL[spec.difficulty] + (rec ? ' · ' + P.formatTime(rec.time) : '');
-
-      if (unlocked) {
-        var href = Catalog.pathTo(game, '', { mode: 'campaign', level: lv });
-        cells.push('<a class="' + cls + '" href="' + href + '" title="' + title + '">' +
-          lv + '<span class="t">' + tag + '</span></a>');
-      } else {
-        cells.push('<div class="' + cls + '" title="Complete the previous level">🔒<span class="t">' + tag + '</span></div>');
-      }
+      if (!rec && lv !== next) continue;
+      var href = Catalog.pathTo(game, '', { mode: 'campaign', level: lv });
+      cells.push(rec
+        ? '<a class="lv done" href="' + href + '">' + lv + '<small>' + P.formatTime(rec.time) + '</small></a>'
+        : '<a class="lv now" href="' + href + '" aria-label="Play level ' + lv + '">' + lv + '<small>▶</small></a>');
     }
 
-    var pct = Math.round(100 * count / Prog.LEVELS);
-    return '<section class="panel path" id="' + game.id + '">' +
-      '<div class="path-head">' +
-        '<h2>' + game.name + '</h2>' +
-        '<span class="glyph">' + game.glyph + '</span>' +
-        '<div class="spacer"></div>' +
-        '<div class="meter"><i style="width:' + pct + '%"></i></div>' +
-        '<span class="count">' + count + ' completed</span>' +
-      '</div>' +
-      '<div class="levels">' + cells.join('') + '</div>' +
-      (Prog.isCampaignDone(game.id)
-        ? '<p class="path-done">You’ve finished every level of this puzzle 🏁 ' +
-          'New levels are coming in the next update — replay any level ' +
-          'to improve your time.</p>'
-        : '') +
-      '</section>';
-  }).join('');
-
-  document.getElementById('paths').innerHTML = html;
-  document.getElementById('total-tag').textContent = totalDone + ' levels completed';
-
-  document.getElementById('summary').innerHTML = games.map(function (game) {
-    var c = Prog.completedCount(game.id);
-    return '<span class="tag' + (c ? ' live' : '') + '">' + game.short + ' ' + c + '</span>';
-  }).join('') +
-    '<span class="legend" style="width:100%">' +
-    '<span><i class="lg-done"></i>Completed</span>' +
-    '<span><i class="lg-next"></i>Next</span>' +
-    '<span><i></i>Open</span>' +
-    '<span><i class="lg-locked"></i>Locked</span>' +
-    '<span class="lg-diff">Difficulty: <span class="dots"><i class="on"></i><i></i><i></i></span> Easy ' +
-    '<span class="dots"><i class="on"></i><i class="on"></i><i></i></span> Medium ' +
-    '<span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i></span> Hard</span>' +
-    '</span>';
-
-  if (location.hash) {
-    var target = document.getElementById(location.hash.slice(1));
-    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('path').innerHTML =
+      '<h2>' + game.name + '</h2>' +
+      '<div class="levels-grid">' + cells.join('') + '</div>' +
+      (finished
+        ? '<p class="path-done">Every level finished 🏁 Replay any of them to beat your time.</p>'
+        : '');
   }
+
+  document.getElementById('tabs').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-id]');
+    if (!b) return;
+    selected = byId(b.dataset.id) || selected;
+    P.store.set(KEY, selected.id);
+    // Oyundan geri dönünce aynı sekme açılsın.
+    if (history.replaceState) history.replaceState(null, '', '#' + selected.id);
+    renderTabs();
+    renderPath();
+  });
+
+  P.store.set(KEY, selected.id);
+  renderTabs();
+  renderPath();
 })();
 </script>
 <script src="assets/js/shell.js"></script>

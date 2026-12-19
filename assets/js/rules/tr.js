@@ -20,8 +20,7 @@ PazuruRules.add('tr', {
     controls: [
       'Hücreye dokun, alttaki tuş takımından rakamı seç · <b>⌫</b> siler',
       '<b>✏️</b> not modu: hücreye küçük olasılık notları yazar',
-      '<b>↶</b> geri al · <b>↷</b> ileri · <b>🗑️</b> tahtayı baştan',
-      'Masaüstünde klavye de çalışır: rakam tuşları, <kbd>Ctrl</kbd>+<kbd>Z</kbd>'
+      '<b>↶</b> geri al · <b>↷</b> ileri · <b>🗑️</b> tahtayı baştan'
     ]
   },
 
@@ -42,8 +41,7 @@ PazuruRules.add('tr', {
     controls: [
       'Beyaz hücreye dokun, tuş takımından rakamı seç · <b>⌫</b> siler',
       '<b>✏️</b> not modu: olası rakamları hücreye küçük yazar',
-      '<b>↶</b> geri al · <b>↷</b> ileri · <b>🗑️</b> tahtayı baştan',
-      'Masaüstünde klavye de çalışır: rakam tuşları, <kbd>Ctrl</kbd>+<kbd>Z</kbd>'
+      '<b>↶</b> geri al · <b>↷</b> ileri · <b>🗑️</b> tahtayı baştan'
     ]
   },
 
@@ -65,8 +63,7 @@ PazuruRules.add('tr', {
     controls: [
       'Hücreye dokun, alttaki tuş takımından rakamı seç · <b>⌫</b> siler',
       '<b>✏️</b> not modu: kafesteki olasılıkları küçük yazar',
-      '<b>↶</b> geri al · <b>↷</b> ileri · <b>🗑️</b> tahtayı baştan',
-      'Masaüstünde klavye de çalışır: rakam tuşları, <kbd>Ctrl</kbd>+<kbd>Z</kbd>'
+      '<b>↶</b> geri al · <b>↷</b> ileri · <b>🗑️</b> tahtayı baştan'
     ]
   },
 
@@ -90,8 +87,7 @@ PazuruRules.add('tr', {
     controls: [
       'İki nokta arasına <b>dokun</b>: boş → çizgi → ✕ → boş',
       '<b>↻/↺</b> düğmesi yönü çevirir: dokunuş ters sırada ilerler',
-      '<b>↶</b> geri al · <b>↷</b> ileri · <b>🧹</b> ✕ işaretlerini temizler',
-      'Masaüstünde sağ tık da ters yönde ilerler · <kbd>Ctrl</kbd>+<kbd>Z</kbd> geri al'
+      '<b>↶</b> geri al · <b>↷</b> ileri · <b>🧹</b> ✕ işaretlerini temizler'
     ]
   },
 
@@ -116,8 +112,7 @@ PazuruRules.add('tr', {
       'Hücreye <b>dokun</b>: boş → deniz → ada işareti → boş',
       '<b>↻/↺</b> düğmesi yönü çevirir: dokunuş ters sırada ilerler',
       'Parmağını kaldırmadan sürükleyerek birden çok hücre boyanır',
-      '<b>↶</b> geri al · <b>↷</b> ileri · <b>🧹</b> ada işaretlerini temizler',
-      'Masaüstünde sağ tık da ters yönde ilerler · <kbd>Ctrl</kbd>+<kbd>Z</kbd> geri al'
+      '<b>↶</b> geri al · <b>↷</b> ileri · <b>🧹</b> ada işaretlerini temizler'
     ]
   },
 
@@ -140,8 +135,7 @@ PazuruRules.add('tr', {
     controls: [
       'İki ada arasına <b>dokun</b>: köprü yok → tek → çift → yok',
       '<b>↻/↺</b> düğmesi yönü çevirir: dokunuş ters sırada ilerler',
-      '<b>↶</b> geri al · <b>↷</b> ileri · <b>🗑️</b> tahtayı baştan',
-      'Masaüstünde sağ tık da ters yönde ilerler · <kbd>Ctrl</kbd>+<kbd>Z</kbd> geri al'
+      '<b>↶</b> geri al · <b>↷</b> ileri · <b>🗑️</b> tahtayı baştan'
     ]
   }
 }

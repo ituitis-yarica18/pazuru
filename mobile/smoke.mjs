@@ -51,7 +51,7 @@ const linkler = await page.$$eval('.camp-row', els => els.map(e => e.getAttribut
 console.log('  bağlantılar:', JSON.stringify(linkler.slice(0, 2)), '...');
 await ac('/campaign.html', 'bitmiş kampanya — kampanya');
 const notlar = await page.$$eval('.path-done', els => els.length);
-console.log('  "tamamlandı" notu sayısı:', notlar, '(6 olmalı)');
+console.log('  "tamamlandı" notu sayısı:', notlar, '(1 olmalı — sekmeli ekranda tek tür görünür)');
 
 /* Temiz başlangıca dön ki başka testler etkilenmesin. */
 await page.evaluate(() => localStorage.removeItem('pazuru.progress.campaign'));

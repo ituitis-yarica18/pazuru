@@ -52,6 +52,13 @@ kararı ya da ikinci cihaz istiyor.
       çağrılıyor (altı oyunun ortak noktası). "Hareketi azalt" açıksa çalışmaz.
 - [x] **Bölüm kutusu etiketi** (2026-12-19): "8K"/"7O" (boyut + Kolay/Orta/Zor baş harfi)
       oyuncuya anlamsız geliyordu → "8×8" + zorluk noktaları ●○○ / ●●○ / ●●●.
+- [x] **Bölümler ekranı sadeleşti** (2026-12-19): altı türün simge sekmesi, bir seferde
+      tek tür; yalnızca bitirilmiş bölümler + sıradaki bölüm. Kilitli ileri bölümler,
+      sayaç, ilerleme çubuğu, lejant ve zorluk etiketi kaldırıldı. Oyun içi ⊞ kutusu
+      da aynı kurala uyuyor.
+- [x] **Masaüstü ve bilgilendirme metinleri kaldırıldı** (2026-12-19): kural kutusundaki
+      Ctrl+Z / sağ tık satırları (7 dilde), "ilerleme bu cihazda saklanır" notları,
+      işlevsiz "ses yok" ayarı. Klavye kısayol KODU duruyor, yalnızca yazısı gitti.
 - [ ] Mağaza ekran görüntüleri ve öne çıkan grafik hâlâ Türkçe arayüzü gösteriyor —
       `npm run store` ve `npm run play-grafik` ile yeniden üretilmeli.
 

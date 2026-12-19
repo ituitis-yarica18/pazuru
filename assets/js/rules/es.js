@@ -21,8 +21,7 @@ PazuruRules.add('es', {
       controls: [
         'Toca una casilla y elige un número en el teclado de abajo · <b>⌫</b> borra',
         '<b>✏️</b> modo notas: escribe candidatos pequeños en la casilla',
-        '<b>↶</b> deshacer · <b>↷</b> rehacer · <b>🗑️</b> reiniciar el tablero',
-        'En el ordenador también funciona el teclado: teclas numéricas, <kbd>Ctrl</kbd>+<kbd>Z</kbd>'
+        '<b>↶</b> deshacer · <b>↷</b> rehacer · <b>🗑️</b> reiniciar el tablero'
       ]
     },
 
@@ -43,8 +42,7 @@ PazuruRules.add('es', {
       controls: [
         'Toca una casilla blanca y elige un dígito en el teclado · <b>⌫</b> borra',
         '<b>✏️</b> modo notas: escribe los dígitos posibles en pequeño',
-        '<b>↶</b> deshacer · <b>↷</b> rehacer · <b>🗑️</b> reiniciar el tablero',
-        'En el ordenador también funciona el teclado: teclas numéricas, <kbd>Ctrl</kbd>+<kbd>Z</kbd>'
+        '<b>↶</b> deshacer · <b>↷</b> rehacer · <b>🗑️</b> reiniciar el tablero'
       ]
     },
 
@@ -66,8 +64,7 @@ PazuruRules.add('es', {
       controls: [
         'Toca una casilla y elige un número en el teclado de abajo · <b>⌫</b> borra',
         '<b>✏️</b> modo notas: escribe en pequeño los candidatos de la jaula',
-        '<b>↶</b> deshacer · <b>↷</b> rehacer · <b>🗑️</b> reiniciar el tablero',
-        'En el ordenador también funciona el teclado: teclas numéricas, <kbd>Ctrl</kbd>+<kbd>Z</kbd>'
+        '<b>↶</b> deshacer · <b>↷</b> rehacer · <b>🗑️</b> reiniciar el tablero'
       ]
     },
 
@@ -91,8 +88,7 @@ PazuruRules.add('es', {
       controls: [
         '<b>Toca</b> entre dos puntos: vacío → línea → ✕ → vacío',
         'El botón <b>↻/↺</b> invierte el sentido: los toques recorren el ciclo al revés',
-        '<b>↶</b> deshacer · <b>↷</b> rehacer · <b>🧹</b> borra las marcas ✕',
-        'En el ordenador, el clic derecho también recorre el ciclo al revés · <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshacer'
+        '<b>↶</b> deshacer · <b>↷</b> rehacer · <b>🧹</b> borra las marcas ✕'
       ]
     },
 
@@ -117,8 +113,7 @@ PazuruRules.add('es', {
         '<b>Toca</b> una casilla: vacía → mar → marca de isla → vacía',
         'El botón <b>↻/↺</b> invierte el sentido: los toques recorren el ciclo al revés',
         'Arrastra sin levantar el dedo para pintar varias casillas',
-        '<b>↶</b> deshacer · <b>↷</b> rehacer · <b>🧹</b> borra las marcas de isla',
-        'En el ordenador, el clic derecho también recorre el ciclo al revés · <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshacer'
+        '<b>↶</b> deshacer · <b>↷</b> rehacer · <b>🧹</b> borra las marcas de isla'
       ]
     },
 
@@ -141,8 +136,7 @@ PazuruRules.add('es', {
       controls: [
         '<b>Toca</b> entre dos islas: sin puente → simple → doble → ninguno',
         'El botón <b>↻/↺</b> invierte el sentido: los toques recorren el ciclo al revés',
-        '<b>↶</b> deshacer · <b>↷</b> rehacer · <b>🗑️</b> reiniciar el tablero',
-        'En el ordenador, el clic derecho también recorre el ciclo al revés · <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshacer'
+        '<b>↶</b> deshacer · <b>↷</b> rehacer · <b>🗑️</b> reiniciar el tablero'
       ]
     }
   }

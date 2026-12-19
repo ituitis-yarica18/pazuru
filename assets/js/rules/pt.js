@@ -21,8 +21,7 @@ PazuruRules.add('pt', {
       controls: [
         'Toque numa casa e escolha um número no teclado abaixo · <b>⌫</b> apaga',
         '<b>✏️</b> modo anotação: escreve candidatos pequenos na casa',
-        '<b>↶</b> desfazer · <b>↷</b> refazer · <b>🗑️</b> reiniciar o tabuleiro',
-        'No computador o teclado também funciona: teclas numéricas, <kbd>Ctrl</kbd>+<kbd>Z</kbd>'
+        '<b>↶</b> desfazer · <b>↷</b> refazer · <b>🗑️</b> reiniciar o tabuleiro'
       ]
     },
 
@@ -43,8 +42,7 @@ PazuruRules.add('pt', {
       controls: [
         'Toque numa casa branca e escolha um dígito no teclado · <b>⌫</b> apaga',
         '<b>✏️</b> modo anotação: escreve os dígitos possíveis em tamanho pequeno',
-        '<b>↶</b> desfazer · <b>↷</b> refazer · <b>🗑️</b> reiniciar o tabuleiro',
-        'No computador o teclado também funciona: teclas numéricas, <kbd>Ctrl</kbd>+<kbd>Z</kbd>'
+        '<b>↶</b> desfazer · <b>↷</b> refazer · <b>🗑️</b> reiniciar o tabuleiro'
       ]
     },
 
@@ -66,8 +64,7 @@ PazuruRules.add('pt', {
       controls: [
         'Toque numa casa e escolha um número no teclado abaixo · <b>⌫</b> apaga',
         '<b>✏️</b> modo anotação: escreve pequenos os candidatos da gaiola',
-        '<b>↶</b> desfazer · <b>↷</b> refazer · <b>🗑️</b> reiniciar o tabuleiro',
-        'No computador o teclado também funciona: teclas numéricas, <kbd>Ctrl</kbd>+<kbd>Z</kbd>'
+        '<b>↶</b> desfazer · <b>↷</b> refazer · <b>🗑️</b> reiniciar o tabuleiro'
       ]
     },
 
@@ -91,8 +88,7 @@ PazuruRules.add('pt', {
       controls: [
         '<b>Toque</b> entre dois pontos: vazio → linha → ✕ → vazio',
         'O botão <b>↻/↺</b> inverte o sentido: os toques percorrem o ciclo ao contrário',
-        '<b>↶</b> desfazer · <b>↷</b> refazer · <b>🧹</b> limpa as marcas ✕',
-        'No computador, o clique direito também percorre ao contrário · <kbd>Ctrl</kbd>+<kbd>Z</kbd> desfazer'
+        '<b>↶</b> desfazer · <b>↷</b> refazer · <b>🧹</b> limpa as marcas ✕'
       ]
     },
 
@@ -117,8 +113,7 @@ PazuruRules.add('pt', {
         '<b>Toque</b> numa casa: vazia → mar → marca de ilha → vazia',
         'O botão <b>↻/↺</b> inverte o sentido: os toques percorrem o ciclo ao contrário',
         'Arraste sem tirar o dedo para pintar várias casas',
-        '<b>↶</b> desfazer · <b>↷</b> refazer · <b>🧹</b> limpa as marcas de ilha',
-        'No computador, o clique direito também percorre ao contrário · <kbd>Ctrl</kbd>+<kbd>Z</kbd> desfazer'
+        '<b>↶</b> desfazer · <b>↷</b> refazer · <b>🧹</b> limpa as marcas de ilha'
       ]
     },
 
@@ -141,8 +136,7 @@ PazuruRules.add('pt', {
       controls: [
         '<b>Toque</b> entre duas ilhas: sem ponte → simples → dupla → nenhuma',
         'O botão <b>↻/↺</b> inverte o sentido: os toques percorrem o ciclo ao contrário',
-        '<b>↶</b> desfazer · <b>↷</b> refazer · <b>🗑️</b> reiniciar o tabuleiro',
-        'No computador, o clique direito também percorre ao contrário · <kbd>Ctrl</kbd>+<kbd>Z</kbd> desfazer'
+        '<b>↶</b> desfazer · <b>↷</b> refazer · <b>🗑️</b> reiniciar o tabuleiro'
       ]
     }
   }

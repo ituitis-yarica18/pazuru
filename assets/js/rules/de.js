@@ -21,8 +21,7 @@ PazuruRules.add('de', {
       controls: [
         'Tippe auf ein Feld und wähle dann eine Zahl auf dem Tastenfeld unten · <b>⌫</b> löscht',
         '<b>✏️</b> Notizmodus: schreibt kleine Kandidaten-Notizen ins Feld',
-        '<b>↶</b> rückgängig · <b>↷</b> wiederholen · <b>🗑️</b> Brett neu starten',
-        'Am Computer geht auch die Tastatur: Zifferntasten, <kbd>Ctrl</kbd>+<kbd>Z</kbd>'
+        '<b>↶</b> rückgängig · <b>↷</b> wiederholen · <b>🗑️</b> Brett neu starten'
       ]
     },
 
@@ -43,8 +42,7 @@ PazuruRules.add('de', {
       controls: [
         'Tippe auf ein weißes Feld und wähle dann eine Ziffer auf dem Tastenfeld · <b>⌫</b> löscht',
         '<b>✏️</b> Notizmodus: schreibt mögliche Ziffern klein ins Feld',
-        '<b>↶</b> rückgängig · <b>↷</b> wiederholen · <b>🗑️</b> Brett neu starten',
-        'Am Computer geht auch die Tastatur: Zifferntasten, <kbd>Ctrl</kbd>+<kbd>Z</kbd>'
+        '<b>↶</b> rückgängig · <b>↷</b> wiederholen · <b>🗑️</b> Brett neu starten'
       ]
     },
 
@@ -66,8 +64,7 @@ PazuruRules.add('de', {
       controls: [
         'Tippe auf ein Feld und wähle dann eine Zahl auf dem Tastenfeld unten · <b>⌫</b> löscht',
         '<b>✏️</b> Notizmodus: schreibt die Kandidaten des Käfigs klein',
-        '<b>↶</b> rückgängig · <b>↷</b> wiederholen · <b>🗑️</b> Brett neu starten',
-        'Am Computer geht auch die Tastatur: Zifferntasten, <kbd>Ctrl</kbd>+<kbd>Z</kbd>'
+        '<b>↶</b> rückgängig · <b>↷</b> wiederholen · <b>🗑️</b> Brett neu starten'
       ]
     },
 
@@ -91,8 +88,7 @@ PazuruRules.add('de', {
       controls: [
         '<b>Tippe</b> zwischen zwei Punkte: leer → Linie → ✕ → leer',
         'Die Taste <b>↻/↺</b> kehrt die Richtung um: Tippen wechselt rückwärts',
-        '<b>↶</b> rückgängig · <b>↷</b> wiederholen · <b>🧹</b> entfernt die ✕-Markierungen',
-        'Am Computer wechselt auch ein Rechtsklick rückwärts · <kbd>Ctrl</kbd>+<kbd>Z</kbd> rückgängig'
+        '<b>↶</b> rückgängig · <b>↷</b> wiederholen · <b>🧹</b> entfernt die ✕-Markierungen'
       ]
     },
 
@@ -117,8 +113,7 @@ PazuruRules.add('de', {
         '<b>Tippe</b> auf ein Feld: leer → Meer → Inselmarkierung → leer',
         'Die Taste <b>↻/↺</b> kehrt die Richtung um: Tippen wechselt rückwärts',
         'Zieh, ohne den Finger anzuheben, um mehrere Felder zu malen',
-        '<b>↶</b> rückgängig · <b>↷</b> wiederholen · <b>🧹</b> entfernt die Inselmarkierungen',
-        'Am Computer wechselt auch ein Rechtsklick rückwärts · <kbd>Ctrl</kbd>+<kbd>Z</kbd> rückgängig'
+        '<b>↶</b> rückgängig · <b>↷</b> wiederholen · <b>🧹</b> entfernt die Inselmarkierungen'
       ]
     },
 
@@ -141,8 +136,7 @@ PazuruRules.add('de', {
       controls: [
         '<b>Tippe</b> zwischen zwei Inseln: keine Brücke → einfach → doppelt → keine',
         'Die Taste <b>↻/↺</b> kehrt die Richtung um: Tippen wechselt rückwärts',
-        '<b>↶</b> rückgängig · <b>↷</b> wiederholen · <b>🗑️</b> Brett neu starten',
-        'Am Computer wechselt auch ein Rechtsklick rückwärts · <kbd>Ctrl</kbd>+<kbd>Z</kbd> rückgängig'
+        '<b>↶</b> rückgängig · <b>↷</b> wiederholen · <b>🗑️</b> Brett neu starten'
       ]
     }
   }
