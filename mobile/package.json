@@ -17,6 +17,7 @@
     "ikon": "capacitor-assets generate --android",
     "release": "node release.mjs",
     "play-ikon": "node play-ikon.mjs",
+    "play-grafik": "node play-grafik.mjs",
     "store": "node store-shots.mjs"
   },
   "devDependencies": {

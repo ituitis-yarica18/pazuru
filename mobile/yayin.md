@@ -3,8 +3,10 @@
 Bu dosya **mağazaya çıkış** sürecini anlatır. Geliştirme ortamının nasıl kurulduğu ve
 emülatörle günlük test ayrı dosyada: `mobile/kurulum.md`.
 
-Durum: kod yayına hazır, derleme zinciri uçtan uca çalışıyor, **imzalama anahtarı henüz
-üretilmedi**. Aşağıdaki 1. adım elle yapılması gereken tek iş.
+Durum (2026-12-19): kod yayına hazır, imzalama anahtarı üretildi ve yedeklendi, imzalı
+`.aab` üretiliyor, mağaza metinleri ve görselleri hazır (`store/metinler.md`). Kalanlar:
+gizlilik adresinin yayımlanması (depo public + Pages), gerçek telefonda tur ve Play
+Console formları.
 
 ---
 
@@ -30,7 +32,7 @@ target/compileSdk 36 (Android 16)
 
 ---
 
-## 1. İmzalama anahtarını üret ← yapılacak
+## 1. İmzalama anahtarını üret ← YAPILDI (2026-10-25)
 
 Anahtarı **sen** üretmelisin: parolası ne depoda ne de bir sohbet geçmişinde dolaşmalı.
 `mobile/android/` klasöründe, JDK 21'in `keytool`'uyla:
@@ -48,11 +50,14 @@ Soracakları: anahtar deposu parolası (iki kez), ad-soyad, birim, kuruluş, şe
 Sonra parolaları Gradle'ın okuduğu dosyaya yaz — **`mobile/android/keystore.properties`**:
 
 ```properties
-storeFile=pazuru-release.jks
+storeFile=../pazuru-release.jks
 storePassword=SENIN_PAROLAN
 keyAlias=pazuru
 keyPassword=SENIN_PAROLAN
 ```
+
+**`storeFile` yolu `../` ile başlamalı:** Gradle yolu `android/app/` klasörüne göre çözer;
+`pazuru-release.jks` yazarsan "Keystore file not found" ile düşer.
 
 `keytool` tek parola sorduysa `storePassword` ile `keyPassword` aynıdır.
 
@@ -146,10 +151,10 @@ değil. (Şartın sende geçerli olup olmadığını Console → Test → Kapal�
 | Varlık | Ölçü | Durum |
 | :--- | :--- | :--- |
 | Uygulama simgesi | 512×512 PNG, saydamlık yok | `mobile/assets/icon.svg`'den üretilir (aşağıda) |
-| Öne çıkan grafik | 1024×500 PNG/JPG | yok — hazırlanacak |
+| Öne çıkan grafik | 1024×500 PNG/JPG | **hazır** — `npm run play-grafik` → `assets/play-feature-1024x500.png` |
 | Telefon ekran görüntüleri | en az 2, en çok 8 | **hazır** — `mobile/store/` (6 adet, 1080×1920) |
-| Kısa açıklama | ≤ 80 karakter | yok |
-| Tam açıklama | ≤ 4000 karakter | yok |
+| Kısa açıklama | ≤ 80 karakter | **hazır** — `store/metinler.md` |
+| Tam açıklama | ≤ 4000 karakter | **hazır** — `store/metinler.md` |
 | Kategori | Oyun → Bulmaca | — |
 | İletişim e-postası | — | enesyarica@gmail.com |
 

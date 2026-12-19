@@ -3,7 +3,7 @@
 Tamamlananlar işaretlenir, satır silinmez: neyin ne zaman ve **neden** yapıldığı
 kayıtta kalsın. Mobil kabuğun kendi kurulum durumu ayrı dosyada: `mobile/kurulum.md`.
 
-Son güncelleme: 2026-10-12
+Son güncelleme: 2026-12-19
 
 ---
 
@@ -27,7 +27,9 @@ kararı ya da ikinci cihaz istiyor.
 - [ ] Alt hareket çubuğu düğme sırasını örtüyor mu (ölçümde 67 px pay var).
 - [ ] Tema düğmesiyle durum çubuğunun anlık güncellenmesi (kod var, elle denenmedi).
 - [ ] Bir bölümü baştan sona oynayıp **kazanma akışı**: ödül kutusu, coin, "sonraki seviye".
-- [ ] Gerçek bir telefonda tur (emülatör dokunma hissini vermiyor).
+- [ ] Gerçek bir telefonda tur (emülatör dokunma hissini vermiyor). Test telefonu Galaxy A16
+      (2026-12-19) USB'de MTP olarak görünüyor ama ADB arayüzü yok: `adb devices` boş. USB hata
+      ayıklama + izin penceresi gerekiyor. Sonra: `gradlew.bat assembleRelease` → `adb install -r`.
 
 ## 2. Karar bekleyen tasarım soruları
 
@@ -80,8 +82,11 @@ Süreç ve komutlar ayrı dosyada: **`mobile/yayin.md`**.
 - [x] `appId` kararı: **`com.pazuru.app`** kalıyor (2026-10-10).
 - [x] **Gizlilik metni** yazıldı: `privacy.html`, uygulama içinden de açılıyor
       (Ayarlar → Gizlilik politikası → Oku).
-- [ ] **İmzalama anahtarını üret ve YEDEKLE.** `mobile/yayin.md` §1. Kaybolursa uygulama
-      bir daha güncellenemez. Elle yapılacak tek iş bu.
+- [x] **İmzalama anahtarı üretildi ve yedeklendi** (2026-10-25). `pazuru-release.jks` +
+      `keystore.properties`, iki bilgisayarda. `npm run release` imzalı `.aab` üretiyor,
+      `keytool -printcert` sertifikayı gösteriyor (CN=enes yarica, 2054'e kadar geçerli).
+      Tuzak: `storeFile` yolu `android/app/` klasörüne göre çözülüyor, bu yüzden
+      `storeFile=../pazuru-release.jks` yazılmalı (ilk denemede "Keystore file not found").
 - [x] `privacy.html` iletişim adresi yazıldı: enesyarica@gmail.com (2026-10-12).
 - [x] **Mağaza ekran görüntüleri** üretildi (2026-10-12): `mobile/store/` içinde altı adet,
       1080×1920. Betik `mobile/store-shots.mjs` (`npm run store`). Ölçü 9:16 seçildi çünkü
@@ -90,10 +95,13 @@ Süreç ve komutlar ayrı dosyada: **`mobile/yayin.md`**.
       ekranlarında ipucu düğmesine basılarak tahtanın bir kısmı doğru değerlerle
       açılıyor — ekranlar boş görünmesin diye.
 - [x] 512×512 mağaza simgesi: `npm run play-ikon` → `mobile/assets/play-icon-512.png`.
-- [ ] Gizlilik metnini herkese açık bir adrese koy — GitHub Pages açılınca adres
+- [ ] **(ELLE, şu an tıkanan iş)** Gizlilik metnini herkese açık bir adrese koy — GitHub Pages açılınca adres
       `https://ituitis-yarica18.github.io/pazuru/privacy.html` olacak. Play URL istiyor.
-- [ ] Mağaza sayfasının kalanı: öne çıkan grafik (1024×500), kısa (≤80 krk) ve
-      tam (≤4000 krk) açıklama.
+      2026-11-15 itibarıyla adres 404: yerel git deposunda hiç commit yok ve uzak depo
+      (`remote`) tanımlı değil; GitHub'da `pazuru` deposu açılıp itilmeli, sonra Pages açılmalı.
+- [x] **Mağaza sayfasının kalanı** (2026-12-19): öne çıkan grafik
+      `mobile/assets/play-feature-1024x500.png` (`npm run play-grafik`, gerçek ekran
+      görüntülerinden), uygulama adı / kısa / tam açıklama `mobile/store/metinler.md`.
 
 ## 5. Oyun özellikleri
 
