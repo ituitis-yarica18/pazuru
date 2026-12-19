@@ -125,7 +125,7 @@
     var stage = els.board.parentElement;
     var w = stage.clientWidth || 320;
     var h = stage.clientHeight || w;
-    var avail = Math.min(w, h) - S.n - 6;
+    var avail = Math.min(w, h) - 2;      // karo boşluğu ve paspas tileFit'te
     /* RAHAT-DOKUNMA TABANI YOK — bilerek. Burada bir alt sınır (28/24/22 px)
        vardı ve sahneye sığmayan tahtayı zorla büyütüyordu; .board-stage
        `overflow: hidden` taşıdığı için taşan ALT SIRALAR sessizce kırpılıyor,
@@ -134,8 +134,9 @@
        sahnenin içinde kalıyor. Küçük ama tamamı görünen bir tahta, büyük ama
        yarısı kesik olandan iyidir. 8 px'lik sınır yalnızca ölçüm oturmadan
        çizilirse sıfır boy çıkmasın diye; resize'da yeniden hesaplanıyor. */
-    var cell = Math.max(8, Math.min(88, avail / S.n));
-    els.board.style.setProperty('--cell', cell.toFixed(1) + 'px');
+    var fit = P.tileFit(avail, S.n);
+    var cell = Math.max(8, Math.min(88, fit.cell));
+    fit.apply(els.board, cell);
   }
 
   /* -------------------------------------------------------------- kural denetimi */

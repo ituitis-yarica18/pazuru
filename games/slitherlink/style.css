@@ -20,6 +20,8 @@
   -webkit-touch-callout: none;
 }
 
+#board .mat { fill: var(--b-mat); pointer-events: none; }
+
 #board .dot { fill: var(--b-dot); }
 #board .dot.used { fill: var(--accent); }
 #board .dot.err { fill: var(--danger); }

@@ -66,12 +66,47 @@
 
   function el(id) { return document.getElementById(id); }
 
+  /* Karo tahta ölçüsü — Kakuro, KenKen, Nurikabe ve Futoshiki'nin paspası (R1-Ö4,
+     R2-G16). Eskiden hücreler 1 px çizgiyle ayrılıyordu ve her oyunun sizeBoard()'u
+     o 1 px'i kendi hesaplıyordu. Şimdi hücreler arasında --gap boşluğu, tahtanın
+     çevresinde --gap kadar iç kenar ve MAT kadar paspas var; üçü de tahta ölçüsüne
+     girmezse tahta sahneden taşar ve .board-stage alt sıraları sessizce keser.
+
+     Boşluk 3 px; hücre 30 px'in altına düşecekse 2 px (12×12 Kakuro gibi büyük
+     tahtalarda 1 px fazladan boşluk, hücreden ~1 px yer). Hücre ölçüsü aşağı
+     yuvarlanır: toFixed yukarı yuvarlayınca 12 hücrede 0,6 px taşabiliyordu. */
+  var TILE_MAT = 6;
+  function tileFit(w, cols, h, rows) {
+    if (h === undefined) { h = w; rows = cols; }
+    function size(gap) {
+      var frame = 2 * (TILE_MAT + gap);
+      return Math.min((w - frame - (cols - 1) * gap) / cols,
+                      (h - frame - (rows - 1) * gap) / rows);
+    }
+    var gap = 3, cell = size(3);
+    if (cell < 30) { gap = 2; cell = size(2); }
+    return {
+      cell: cell,
+      gap: gap,
+      /** Oyunun sınırladığı son hücre ölçüsünü tahtaya yazar. */
+      apply: function (board, c) {
+        c = Math.floor(c * 10) / 10;
+        board.style.setProperty('--cell', c + 'px');
+        board.style.setProperty('--gap', gap + 'px');
+        board.style.setProperty('--mat', TILE_MAT + 'px');
+        // köşe yuvarlaklığı hücreyle ölçeklenir ama 3–6 px arasında kalır
+        board.style.setProperty('--rad', Math.max(3, Math.min(6, c * 0.12)).toFixed(1) + 'px');
+      }
+    };
+  }
+
   // rng.js / session.js da aynı ada yazdığı için üzerine değil, içine eklenir.
   var api = {
     shuffle: shuffle,
     formatTime: formatTime,
     store: store,
     Stopwatch: Stopwatch,
+    tileFit: tileFit,
     el: el
   };
   global.Pazuru = global.Pazuru || {};

@@ -70,6 +70,7 @@
       revealed: new Array(size).fill(false),
       selected: -1, noteMode: false, hintsUsed: 0,
       solved: false,
+      tint: newTint(),
       history: [], future: []
     };
   }
@@ -81,7 +82,7 @@
       cages: S.cages, solution: S.solution,
       values: S.values, notes: S.notes, revealed: S.revealed,
       hintsUsed: S.hintsUsed, elapsed: clock.elapsed,
-      solved: S.solved
+      solved: S.solved, tint: S.tint
     });
   }
 
@@ -97,6 +98,7 @@
     S.revealed = d.revealed || S.revealed;
     S.hintsUsed = d.hintsUsed || 0;
     S.solved = !!d.solved;
+    if (typeof d.tint === 'number') S.tint = d.tint;
     clock.reset(d.elapsed || 0);
     return true;
   }
@@ -120,12 +122,8 @@
     for (var i = 0; i < n * n; i++) {
       var r = (i / n) | 0, c = i % n;
       var d = document.createElement('div');
+      // Kafes sınırları artık sınıfla değil paintCages()'in karo gölgeleriyle çiziliyor.
       var cls = 'cell';
-      if (c === n - 1) cls += ' last-col';
-      if (r === n - 1) cls += ' last-row';
-      // kafes sınırı: sağdaki / alttaki komşu başka kafesteyse kalın çizgi
-      if (c < n - 1 && S.owner[i] !== S.owner[i + 1]) cls += ' cage-right';
-      if (r < n - 1 && S.owner[i] !== S.owner[i + n]) cls += ' cage-bottom';
       d.className = cls;
       d.dataset.index = i;
 
@@ -152,7 +150,108 @@
       cellEls[i] = { root: d, num: num, notes: notes, base: cls };
     }
 
+    paintCages();
     sizeBoard();
+  }
+
+  /* ------------------------------------------------------- kafes renkleri
+
+     Her kafes altı pastel tonundan birini alır (--b-tint-1…6, iki temada ayrı).
+     Komşu iki kafes asla aynı tonu almaz: kafes komşuluğu düzlemsel bir graf,
+     düzlemsel graflar 5-dejeneredir, yani "en küçük derece sona" sırasıyla
+     açgözlü boyama 6 renge her zaman sığar (her kafes boyanırken en çok 5 komşusu
+     önceden boyanmış olur). Serbest kalan tonlardan en az kullanılanı seçilir ki
+     tahta tek renge yığılmasın.
+
+     S.tint paletin sırasını karıştıran tohum. 🗑️ ve "baştan başla" onu yeniler:
+     aynı bulmaca yeni renklerle açılır, tekrar oynamak tazelenir (R1-Ö20). */
+
+  var TINTS = 6;
+
+  function newTint() { return (Math.random() * 2147483647) | 0; }
+
+  function cageTints(seed) {
+    var n = S.n, m = S.cages.length;
+    var adj = [], i, k;
+    for (i = 0; i < m; i++) adj.push({});
+    for (i = 0; i < n * n; i++) {
+      var a = S.owner[i];
+      if (i % n < n - 1 && S.owner[i + 1] !== a) { adj[a][S.owner[i + 1]] = 1; adj[S.owner[i + 1]][a] = 1; }
+      if (i + n < n * n && S.owner[i + n] !== a) { adj[a][S.owner[i + n]] = 1; adj[S.owner[i + n]][a] = 1; }
+    }
+
+    // en küçük derece sona: her adımda kalan grafta derecesi en küçük kafes çıkarılır
+    var deg = [], gone = [], order = [];
+    for (i = 0; i < m; i++) { deg.push(Object.keys(adj[i]).length); gone.push(false); }
+    for (var step = 0; step < m; step++) {
+      var best = -1;
+      for (i = 0; i < m; i++) if (!gone[i] && (best < 0 || deg[i] < deg[best])) best = i;
+      gone[best] = true;
+      order.push(best);
+      for (k in adj[best]) if (!gone[k]) deg[k]--;
+    }
+    order.reverse();
+
+    // tohumdan paletin karışık sırası (küçük bir LCG ile Fisher-Yates)
+    var perm = [], x = seed >>> 0;
+    for (i = 0; i < TINTS; i++) perm.push(i);
+    for (i = TINTS - 1; i > 0; i--) {
+      x = (x * 1103515245 + 12345) >>> 0;
+      var j = x % (i + 1), t = perm[i];
+      perm[i] = perm[j]; perm[j] = t;
+    }
+
+    var col = new Array(m), used = [];
+    for (i = 0; i < m; i++) col[i] = -1;
+    for (i = 0; i < TINTS; i++) used.push(0);
+    order.forEach(function (ci) {
+      var banned = {};
+      for (var nb in adj[ci]) if (col[nb] >= 0) banned[col[nb]] = true;
+      var pick = -1;
+      for (var q = 0; q < TINTS; q++) {
+        var cand = perm[q];
+        if (banned[cand]) continue;
+        if (pick < 0 || used[cand] < used[pick]) pick = cand;
+      }
+      if (pick < 0) pick = perm[0];          // düzlemsel grafta olmaz; yine de güvence
+      col[ci] = pick;
+      used[pick]++;
+    });
+    return col;
+  }
+
+  /* Her hücreye kafes tonu, köşe yuvarlaklığı ve "dikiş" gölgesi.
+     Aynı kafesteki sağ/alt komşuya doğru hücrenin gölgesi tam --gap kadar
+     kaydırılır ve aradaki boşluğu karonun koyulaşmış rengiyle doldurur (önce
+     yarı saydam --b-seam, altında kafes tonu). Dört hücresi de aynı kafeste olan
+     köşede çapraz gölge ortadaki küçük kareyi kapatır; yoksa kafesin içinde
+     sınır rengi bir nokta kalırdı. Komşusuyla birleşen kenarın köşeleri sivri:
+     yuvarlak kalsa dikişin uçlarında çentik açılırdı. */
+  function paintCages() {
+    var n = S.n, own = S.owner;
+    var tints = cageTints(S.tint);
+    for (var i = 0; i < n * n; i++) {
+      var r = (i / n) | 0, c = i % n, o = own[i];
+      var R = c < n - 1 && own[i + 1] === o;
+      var B = r < n - 1 && own[i + n] === o;
+      var L = c > 0 && own[i - 1] === o;
+      var T = r > 0 && own[i - n] === o;
+      var D = R && B && own[i + n + 1] === o;
+      var st = cellEls[i].root.style;
+      st.setProperty('--tint', 'var(--b-tint-' + (tints[o] + 1) + ')');
+      st.borderRadius = [T || L, T || R, B || R, B || L].map(function (sharp) {
+        return sharp ? '0' : 'var(--rad)';
+      }).join(' ');
+      var sh = [];
+      function seam(x, y) {
+        sh.push(x + ' ' + y + ' 0 var(--b-seam)', x + ' ' + y + ' 0 var(--tint)');
+      }
+      if (R) seam('var(--gap)', '0');
+      if (B) seam('0', 'var(--gap)');
+      if (D) seam('var(--gap)', 'var(--gap)');
+      if (sh.length) st.setProperty('--seam', sh.join(', '));
+      else st.removeProperty('--seam');
+    }
   }
 
   /**
@@ -164,7 +263,7 @@
     var stage = els.board.parentElement;
     var w = stage.clientWidth || 320;
     var h = stage.clientHeight || w;
-    var avail = Math.min(w, h) - 6;                 // 2px kenarlık + pay
+    var avail = Math.min(w, h) - 2;                 // yuvarlama payı
     /* RAHAT-DOKUNMA TABANI YOK — bilerek. Burada bir alt sınır (28/24/22 px)
        vardı ve sahneye sığmayan tahtayı zorla büyütüyordu; .board-stage
        `overflow: hidden` taşıdığı için taşan ALT SIRALAR sessizce kırpılıyor,
@@ -173,8 +272,9 @@
        sahnenin içinde kalıyor. Küçük ama tamamı görünen bir tahta, büyük ama
        yarısı kesik olandan iyidir. 8 px'lik sınır yalnızca ölçüm oturmadan
        çizilirse sıfır boy çıkmasın diye; resize'da yeniden hesaplanıyor. */
-    var cell = Math.max(8, Math.min(96, avail / S.n));
-    els.board.style.setProperty('--cell', cell.toFixed(1) + 'px');
+    var fit = P.tileFit(avail, S.n);
+    var cell = Math.max(8, Math.min(96, fit.cell));
+    fit.apply(els.board, cell);
   }
 
   /* ------------------------------------------------------------------- çizim */
@@ -494,6 +594,8 @@
       S.notes[i] = 0;
       if (!S.revealed[i]) S.values[i] = 0;
     }
+    S.tint = newTint();          // baştan başlamak yeni renklerle (R1-Ö20)
+    paintCages();
     render();
     saveState();
   }
@@ -509,6 +611,8 @@
     S.solved = false;
     S.history.length = 0; S.future.length = 0;
     S.selected = -1;
+    S.tint = newTint();
+    paintCages();
     clock.reset(0);
     pauseIcon('pause'); els.pause.title = 'Pause';
     hideOverlay();

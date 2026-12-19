@@ -10,13 +10,17 @@
   position: relative;
 }
 
+/* Karo tahta (R1-Ö4, R2-G16): hücreler arasında --gap kadar boşluk, çevrede
+   koyu "paspas". --gap/--mat/--rad game.js sizeBoard()'dan (Pazuru.tileFit).
+   Sürükleyerek boyarken parmak boşluğa denk gelirse elementFromPoint tahtayı
+   döndürür ve o pointermove atlanır; bir sonraki hareket komşu hücreye düşer. */
 #board {
   display: grid;
-  gap: 1px;
-  background: var(--line);
-  border: 2px solid var(--b-frame);
-  border-radius: 6px;
-  padding: 1px;
+  gap: var(--gap, 3px);
+  padding: var(--gap, 3px);
+  background: var(--b-mat);
+  border: var(--mat, 6px) solid var(--b-mat);
+  border-radius: 14px;
   user-select: none;
   /* none, manipulation değil: tahtada parmak kaydırmak sürükleyerek boyamadır.
      manipulation kaydırmayı tarayıcıya bırakıyor ve pointermove hiç gelmiyordu. */
@@ -26,6 +30,7 @@
 .cell {
   width: var(--cell);
   height: var(--cell);
+  border-radius: var(--rad, 4px);
   position: relative;
   display: grid;
   place-items: center;

@@ -180,9 +180,15 @@
        sahnenin içinde kalıyor. Küçük ama tamamı görünen bir tahta, büyük ama
        yarısı kesik olandan iyidir. 8 px'lik sınır yalnızca ölçüm oturmadan
        çizilirse sıfır boy çıkmasın diye; resize'da yeniden hesaplanıyor. */
-    var cell = Math.max(8, Math.min(96, (Math.min(w, h) - 4) / span));
-    els.board.style.setProperty('--cell', cell.toFixed(1) + 'px');
-    els.board.style.setProperty('--sign', (cell * 0.42).toFixed(1) + 'px');
+    // işaret sütunları hücre gibi ölçekleniyor; paspas ve iç kenar sabit (tileFit
+    // ile aynı ölçüler: 6 px paspas + 3 px iç kenar, iki yanda)
+    var frame = 2 * (6 + 3) + 2;
+    var cell = Math.max(8, Math.min(96, (Math.min(w, h) - frame) / span));
+    cell = Math.floor(cell * 10) / 10;
+    els.board.style.setProperty('--cell', cell + 'px');
+    els.board.style.setProperty('--sign', (Math.floor(cell * 4.2) / 10) + 'px');
+    els.board.style.setProperty('--gap', '3px');
+    els.board.style.setProperty('--mat', '6px');
   }
 
   /* ------------------------------------------------------------------- çizim */

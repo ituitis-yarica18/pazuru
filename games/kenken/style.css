@@ -10,47 +10,59 @@
   position: relative;
 }
 
+/* Karo tahta (R1-Ö4). Hücreler arasında çizgi yerine --gap kadar boşluk var ve
+   boşluktan tahtanın zemini görünür. Zemin kafes sınırı rengidir (--b-cage-line):
+   iki kafes arasındaki boşluk böylece eski kalın kafes çizgisinin yerini tutar.
+   Aynı kafesin iki hücresi arasındaki boşluk ise hücrenin gölgesiyle karonun
+   koyulaşmış rengine boyanır (aşağıda --seam) — kafes bir bütün gibi okunur,
+   hücreler yine ayrı görünür. Dış kenarlık "paspas": tahtayı panelden ayırır.
+   --gap ve --mat game.js sizeBoard()'dan gelir; tahta ölçüsü ikisini de sayar. */
 #board {
   display: grid;
-  border: 2px solid var(--b-frame);
-  border-radius: 6px;
-  overflow: hidden;
+  gap: var(--gap, 3px);
+  padding: var(--gap, 3px);
+  background: var(--b-cage-line);
+  background-clip: padding-box;
+  border: var(--mat, 6px) solid var(--b-mat);
+  border-radius: 14px;
   user-select: none;
   touch-action: manipulation;
 }
 
+/* Hücre arka planı = kafes rengi (--tint, game.js'te grafik boyamayla atanır).
+   Durumlar (satır/sütun, eşleşen rakam, seçili, hata) düz renk değil, üste binen
+   yarı saydam katman: kafes rengi seçili satır boyunca da okunmaya devam eder.
+   --seam: aynı kafesteki sağ/alt komşuya uzanan gölgeler (game.js hesaplar);
+   seçili halka da box-shadow olduğu için ikisi aynı listede birleşir. */
 .cell {
   width: var(--cell);
   height: var(--cell);
   position: relative;
   display: grid;
   place-items: center;
-  background: var(--b-cell);
+  background-color: var(--tint, var(--b-cell));
+  background-image: linear-gradient(var(--veil, transparent), var(--veil, transparent));
+  border-radius: var(--r-tl, 0) var(--r-tr, 0) var(--r-br, 0) var(--r-bl, 0);
+  box-shadow: var(--seam, 0 0 transparent);
   font-size: calc(var(--cell) * 0.46);
   font-family: var(--mono);
   color: var(--accent);
   cursor: pointer;
-  /* ince iç çizgiler; kafes sınırları aşağıda kalınlaştırılır */
-  border-right: 1px solid var(--line-soft);
-  border-bottom: 1px solid var(--line-soft);
-  transition: background 0.12s, color 0.12s;
+  transition: background-color 0.12s, color 0.12s;
 }
-.cell.last-col { border-right: none; }
-.cell.last-row { border-bottom: none; }
-
-/* kafes sınırları */
-.cell.cage-right { border-right: 2px solid var(--b-frame); }
-.cell.cage-bottom { border-bottom: 2px solid var(--b-frame); }
 
 /* Dokunmatikte :hover son dokunulana yapışıyor; yalnızca fareyle. Yerinde
    sarıldı: aşağıdaki durum kuralları (seçili, ipucu…) hover'ı ezmeye devam etsin. */
-@media (hover: hover) { .cell:hover { background: var(--b-cell-hover); } }
-.cell.peer { background: var(--b-peer); }
-.cell.match { background: var(--b-match); }
-.cell.selected { background: var(--b-sel); box-shadow: inset 0 0 0 2px var(--accent); }
-.cell.same-cage { background: var(--b-group); }
+@media (hover: hover) { .cell:hover { --veil: var(--b-peer-veil); } }
+.cell.same-cage { --veil: var(--b-group-veil); }
+.cell.peer { --veil: var(--b-peer-veil); }
+.cell.match { --veil: var(--b-match-veil); }
+.cell.selected {
+  --veil: var(--b-sel-veil);
+  box-shadow: inset 0 0 0 2px var(--accent), var(--seam, 0 0 transparent);
+}
 .cell.revealed { color: var(--good); }
-.cell.conflict { color: var(--danger); background: var(--danger-dim); }
+.cell.conflict { color: var(--danger); --veil: var(--danger-dim); }
 
 .cage-label {
   position: absolute;

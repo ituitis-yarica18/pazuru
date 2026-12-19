@@ -13,13 +13,23 @@
   position: relative;
 }
 
+/* Karo tahta (R1-Ö4, R2-G16): hücreler arasında 1 px çizgi yerine --gap kadar
+   boşluk, boşluktan ve çevreden koyu "paspas" görünür. Blok ve beyaz hücre
+   ayrımı zaten renkte (blok hücreden açık); karo boşluğu bunu bozmaz.
+   --gap/--mat/--rad game.js sizeBoard()'dan (Pazuru.tileFit) gelir.
+
+   Pastel blok dolgusu (R1-Ö5) Kakuro'ya bilerek UYGULANMADI: KenKen'de her
+   hücre tek bir kafese aittir, Kakuro'da ise her beyaz hücre iki toplama (yatay
+   ve dikey) aynı anda girer. Hücreyi bir toplamın rengine boyamak öbürünü
+   gizler; bitişik beyaz hücre bölgelerini boyamak da işe yaramaz, çünkü tahtanın
+   neredeyse tamamı tek bir bölgedir. */
 #board {
   display: grid;
-  gap: 1px;
-  background: var(--line-soft);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 1px;
+  gap: var(--gap, 3px);
+  padding: var(--gap, 3px);
+  background: var(--b-mat);
+  border: var(--mat, 6px) solid var(--b-mat);
+  border-radius: 14px;
   user-select: none;
   touch-action: manipulation;
 }
@@ -27,6 +37,7 @@
 .cell {
   width: var(--cell);
   height: var(--cell);
+  border-radius: var(--rad, 4px);
   position: relative;
   display: grid;
   place-items: center;

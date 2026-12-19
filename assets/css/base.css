@@ -6,6 +6,41 @@
    <html data-theme="..."> ile değişir (bkz. assets/js/theme.js). Oyun tahtalarının
    renkleri de burada (--b-* tokenleri), çünkü tema düğmesi tahtaları da çevirmeli. */
 
+/* ---------------------------------------------------------------- yazı tipi
+
+   Nunito (SIL OFL 1.1, lisans: ../fonts/OFL.txt) uygulamanın içinde gömülü.
+   Önceden yığın "Segoe UI, Inter, …" ile başlıyordu; Android'de bunların hiçbiri
+   yok, yani görünüm cihazdan cihaza tesadüfi değişiyordu (R2-G12, R1-Ö9).
+
+   Kaynak: github.com/google/fonts ofl/nunito, değişken (wght) sürüm. Ağırlık
+   ekseni 400–800'e kırpıldı ve iki alt kümeye bölündü; unicode-range sayesinde
+   tarayıcı Kiril dosyasını yalnızca Rusça metin ekrana geldiğinde yükler.
+     latin + latin-ext (Türkçe, Almanca, İspanyolca, Fransızca, Portekizce): 52 KB
+     cyrillic (kural kutusunun RU dili): 19 KB
+   Bu iki aralıkta olmayan bir karakter (✓, ✕, emoji…) --font yığınındaki
+   sonraki sistem fontuna düşer. swap: font gelene kadar metin sistem fontuyla
+   görünür, boş ekran olmaz. */
+@font-face {
+  font-family: "Nunito";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("../fonts/nunito-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+    U+FEFF, U+FFFD, U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+@font-face {
+  font-family: "Nunito";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("../fonts/nunito-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
 :root {
   color-scheme: dark;
 
@@ -84,14 +119,48 @@
 
   /* ---- oyun tahtaları ---- */
   --b-frame: #6e8299;          /* tahta ve kafes kenarlıkları */
-  --b-cell: #151d26;           /* oynanabilir hücre */
-  --b-cell-hover: #1b2530;
-  --b-peer: #19222c;           /* aynı satır/sütun */
-  --b-match: #22334a;          /* aynı değer */
-  --b-sel: #26394f;            /* seçili */
-  --b-given: #202a35;          /* başlangıç ipucu (değiştirilemez) */
-  --b-given-line: #37444f;
-  --b-group: #1d2833;          /* aynı kafes */
+  /* Faz B2 koyu tahta ayarı (R2-G2). Eski değerlerde aynı satır/sütun hücreye
+     1.04:1'di — telefonda hiç görünmüyordu — ve seçili ile eşleşen rakam aynı
+     tonun iki yakın kademesiydi. Şimdi dört kademe birbirinden ayrı:
+       hücre → satır/sütun 1.15:1 → eşleşen rakam 1.55:1 → seçili 1.93:1
+     Seçili hücrede vurgu rakamı (#5cb2ff) 3.76:1 — büyük rakam için yeterli, ayrıca
+     vurgu halkası var. Hücre bir tık açıldı (#151d26 → #172029) ki koyu paspas
+     üstünde karo olarak seçilsin; Nurikabe denizi buna karşı hâlâ 3.12:1. */
+  --b-cell: #172029;           /* oynanabilir hücre */
+  --b-cell-hover: #1d2733;
+  --b-peer: #202b38;           /* aynı satır/sütun */
+  --b-match: #23405f;          /* aynı değer */
+  --b-sel: #2b4e78;            /* seçili */
+  --b-given: #222d3a;          /* başlangıç ipucu (değiştirilemez) */
+  --b-given-line: #3a4856;
+  --b-group: #1e2936;          /* aynı kafes */
+
+  /* Karo tahta (R1-Ö4, R2-G16). Hücreler arasında çizgi yok, 2–3 px boşluk var;
+     boşluktan görünen renk --b-mat. Aynı renk tahtanın çevresinde 6 px'lik
+     yumuşak bir "paspas" olur ve tahtayı panelden ayırır. Koyu temada panelden
+     ve hücreden koyu (1.15:1), açık temada beyaz panelden gri. */
+  --b-mat: #0c1117;
+  /* KenKen kafes sınırı: kafesler arasındaki boşluk bu renkte görünür. Koyu
+     temada pastel karolardan AÇIK bir çizgi — eski kalın kafes çizgisinin
+     karşılığı; kafes içindeki boşluk ise karonun koyulaşmış rengi (--b-seam). */
+  --b-cage-line: #55687f;
+  --b-seam: rgba(0, 0, 0, 0.22);
+
+  /* KenKen kafes dolguları (R1-Ö5). Komşu kafes aynı rengi almaz (game.js'te
+     grafik boyama). Koyu temada koyu-doygun pastel: vurgu rakamı hepsinde
+     ≥ 5.3:1, kafes etiketi (--b-ink) ≥ 7:1. */
+  --b-tint-1: #1d2f4a;         /* mavi */
+  --b-tint-2: #1c3a2c;         /* yeşil */
+  --b-tint-3: #312650;         /* mor */
+  --b-tint-4: #3d3019;         /* kehribar */
+  --b-tint-5: #173b3e;         /* camgöbeği */
+  --b-tint-6: #42243a;         /* gül */
+  /* Pastel karonun üstüne binen yarı saydam durum katmanları: düz renk verilse
+     seçili satır boyunca kafes renkleri kaybolurdu. */
+  --b-peer-veil: rgba(255, 255, 255, 0.06);
+  --b-group-veil: rgba(255, 255, 255, 0.04);
+  --b-match-veil: rgba(92, 178, 255, 0.20);
+  --b-sel-veil: rgba(92, 178, 255, 0.30);
   /* Kakuro blok hücresi. Eskiden hücreden de koyuydu (1.11:1) ve iki tür
      birbirine karışıyordu; şimdi hücreden AÇIK "kabarık gri" karo (1.59:1). */
   --b-block: #323f4f;
@@ -103,7 +172,8 @@
   /* Nurikabe deniz. Eskiden neredeyse siyahtı (#070a0e) ve boş hücreye karşı
      yalnızca 1.17:1 kalıyordu — telefonda boyalı/boyasız ayrımı kayboluyordu.
      Koyu zeminde koyu bir deniz 3:1'e ulaşamaz, bu yüzden deniz hücreden AÇIK bir
-     mavi: boş hücreye 3.22:1, ada işaretine 2.26:1. Çözülmüş deniz yeşil, 3.26:1. */
+     mavi: boş hücreye 3.12:1 (B2'de hücre bir tık açılınca 3.22'den indi, eşik
+     3:1 korunuyor), ada işaretine 2.26:1. Çözülmüş deniz yeşil, 3.16:1. */
   --b-sea: #3f6f9e;
   --b-sea-hover: #4a7cad;
   --b-sea-win: #2b7a57;
@@ -122,7 +192,9 @@
 
   --radius: 14px;
   --radius-sm: 9px;
-  --font: "Segoe UI", Inter, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  /* Nunito'da olmayan her karakter (Kiril dosyası yüklenemezse Rusça dahil)
+     sistem fontlarına düşer; Roboto Android'in, Segoe UI Windows'un fontu. */
+  --font: "Nunito", system-ui, -apple-system, Roboto, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
 }
 
@@ -208,6 +280,21 @@
   --b-given: #e6edf5;
   --b-given-line: #c0cdda;
   --b-group: #f0f5fb;
+  --b-mat: #dbe4ee;            /* beyaz karoya 1.28:1, beyaz panele de aynı */
+  --b-cage-line: #7d91aa;
+  --b-seam: rgba(22, 34, 47, 0.10);
+  /* Açık temada çok açık pastel: vurgu rakamı (#1f74c8) hepsinde ≥ 3.9:1
+     (beyazda 4.6:1); rakamlar hücrenin yarısı boyunda olduğu için yeterli. */
+  --b-tint-1: #e3edfc;
+  --b-tint-2: #def4e5;
+  --b-tint-3: #ebe5fb;
+  --b-tint-4: #fcefd8;
+  --b-tint-5: #daf2ef;
+  --b-tint-6: #fbe4ed;
+  --b-peer-veil: rgba(31, 116, 200, 0.07);
+  --b-group-veil: rgba(31, 116, 200, 0.05);
+  --b-match-veil: rgba(31, 116, 200, 0.17);
+  --b-sel-veil: rgba(31, 116, 200, 0.26);
   --b-block: #b8c6d6;          /* beyaz hücreye 1.74:1 (önce 1.31) */
   --b-block-line: #7d8fa4;
   --b-ink: #2f3f52;            /* blokta 6.2:1, beyazda 10.8:1 */
@@ -651,9 +738,11 @@ body.picking-target #board .hit { cursor: crosshair !important; }
 
 /* Kural kutusunun dil seçicisi. Sağ üstteki ✕ ile çakışmasın diye sağda pay var. */
 .lang-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: -6px 46px 14px 0; }
+/* Nunito'nun büyük harfleri Segoe'den geniş: 7 dil 384 px'te tek satıra sığsın
+   diye yatay dolgu 7→5 px, harf aralığı 0.4→0.2 px (B2'de ölçüldü). */
 .lang-chip {
-  font: 600 11px/1 var(--font); font-variant-numeric: tabular-nums; letter-spacing: 0.4px;
-  padding: 6px 7px; border-radius: 6px; cursor: pointer;
+  font: 600 11px/1 var(--font); font-variant-numeric: tabular-nums; letter-spacing: 0.2px;
+  padding: 6px 5px; border-radius: 6px; cursor: pointer;
   color: var(--muted); background: transparent; border: 1px solid var(--line);
 }
 .lang-chip.on { color: var(--on-accent); background: var(--accent-dim); border-color: var(--accent-edge); }

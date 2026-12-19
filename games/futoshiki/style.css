@@ -13,10 +13,17 @@
   position: relative;
 }
 
+/* Futoshiki zaten karo: hücreler ayrı, yuvarlak kutular ve aralarında işaret
+   sütunları var. B2'de yalnızca paspas eklendi (R2-G16) — tahta panelden ayrılsın.
+   Boyut game.js sizeBoard()'da: paspas ve iç kenar tahta ölçüsünden düşülüyor. */
 #board {
   display: grid;
   justify-content: center;
   align-content: center;
+  padding: var(--gap, 3px);
+  background: var(--b-mat);
+  border: var(--mat, 6px) solid var(--b-mat);
+  border-radius: 14px;
   user-select: none;
   touch-action: manipulation;
 }

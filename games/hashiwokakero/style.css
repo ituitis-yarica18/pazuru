@@ -20,6 +20,8 @@
   -webkit-touch-callout: none;
 }
 
+#board .mat { fill: var(--b-mat); pointer-events: none; }
+
 /* köprüler */
 #board .bridge {
   stroke: var(--accent);

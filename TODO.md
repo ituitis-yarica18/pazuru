@@ -36,9 +36,11 @@ kararı ya da ikinci cihaz istiyor.
       · **Nurikabe'de sürükleyerek boyama dokunmatikte hiç çalışmıyordu.** Olaylar
         `mousedown`/`mouseover` idi; dokunmada bunlar yalnızca tek dokunuşta üretiliyor.
         Pointer olaylarına + `touch-action: none`'a geçildi; sürükleme tek geri al adımı.
-- [ ] Kazanma akışı gerçek cihazda baştan sona oynanmadı (ödül kutusu, coin, "sonraki seviye").
-- [ ] Nurikabe koyu temada boyanmış deniz (#06090d civarı) ile boş hücre arasındaki fark
-      telefonda zor seçiliyor; açık temada sorun yok. Renk tokeni gözden geçirilebilir.
+- [x] Kazanma akışı gerçek cihazda baştan sona oynandı (2026-12-19, kullanıcı; ödül kutusu,
+      coin, "sonraki seviye").
+- [x] Nurikabe koyu temada boyanmış deniz ile boş hücre ayrımı (2026-12-19, Faz A): deniz
+      #3f6f9e, boş hücreden AÇIK mavi; 3.22:1 (B2'de hücre bir tık açılınca 3.12:1, eşik
+      3:1). Kullanıcı ve yönetici onayladı.
 
 - [x] **Arayüz İngilizce, kurallar 7 dilde** (2026-12-19, kullanıcı kararı). Bütün
       arayüz metinleri İngilizce; yalnızca "How to play" kutusu çok dilli: en, tr, de,
@@ -64,21 +66,37 @@ kararı ya da ikinci cihaz istiyor.
       yazar, yalnızca oyuncu girdilerini temizler; süre ve ipucu hücreleri kalır (sil +
       geri al ile süre hilesi olmasın). Çözülmüş tahtada eski tam sıfırlama.
 - [x] **Günlük ekran tek sayfaya sığıyor** (2026-12-19), "Back to menu" metni kısaldı.
+- [x] **Görsel yenileme** (2026-12-19, üç tur). Gerekçe ve karar raporları depo DIŞINDA:
+      `c:\Users\enesy\Desktop\pazuru\tasarim-raporlari\` (`1-queenzle-raporu.md`,
+      `2-genel-tasarim-raporu.md`, `3-karar.md`).
+      · Faz A: token düzeltmeleri (Nurikabe koyu deniz, Kakuro blok), ses sistemi, yön
+        düğmesi tam daire ok, menü/günlük sığma.
+      · Faz B1: titreşim, yön düğmesi balonu, grup tamamlanınca parıltı, renge bağlı
+        olmayan durum işaretleri (köşe noktası, üstü çizili toplam, ✓ / kesikli çerçeve).
+      · Faz B2: karo tahta (hücreler arası 2–3 px boşluk, yuvarlak köşe) + tahta paspası
+        (`Pazuru.tileFit`, `--b-mat`); KenKen'de pastel kafes dolgusu (komşu kafes aynı
+        renk almaz, 🗑️ ile renkler karışır); koyu tema tahta tokenleri yeniden ayarlandı;
+        Nunito (OFL) gömüldü, `assets/fonts/` (latin+latin-ext 52 KB, Kiril 19 KB).
 - [ ] Mağaza ekran görüntüleri ve öne çıkan grafik hâlâ Türkçe arayüzü gösteriyor —
       `npm run store` ve `npm run play-grafik` ile yeniden üretilmeli.
 
 ## 2. Karar bekleyen tasarım soruları
 
-- [ ] **↻/↺ yön düğmesinin simgesi.** Yanındaki geri al `↶` ve ileri `↷` ile karışıyor —
+- [x] **↻/↺ yön düğmesinin simgesi.** Yanındaki geri al `↶` ve ileri `↷` ile karışıyor —
       üç yuvarlak ok yan yana duruyor. Seçenekler: farklı bir simge çifti (⇄/⇆),
       düğmeyi sıranın diğer ucuna almak, ya da her zaman vurgulu göstermek.
       → 2026-12-19 (Faz A, A6): simge TAM daire oka çevrildi (icons.js cycle-cw/ccw);
-      geri al/yinele yarım kıvrık ok. Cihazda karışıyor mu bakılacak.
-- [ ] **Ana menüdeki "0 / 6 çözüldü".** Günlük görev kartında duruyor. Günlük ekranındaki
+      geri al/yinele yarım kıvrık ok. Faz B1'de basınca yeni dokunuş sırasını gösteren
+      balon eklendi (dirtoggle.js) — düğmenin ne yaptığı artık simgeye bağlı değil.
+- [x] **Ana menüdeki "0 / 6 çözüldü".** Günlük görev kartında duruyor. Günlük ekranındaki
       aynı türden sayaçlar kaldırıldı; bu bilerek bırakıldı, kalsın mı?
-- [ ] **Kampanya ekranı (`campaign.html`) tavanı gösteriyor.** Toplam seviye *yazıları*
+      → 2026-12-19 (Faz B1): yazı kalktı, yerine Play düğmesinin altında altı türün küçük
+      simgeleri; çözülen tür kendi kimlik renginde.
+- [x] **Kampanya ekranı (`campaign.html`) tavanı gösteriyor.** Toplam seviye *yazıları*
       kaldırıldı ama 1–30 kutuları ve yüzde çubuğu hâlâ bir sonu ima ediyor. "Sınırsız
       hissi" oraya kadar uzanacaksa o ekranın yeniden düşünülmesi gerekiyor.
+      → 2026-12-19: sekmeli yeniden tasarımla çözüldü (§1 "Bölümler ekranı sadeleşti"):
+      yalnızca bitmiş bölümler + sıradaki; kilitli kutular ve yüzde çubuğu yok.
 - [ ] **Tahta ile sayı klavyesi arasındaki boşluk.** Tahta kare ve genişlikle sınırlı
       olduğu için dikeyde artan alan kalıyor. Tahtayı yukarı yaslamak ya da klavyeyi
       büyütmek bir seçenek — şu an dikeyde ortalanmış durumda.
@@ -133,7 +151,8 @@ Süreç ve komutlar ayrı dosyada: **`mobile/yayin.md`**.
       ekranlarında ipucu düğmesine basılarak tahtanın bir kısmı doğru değerlerle
       açılıyor — ekranlar boş görünmesin diye.
 - [x] 512×512 mağaza simgesi: `npm run play-ikon` → `mobile/assets/play-icon-512.png`.
-- [ ] **(ELLE, şu an tıkanan iş)** Gizlilik metnini herkese açık bir adrese koy — GitHub Pages açılınca adres
+- [x] **(ELLE)** Gizlilik metnini herkese açık bir adrese koy — 2026-12-19: GitHub Pages açık,
+      `https://ituitis-yarica18.github.io/pazuru/privacy.html` 200 dönüyor. Eski not: GitHub Pages açılınca adres
       `https://ituitis-yarica18.github.io/pazuru/privacy.html` olacak. Play URL istiyor.
       2026-11-15 itibarıyla adres 404: yerel git deposunda hiç commit yok ve uzak depo
       (`remote`) tanımlı değil; GitHub'da `pazuru` deposu açılıp itilmeli, sonra Pages açılmalı.

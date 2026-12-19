@@ -113,6 +113,15 @@
     b.setAttribute('viewBox', '0 0 ' + (cols * U + 2 * PAD) + ' ' + (rows * U + 2 * PAD));
     b.classList.remove('solved');
 
+    /* Paspas (R2-G16): öbür tahtalardaki zeminin SVG karşılığı. Bu tahtada hücre
+       yok — noktalar/adalar ve çizgiler var — o yüzden "karo" uygulanmadı; yalnızca
+       viewBox'ın tamamını kaplayan yuvarlak köşeli bir zemin. SVG sahneyi oranını
+       koruyarak doldurduğu için zemin tam tahtanın göründüğü alana oturur ve
+       ölçüye bir şey eklemez. En arkada çizilir, dokunuşu yutmaz. */
+    b.appendChild(svg('rect', {
+      'class': 'mat', x: 0, y: 0, width: cols * U + 2 * PAD, height: rows * U + 2 * PAD, rx: 16, ry: 16
+    }));
+
     gfx = { edges: new Array(topo.nE), crosses: new Array(topo.nE), hits: new Array(topo.nE), dots: [], clues: [] };
 
     var gHit = svg('g', {}), gCross = svg('g', {}), gEdge = svg('g', {}), gDot = svg('g', {}), gClue = svg('g', {});
