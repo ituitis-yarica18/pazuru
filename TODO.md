@@ -59,6 +59,11 @@ kararı ya da ikinci cihaz istiyor.
 - [x] **Masaüstü ve bilgilendirme metinleri kaldırıldı** (2026-12-19): kural kutusundaki
       Ctrl+Z / sağ tık satırları (7 dilde), "ilerleme bu cihazda saklanır" notları,
       işlevsiz "ses yok" ayarı. Klavye kısayol KODU duruyor, yalnızca yazısı gitti.
+- [x] **🗑️ artık geri alınabilir** (2026-12-19): çöp kutusu restart() çağırıp geri alma
+      geçmişini, süreyi ve ipuçlarını da siliyordu. Altı oyunda `clearBoard()`: geçmişe
+      yazar, yalnızca oyuncu girdilerini temizler; süre ve ipucu hücreleri kalır (sil +
+      geri al ile süre hilesi olmasın). Çözülmüş tahtada eski tam sıfırlama.
+- [x] **Günlük ekran tek sayfaya sığıyor** (2026-12-19), "Back to menu" metni kısaldı.
 - [ ] Mağaza ekran görüntüleri ve öne çıkan grafik hâlâ Türkçe arayüzü gösteriyor —
       `npm run store` ve `npm run play-grafik` ile yeniden üretilmeli.
 

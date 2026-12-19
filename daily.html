@@ -7,12 +7,21 @@
 <link rel="stylesheet" href="assets/css/base.css">
 <script src="assets/js/theme.js"></script>
 <style>
-  .split { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+  /* Ekran kaydırmadan tek sayfaya sığsın (2026-12-19, kullanıcı geri bildirimi):
+     Galaxy A16'da içerik ~85 dp taşıyordu. Kenar dolguları, takvim kutularının
+     yüksekliği ve görev satırları biraz kısıldı; 6 haftalık aylar da sığıyor. */
+  .wrap {
+    padding:
+      calc(12px + env(safe-area-inset-top, 0px)) 0
+      calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+  .topbar { margin-bottom: 12px; }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 12px; align-items: start; }
   @media (max-width: 900px) { .split { grid-template-columns: minmax(0, 1fr); } }
 
-  .cal { padding: 16px 18px; }
+  .cal { padding: 14px 16px; }
   .cal-head {
-    display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+    display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
   }
   .cal-head h2 { margin: 0; font-size: 17px; flex: 1 1 auto; }
 
@@ -21,13 +30,13 @@
     text-align: center; font-size: 11px; letter-spacing: 0.6px;
     color: var(--muted); text-transform: uppercase;
   }
-  .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
 
   /* Renkler tema tokenlerinden gelir. Daha önce sabit hex kullanılıyordu ve açık
      temada kutu koyu, yazı da koyu kaldığı için GÜN NUMARALARI OKUNMUYORDU; yalnızca
      kendi rengini veren tamamlanmış günler görünüyordu. */
   .day {
-    aspect-ratio: 1;
+    aspect-ratio: 1.18;
     border-radius: 10px;
     border: 1px solid var(--line);
     background: var(--panel-2);
@@ -62,14 +71,14 @@
   .day .pips i.on { background: var(--good); }
   .day.selected { outline: 2px solid var(--accent); outline-offset: 1px; }
 
-  .detail { padding: 16px 18px; }
+  .detail { padding: 12px 16px 6px; }
 
   .task {
     display: flex; align-items: center; gap: 10px;
-    padding: 10px 12px;
+    padding: 8px 12px;
     border: 1px solid var(--line);
     border-radius: 10px;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
     color: inherit;
     transition: border-color 0.12s, background 0.12s;
   }

@@ -405,6 +405,22 @@
     }, 30);
   }
 
+  /* 🗑️ düğmesi. Eskiden doğrudan restart()'ı çağırıyordu: tahta, geri alma geçmişi,
+     süre ve ipuçları birlikte siliniyordu ve yanlışlıkla basılınca geri dönüş yoktu
+     (2026-12-19, Galaxy A16'da kullanıcı yaşadı). Artık sıradan bir hamle: önce
+     geçmişe yazılır, yalnızca oyuncunun girdileri temizlenir, ↶ ile geri gelir.
+     Süre ve ipucuyla açılmış hücreler yerinde kalır — sil + geri al ile süreyi
+     sıfırlayıp en iyi süreye hile yapılamasın. Çözülmüş tahtada tam sıfırlama. */
+  function clearBoard() {
+    if (!S) return;
+    if (S.solved) { restart(); return; }
+    Hints.cancel();
+    pushHistory();
+    for (var i = 0; i < S.marks.length; i++) if (!S.locked[i]) S.marks[i] = 0;
+    render();
+    saveState();
+  }
+
   function restart() {
     if (!S) return;
     Hints.cancel();
@@ -470,7 +486,7 @@
     else if (act === 'resume') togglePause();
   });
 
-  els.restart.addEventListener('click', restart);
+  els.restart.addEventListener('click', clearBoard);
   els.undo.addEventListener('click', undo);
   els.redo.addEventListener('click', redo);
   els.clearMarks.addEventListener('click', clearIslandMarks);

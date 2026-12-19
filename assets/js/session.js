@@ -166,9 +166,8 @@
       }
       Confirm.ask({
         title: 'Back to menu',
-        text: 'Are you sure you want to go back to the main menu? ' +
-          'Your moves and progress on this puzzle will be lost.',
-        yes: 'Yes, quit',
+        text: 'Your progress on this puzzle will be lost.',
+        yes: 'Quit',
         no: 'Keep playing',
         onYes: function () {
           P.store.remove(stateKey());
