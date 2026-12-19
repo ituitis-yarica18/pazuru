@@ -47,7 +47,9 @@
     position: relative;
     transition: transform 0.12s, border-color 0.12s;
   }
-  a.day:hover { text-decoration: none; transform: translateY(-2px); border-color: var(--accent); }
+  @media (hover: hover) {
+    a.day:hover { text-decoration: none; transform: translateY(-2px); border-color: var(--accent); }
+  }
   .day.blank { border: none; background: none; }
   .day.locked { opacity: 0.3; }
   .day.today { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-dim); }
@@ -82,7 +84,9 @@
     color: inherit;
     transition: border-color 0.12s, background 0.12s;
   }
-  a.task:hover { text-decoration: none; border-color: var(--accent); background: var(--btn-hover); }
+  @media (hover: hover) {
+    a.task:hover { text-decoration: none; border-color: var(--accent); background: var(--btn-hover); }
+  }
   .task .name { flex: 1 1 auto; font-size: 14px; }
   .task .spec { font-size: 11.5px; color: var(--muted); font-family: var(--mono); }
   /* Sol sutun: tamamlandiysa tamamlama suresi, degilse bos daire. Sure sigacak

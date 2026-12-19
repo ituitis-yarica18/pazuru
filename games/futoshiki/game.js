@@ -33,6 +33,17 @@
   var S = null;
   var cellEls = [];
   var signEls = [];
+  /* Geri bildirim (fx.js / sound.js / icons.js). fxLast son çizimin ölçümü:
+     done = tamamlanmış kısıt, bad = kural ihlali. Hamleden önceki ve sonraki
+     ölçüm karşılaştırılarak hata / tamamlama / sıradan hamle sesi seçilir. */
+  var Fx = window.PazuruFx;
+  var Snd = window.PazuruSound;
+  var Icons = window.PazuruIcons;
+  var fxLast = { done: 0, bad: 0 };
+  function sfx(name, opt) { if (Snd) Snd.play(name, opt); }
+  function pauseIcon(name) { if (Icons) Icons.set(els.pause, name); }
+  function soundBtn() { return Snd ? Snd.buttonHtml() : ''; }
+
   var clock = new P.Stopwatch(function (sec) {
     els.timer.textContent = P.formatTime(sec);
   });
@@ -256,6 +267,20 @@
     Hints.render();
     els.pause.disabled = lock;
 
+    /* Ölçüm: tamamen dolu ve hatasız satır + sütun; hatalı hücre + işaret. */
+    var doneLines = 0;
+    for (var a = 0; a < n; a++) {
+      var rowOk = true, colOk = true;
+      for (var b = 0; b < n; b++) {
+        var ri = a * n + b, ci = b * n + a;
+        if (!valueAt(ri) || bad.cells[ri]) rowOk = false;
+        if (!valueAt(ci) || bad.cells[ci]) colOk = false;
+      }
+      if (rowOk) doneLines++;
+      if (colOk) doneLines++;
+    }
+    fxLast = { done: doneLines, bad: Object.keys(bad.cells).length + Object.keys(bad.signs).length };
+
     if (!lock && filled === n * n && Object.keys(bad.cells).length === 0) win();
   }
 
@@ -273,6 +298,7 @@
 
   function place(i, v) {
     if (!editable(i)) return;
+    var before = fxLast;
     var n = S.n;
     pushHistory();
 
@@ -297,10 +323,18 @@
     if (!clock.running && !S.solved) clock.start();
     render();
     saveState();
+    /* Silme (0 ya da aynı rakama yeniden basmak) "erase", not modunda ince
+       "note", yoksa rakamın perdesi. Kazanma olduysa feedback susar. */
+    var sound = v === 0 ? 'erase' : (S.noteMode ? 'note' : (S.values[i] ? 'place' : 'erase'));
+    if (Fx) {
+      Fx.feedback({ before: before, after: fxLast, solved: S.solved, sound: sound,
+        opt: { digit: v }, el: cellEls[i].root });
+    }
   }
 
   function undo() {
     if (!S.history.length) return;
+    sfx('undo');
     S.future.push({ values: S.values.slice(), notes: S.notes.slice() });
     var prev = S.history.pop();
     S.values = prev.values; S.notes = prev.notes;
@@ -309,6 +343,7 @@
 
   function redo() {
     if (!S.future.length) return;
+    sfx('redo');
     S.history.push({ values: S.values.slice(), notes: S.notes.slice() });
     var next = S.future.pop();
     S.values = next.values; S.notes = next.notes;
@@ -366,8 +401,12 @@
     var sec = clock.elapsed;
     var clean = S.hintsUsed === 0;
     saveState();
-    showOverlay(
-      '<h2>Solved 🎉</h2>' +
+    /* Kart gizliyken yazılır; önce tahta dalgası (PazuruFx.win), ~0,5–0,85 sn
+       sonra kart + konfeti. afterWin kutuyu moda göre yeniden yazıp kazanma
+       sesini çalar. Dalga sürerken 🗑️ ile tahta sıfırlanırsa kart açılmaz. */
+    els.overlay.hidden = true;
+    els.overlayBox.innerHTML =
+      '<h2 class="win-title">' + (clean ? 'Perfect!' : 'Solved!') + '</h2>' +
       '<div class="big">' + P.formatTime(sec) + '</div>' +
       '<p>' + S.n + '×' + S.n + ' · ' + DIFF_LABEL[S.difficulty] +
       (clean ? '' : ' · ' + S.hintsUsed + (S.hintsUsed === 1 ? ' hint' : ' hints') + ' used (no best time)') +
@@ -375,9 +414,12 @@
       '<div class="row">' +
       '<button class="btn primary" data-act="new">Start over</button>' +
       '<button class="btn" data-act="close">View board</button>' +
-      '</div>'
-    );
+      '</div>';
     SES.afterWin(sec, S.hintsUsed);
+    var st = S;
+    var reveal = function () { if (S === st && S.solved) els.overlay.hidden = false; };
+    if (Fx) Fx.win(cellEls.map(function (ce, i) { return { el: ce.root, d: ((i / S.n) | 0) + i % S.n }; }), reveal);
+    else reveal();
   }
 
   /* ------------------------------------------------------------------ kaplama */
@@ -393,12 +435,12 @@
     if (S.solved) return;
     if (clock.running) {
       clock.pause();
-      showOverlay('<h2>Paused</h2><p>Timer stopped.</p><div class="row"><button class="btn primary" data-act="resume">Resume</button></div>');
-      els.pause.textContent = '▶'; els.pause.title = 'Resume';
+      showOverlay('<h2>Paused</h2><p>Timer stopped.</p><div class="row"><button class="btn primary" data-act="resume">Resume</button>' + soundBtn() + '</div>');
+      pauseIcon('play'); els.pause.title = 'Resume';
     } else {
       clock.start();
       hideOverlay();
-      els.pause.textContent = '⏸'; els.pause.title = 'Pause';
+      pauseIcon('pause'); els.pause.title = 'Pause';
     }
     saveState();
   }
@@ -408,7 +450,7 @@
   function startNew(n, difficulty) {
     showOverlay('<div class="spinner"></div><p>Preparing puzzle…</p>');
     clock.reset(0);
-    els.pause.textContent = '⏸'; els.pause.title = 'Pause';
+    pauseIcon('pause'); els.pause.title = 'Pause';
     // Üretim senkron; arayüzün "hazırlanıyor" halini çizebilmesi için bir tur bekletiyoruz.
     setTimeout(function () {
       SES.seed();
@@ -434,6 +476,7 @@
     if (!S) return;
     if (S.solved) { restart(); return; }
     Hints.cancel();
+    sfx('clear');
     pushHistory();
     for (var i = 0; i < S.values.length; i++) {
       S.notes[i] = 0;
@@ -454,7 +497,7 @@
     S.history.length = 0; S.future.length = 0;
     S.selected = -1;
     clock.reset(0);
-    els.pause.textContent = '⏸'; els.pause.title = 'Pause';
+    pauseIcon('pause'); els.pause.title = 'Pause';
     hideOverlay();
     render();
     saveState();
@@ -561,7 +604,7 @@
         ' puzzle in progress.</p><div class="row">' +
         '<button class="btn primary" data-act="resume">Resume</button>' +
         '<button class="btn" data-act="new">Start over</button></div>');
-      els.pause.textContent = '▶'; els.pause.title = 'Resume';
+      pauseIcon('play'); els.pause.title = 'Resume';
     }
   } else {
     startNew(SES.size, SES.difficulty);

@@ -23,15 +23,17 @@
   var dir = 1;
   var btn = null;
 
+  /* Simge tam daire ok (icons.js cycle-cw/ccw). Eskiden ↻/↺ karakterleriydi ve
+     geri al/yinele'nin ↶/↷ okuyla karışıyordu; biçimce ayrı çizildi. */
   var FACE = {
-    '1': { text: '↻', title: 'Direction: forward — each tap moves to the next state' },
-    '-1': { text: '↺', title: 'Direction: backward — each tap goes back to the previous state' }
+    '1': { icon: 'cycle-cw', title: 'Direction: forward — each tap moves to the next state' },
+    '-1': { icon: 'cycle-ccw', title: 'Direction: backward — each tap goes back to the previous state' }
   };
 
   function paint() {
     if (!btn) return;
     var f = FACE[String(dir)];
-    btn.textContent = f.text;
+    if (global.PazuruIcons) global.PazuruIcons.set(btn, f.icon);
     btn.title = f.title;
     btn.setAttribute('aria-label', f.title);
     btn.setAttribute('aria-pressed', String(dir === -1));

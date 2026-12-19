@@ -1,6 +1,6 @@
 /* Pazuru — ayarlar kutusu.
  *
- * Tema seçimi ve gizlilik politikasına giden bağlantı. Kutu kural/onay
+ * Tema seçimi, ses aç/kapa ve gizlilik politikasına giden bağlantı. Kutu kural/onay
  * modallarıyla aynı .modal-back görünümünü kullanır.
  *
  *   PazuruSettings.mount(document.getElementById('settings-btn'));
@@ -18,9 +18,9 @@
   function close() { if (overlay) overlay.hidden = true; }
 
   /**
-   * "Ses" bölümü yoktu ve "Yakında" yazan devre dışı bir düğme gösteriyordu; ses
-   * eklenene kadar tıklanamayan bir denetim boş yer tutuyor, bu yüzden düğme
-   * kaldırılıp satır bilgi satırına indirildi.
+   * Ses bölümü geri geldi (sound.js). Düğmenin tıklamasını sound.js document
+   * üzerinden delege ile yakalıyor; burada ek işleyici yok. Modül yüklenmemişse
+   * satır hiç basılmaz — işlevsiz bir düğme göstermektense yok.
    *
    * Gizlilik satırı artık gerçek bir bağlantı: Play Console her uygulamada
    * yayımlanmış bir gizlilik metni istiyor ve oyuncunun da uygulama içinden
@@ -32,15 +32,21 @@
       '<div><b>Theme</b><span>Switch between dark and light</span></div>' +
       '<button class="btn" data-act="theme" id="set-theme"></button>' +
       '</div>' +
+      (global.PazuruSound
+        ? '<h3>Sound</h3>' +
+          '<div class="set-row">' +
+          '<div><b>Sound effects</b><span>Moves, hints and wins</span></div>' +
+          global.PazuruSound.buttonHtml() +
+          '</div>'
+        : '') +
       '<h3>Privacy</h3>' +
       '<div class="set-row">' +
       '<div><b>Privacy policy</b></div>' +
       '<a class="btn" href="' + ROOT + 'privacy.html">Read</a>' +
       '</div>';
-    /* "Ses — bu sürümde ses yok" satırı ve gizlilik satırındaki "ilerleme bu cihazda
-       saklanır" alt metni 2026-12-19'da kaldırıldı (kullanıcı geri bildirimi): işlevi
-       olmayan bilgilendirme satırları oyuncuya bir şey kazandırmıyordu. Ses
-       eklenince Ses bölümü geri gelir. */
+    /* Gizlilik satırındaki "ilerleme bu cihazda saklanır" alt metni 2026-12-19'da
+       kaldırıldı (kullanıcı geri bildirimi): işlevi olmayan bilgilendirme
+       satırları oyuncuya bir şey kazandırmıyordu. */
   }
 
   function refresh() {
@@ -58,7 +64,6 @@
       '<div class="modal settings" role="dialog" aria-modal="true" aria-label="Settings">' +
       '<button class="modal-x" aria-label="Close">✕</button>' +
       '<div class="modal-body"><h2>Settings</h2>' +
-      '<p class="modal-sub">Pazuru · no setup needed, runs entirely on your device</p>' +
       rows() + '</div>' +
       '<div class="modal-foot"><button class="btn primary" data-close>Close</button></div>' +
       '</div>';

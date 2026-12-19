@@ -48,7 +48,9 @@
   fill: transparent;
   cursor: pointer;
 }
-#board .hit:hover { fill: var(--accent-dim); }
+/* Dokunmatikte :hover son dokunulana yapışıyor; yalnızca fareyle. Yerinde
+   sarıldı: aşağıdaki durum kuralları (seçili, ipucu…) hover'ı ezmeye devam etsin. */
+@media (hover: hover) { #board .hit:hover { fill: var(--accent-dim); } }
 
 /* ipucu sayıları */
 #board .clue {
@@ -70,7 +72,7 @@
 .overlay {
   position: absolute; inset: 0;
   display: grid; place-items: center;
-  background: rgba(10, 14, 19, 0.85);
+  background: var(--scrim);
   backdrop-filter: blur(3px);
   border-radius: var(--radius);
   text-align: center; padding: 24px; z-index: 5;
@@ -79,7 +81,7 @@
 .overlay .box { max-width: 340px; }
 .overlay h2 { font-size: 22px; margin-bottom: 6px; }
 .overlay p { color: var(--muted); font-size: 14px; }
-.overlay .big { font-family: var(--mono); font-size: 30px; color: var(--good); margin: 6px 0 4px; }
+.overlay .big { font-family: var(--font); font-variant-numeric: tabular-nums; font-weight: 700; font-size: 30px; color: var(--good); margin: 6px 0 4px; }
 .overlay .row { display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
 
 .spinner {

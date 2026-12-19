@@ -72,6 +72,8 @@ kararı ya da ikinci cihaz istiyor.
 - [ ] **↻/↺ yön düğmesinin simgesi.** Yanındaki geri al `↶` ve ileri `↷` ile karışıyor —
       üç yuvarlak ok yan yana duruyor. Seçenekler: farklı bir simge çifti (⇄/⇆),
       düğmeyi sıranın diğer ucuna almak, ya da her zaman vurgulu göstermek.
+      → 2026-12-19 (Faz A, A6): simge TAM daire oka çevrildi (icons.js cycle-cw/ccw);
+      geri al/yinele yarım kıvrık ok. Cihazda karışıyor mu bakılacak.
 - [ ] **Ana menüdeki "0 / 6 çözüldü".** Günlük görev kartında duruyor. Günlük ekranındaki
       aynı türden sayaçlar kaldırıldı; bu bilerek bırakıldı, kalsın mı?
 - [ ] **Kampanya ekranı (`campaign.html`) tavanı gösteriyor.** Toplam seviye *yazıları*
@@ -149,7 +151,9 @@ Süreç ve komutlar ayrı dosyada: **`mobile/yayin.md`**.
       `@capacitor-community/admob` → `AD_ID` izni → GDPR/UMP onay akışı → `app-ads.txt` →
       gizlilik metnine reklam bölümü → Veri Güvenliği formunu güncelle. Ödülü veren yer
       SDK'nın tamamlanma geri çağrısı olmalı, `setTimeout` değil.
-- [ ] **Ses.** Ayarlar kutusunda "yakında" olarak duruyor.
+- [x] **Ses.** 2026-12-19 (Faz A): assets/js/sound.js — Web Audio sentezi, dosyasız. Ayarlar
+      → Sound effects ve duraklat kutusunda Açık/Kapalı (varsayılan açık, pazuru.sound).
+      Hamle/hata/tamamlama/ipucu/kazanma sesleri fx.js üzerinden. Titreşim Faz B.
 - [x] Gizlilik politikası ayarlar kutusundan açılıyor (2026-10-10); "Yakında" yazan
       devre dışı düğmeler kaldırıldı. Ses satırı bilgi satırına indi.
 - [ ] İlerlemenin cihaz dışına taşınması (yedek/aktarım). Şu an her şey `localStorage`'da

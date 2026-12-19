@@ -36,7 +36,9 @@
   position: relative;
   transition: background 0.12s, border-color 0.12s, color 0.12s;
 }
-.cell:hover { background: var(--b-cell-hover); }
+/* Dokunmatikte :hover son dokunulana yapışıyor; yalnızca fareyle. Yerinde
+   sarıldı: aşağıdaki durum kuralları (seçili, ipucu…) hover'ı ezmeye devam etsin. */
+@media (hover: hover) { .cell:hover { background: var(--b-cell-hover); } }
 .cell.given {
   color: var(--text);
   background: var(--b-given);
@@ -84,7 +86,7 @@
   line-height: 1;
 }
 .sign.v { transform: rotate(90deg); }
-.sign.bad { color: var(--danger); text-shadow: 0 0 10px rgba(255, 123, 114, 0.45); }
+.sign.bad { color: var(--danger); text-shadow: 0 0 10px var(--danger-glow); }
 
 
 /* ---------------------------------------------------------------- kaplama/modal */
@@ -94,7 +96,7 @@
   inset: 0;
   display: grid;
   place-items: center;
-  background: rgba(10, 14, 19, 0.82);
+  background: var(--scrim);
   backdrop-filter: blur(3px);
   border-radius: var(--radius);
   text-align: center;
@@ -106,7 +108,9 @@
 .overlay h2 { font-size: 22px; margin-bottom: 6px; }
 .overlay p { color: var(--muted); font-size: 14px; }
 .overlay .big {
-  font-family: var(--mono);
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
   font-size: 30px;
   color: var(--good);
   margin: 6px 0 4px;

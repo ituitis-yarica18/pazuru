@@ -37,6 +37,18 @@
   var cellEls = [];
   var genTimer = null;
   var drag = null;      // sürükleyerek boyama: uygulanacak durum
+  var dragStep = 0;     // sürüklemede kaçıncı hücre: boyama sesi basamak basamak yükselir
+
+  /* Geri bildirim (fx.js / sound.js / icons.js). fxLast son çizimin ölçümü:
+     done = tamamlanmış kısıt, bad = kural ihlali. Hamleden önceki ve sonraki
+     ölçüm karşılaştırılarak hata / tamamlama / sıradan hamle sesi seçilir. */
+  var Fx = window.PazuruFx;
+  var Snd = window.PazuruSound;
+  var Icons = window.PazuruIcons;
+  var fxLast = { done: 0, bad: 0 };
+  function sfx(name, opt) { if (Snd) Snd.play(name, opt); }
+  function pauseIcon(name) { if (Icons) Icons.set(els.pause, name); }
+  function soundBtn() { return Snd ? Snd.buttonHtml() : ''; }
 
   var clock = new P.Stopwatch(function (sec) {
     els.timer.textContent = P.formatTime(sec);
@@ -237,6 +249,9 @@
     els.clearMarks.disabled = lock;
     els.board.classList.toggle('solved', lock);
 
+    /* Ölçüm: tamamlanmış ada sayısı; hatalı hücre + boğulmuş ada sayısı. */
+    fxLast = { done: Object.keys(v.done).length, bad: Object.keys(v.cells).length + Object.keys(v.clues).length };
+
     if (!lock && isWin()) win();
   }
 
@@ -252,13 +267,21 @@
     return S.clues[i] === 0 && !S.locked[i] && !S.solved;
   }
 
+  /** Değişiklik olduysa true döner (sürüklemede ses basamağı buna bakar). */
   function setMark(i, value, isNewAction) {
-    if (!editable(i) || S.marks[i] === value) return;
+    if (!editable(i) || S.marks[i] === value) return false;
+    var before = fxLast;
     if (isNewAction) pushHistory();
     S.marks[i] = value;
     if (!clock.running) clock.start();
     render();
     saveState();
+    if (Fx) {
+      Fx.feedback({ before: before, after: fxLast, solved: S.solved,
+        sound: value === 1 ? 'paint' : (value === 2 ? 'mark' : 'erase'),
+        opt: { step: dragStep }, el: cellEls[i] });
+    }
+    return true;
   }
 
   function cycle(i, dir) {
@@ -270,6 +293,7 @@
 
   function undo() {
     if (!S.history.length) return;
+    sfx('undo');
     S.future.push(Int8Array.from(S.marks));
     S.marks = S.history.pop();
     render(); saveState();
@@ -277,12 +301,14 @@
 
   function redo() {
     if (!S.future.length) return;
+    sfx('redo');
     S.history.push(Int8Array.from(S.marks));
     S.marks = S.future.pop();
     render(); saveState();
   }
 
   function clearIslandMarks() {
+    sfx('clear');
     pushHistory();
     for (var i = 0; i < S.marks.length; i++) if (S.marks[i] === 2 && !S.locked[i]) S.marks[i] = 0;
     render(); saveState();
@@ -340,16 +366,23 @@
     var clean = S.hintsUsed === 0;
     saveState();
     els.board.classList.add('solved');
-    showOverlay(
-      '<h2>Sea complete 🎉</h2>' +
+    /* Kart gizliyken yazılır; önce tahta dalgası (PazuruFx.win), ~0,5–0,85 sn
+       sonra kart + konfeti. afterWin kutuyu moda göre yeniden yazıp kazanma
+       sesini çalar. Dalga sürerken 🗑️ ile tahta sıfırlanırsa kart açılmaz. */
+    els.overlay.hidden = true;
+    els.overlayBox.innerHTML =
+      '<h2 class="win-title">' + (clean ? 'Perfect!' : 'Solved!') + '</h2>' +
       '<div class="big">' + P.formatTime(sec) + '</div>' +
       '<p>' + S.n + '×' + S.n + ' · ' + DIFF_LABEL[S.difficulty] +
       (clean ? '' : ' · ' + S.hintsUsed + (S.hintsUsed === 1 ? ' hint' : ' hints') + ' used (no best time)') +
       '</p><div class="row">' +
       '<button class="btn primary" data-act="new">Start over</button>' +
-      '<button class="btn" data-act="close">View board</button></div>'
-    );
+      '<button class="btn" data-act="close">View board</button></div>';
     SES.afterWin(sec, S.hintsUsed);
+    var st = S;
+    var reveal = function () { if (S === st && S.solved) els.overlay.hidden = false; };
+    if (Fx) Fx.win(cellEls.map(function (c, i) { return { el: c, d: ((i / S.n) | 0) + i % S.n }; }), reveal);
+    else reveal();
   }
 
   /* ------------------------------------------------------------------ kaplama */
@@ -366,12 +399,12 @@
     if (clock.running) {
       clock.pause();
       showOverlay('<h2>Paused</h2><p>Timer stopped.</p><div class="row">' +
-        '<button class="btn primary" data-act="resume">Resume</button></div>');
-      els.pause.textContent = '▶'; els.pause.title = 'Resume';
+        '<button class="btn primary" data-act="resume">Resume</button>' + soundBtn() + '</div>');
+      pauseIcon('play'); els.pause.title = 'Resume';
     } else {
       clock.start();
       hideOverlay();
-      els.pause.textContent = '⏸'; els.pause.title = 'Pause';
+      pauseIcon('pause'); els.pause.title = 'Pause';
     }
     saveState();
   }
@@ -381,7 +414,7 @@
   function startNew(n, difficulty) {
     if (genTimer) { clearTimeout(genTimer); genTimer = null; }
     clock.reset(0);
-    els.pause.textContent = '⏸'; els.pause.title = 'Pause';
+    pauseIcon('pause'); els.pause.title = 'Pause';
     showOverlay('<div class="spinner"></div><p>Preparing puzzle…</p>');
 
     genTimer = setTimeout(function () {
@@ -415,6 +448,7 @@
     if (!S) return;
     if (S.solved) { restart(); return; }
     Hints.cancel();
+    sfx('clear');
     pushHistory();
     for (var i = 0; i < S.marks.length; i++) if (!S.locked[i]) S.marks[i] = 0;
     render();
@@ -431,7 +465,7 @@
     S.solved = false;
     S.history.length = 0; S.future.length = 0;
     clock.reset(0);
-    els.pause.textContent = '⏸'; els.pause.title = 'Pause';
+    pauseIcon('pause'); els.pause.title = 'Pause';
     hideOverlay();
     render();
     saveState();
@@ -455,6 +489,7 @@
     if (i < 0) return;
     ev.preventDefault();
     if (Hints.arming()) { Hints.tryTarget(i); return; }
+    dragStep = 0;
     var next = cycle(i, Dir.value());
     if (next !== null) drag = next;          // sürüklerken aynı durumu uygula
   });
@@ -463,7 +498,11 @@
     if (drag === null || !S) return;
     var i = cellFrom(document.elementFromPoint(ev.clientX, ev.clientY));
     // Geçmişe tek kayıt: sürüklemenin tamamı tek "geri al" adımı olsun.
-    if (i >= 0) setMark(i, drag, false);
+    if (i >= 0) {
+      var prev = dragStep;
+      dragStep = Math.min(dragStep + 1, 7);
+      if (!setMark(i, drag, false)) dragStep = prev;   // aynı hücrede kaydı: basamak artmaz
+    }
   });
 
   document.addEventListener('pointerup', function () { drag = null; });
@@ -474,6 +513,7 @@
     var i = cellFrom(ev);
     if (i < 0) return;
     ev.preventDefault();
+    dragStep = 0;
     cycle(i, -Dir.value());
   });
 
@@ -524,7 +564,7 @@
         DIFF_LABEL[S.difficulty] + ' puzzle in progress.</p><div class="row">' +
         '<button class="btn primary" data-act="resume">Resume</button>' +
         '<button class="btn" data-act="new">Start over</button></div>');
-      els.pause.textContent = '▶'; els.pause.title = 'Resume';
+      pauseIcon('play'); els.pause.title = 'Resume';
     }
   } else {
     startNew(SES.size, SES.difficulty);

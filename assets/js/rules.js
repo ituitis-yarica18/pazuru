@@ -101,8 +101,25 @@
     return overlay;
   }
 
+  /* Kural metinleri (7 dil) düğmeleri eski emoji/ok karakterleriyle anıyor.
+     Metin dosyalarına dokunmadan, gösterirken aynı çizgisel simgelere çevrilir —
+     oyuncu kutuda düğmede gördüğü simgeyi görsün. */
+  var ICON_OF = [
+    ['↻/↺', ['cycle-cw', 'cycle-ccw']], ['✏️', ['pencil']], ['↶', ['undo']], ['↷', ['redo']],
+    ['🗑️', ['trash']], ['🧹', ['eraser']], ['⏸', ['pause']], ['🎲', ['dice']], ['🎯', ['target']]
+  ];
+  function withIcons(html) {
+    var I = global.PazuruIcons;
+    if (!I) return html;
+    for (var i = 0; i < ICON_OF.length; i++) {
+      var svgs = ICON_OF[i][1].map(function (n) { return '<span class="ri">' + I.get(n) + '</span>'; });
+      html = html.split('<b>' + ICON_OF[i][0] + '</b>').join('<b>' + svgs.join('/') + '</b>');
+    }
+    return html;
+  }
+
   function list(items) {
-    return '<ul>' + items.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
+    return '<ul>' + items.map(function (x) { return '<li>' + withIcons(x) + '</li>'; }).join('') + '</ul>';
   }
 
   function chips(active) {

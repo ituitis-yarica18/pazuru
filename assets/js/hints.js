@@ -18,13 +18,14 @@
 
   var P = global.Pazuru;
 
-  /* short: düğmenin içine sığan etiket. label/title uzun açıklama olarak kalır. */
+  /* short: düğmenin içine sığan etiket. label/title uzun açıklama olarak kalır.
+     icon: icons.js'teki simge adı (emoji değil — bkz. icons.js). */
   var TIERS = [
-    { id: 'random', cost: 10, icon: '🎲', short: 'Random',
+    { id: 'random', cost: 10, icon: 'dice', short: 'Random',
       label: 'Random cell', title: 'Reveals a correct cell on the board' },
-    { id: 'status', cost: 20, icon: '✓', short: 'Check',
+    { id: 'status', cost: 20, icon: 'check', short: 'Check',
       label: 'Check progress', title: 'Shows how many of your moves are right and wrong' },
-    { id: 'target', cost: 30, icon: '🎯', short: 'Reveal Cell',
+    { id: 'target', cost: 30, icon: 'target', short: 'Reveal Cell',
       label: 'Reveal a chosen spot', title: 'Tap this first, then tap the spot you want on the board' }
   ];
 
@@ -33,6 +34,18 @@
   var host = null;
 
   function wallet() { return P.wallet; }
+
+  /* İpucu sesleri. Açma bulmacayı bitirdiyse kazanma sesi zaten çaldı; üstüne
+     ipucu sesi binmesin diye yalnızca bulmaca hâlâ oynanırken çalar. */
+  function sound(name, always) {
+    if (!global.PazuruSound) return;
+    if (!always && cfg && !cfg.playable()) return;
+    global.PazuruSound.play(name);
+  }
+
+  function iconHtml(name) {
+    return global.PazuruIcons ? global.PazuruIcons.get(name) : '';
+  }
 
   function setArming(on) {
     arming = !!on;
@@ -61,18 +74,21 @@
 
     if (wallet().balance() < tier.cost) {
       notify('Not enough coins — you need <b>' + tier.cost + ' 🪙</b>. Finish levels to earn more.', 'bad');
+      sound('poor', true);
       return;
     }
 
     if (tier.id === 'random') {
-      if (!cfg.revealRandom(true)) { notify('Nothing left to reveal.', 'bad'); return; }
+      if (!cfg.revealRandom(true)) { notify('Nothing left to reveal.', 'bad'); sound('poor', true); return; }
       wallet().spend(tier.cost);
       notify('Cell revealed · <b>−' + tier.cost + ' 🪙</b>');
+      sound('hint');
     } else {
       var s = cfg.status();
       wallet().spend(tier.cost);
       notify('<b>' + s.correct + '</b> right · <b>' + s.wrong + '</b> wrong · ' +
         s.left + ' empty <small>−' + tier.cost + ' 🪙</small>', s.wrong ? 'warn' : 'good');
+      sound(s.wrong ? 'check-bad' : 'check-good');
     }
     if (cfg.after) cfg.after();
     render();
@@ -84,15 +100,18 @@
     var tier = TIERS[2];
     if (wallet().balance() < tier.cost) {
       notify('Not enough coins — you need <b>' + tier.cost + ' 🪙</b>.', 'bad');
+      sound('poor', true);
       setArming(false);
       return true;
     }
     if (!cfg.revealAt(payload)) {
       notify('That spot is already correct or can’t be revealed — pick another.', 'bad');
+      sound('poor', true);
       return true;                              // tıklama tüketildi, coin düşmedi
     }
     wallet().spend(tier.cost);
     notify('Spot revealed · <b>−' + tier.cost + ' 🪙</b>');
+    sound('hint');
     setArming(false);
     if (cfg.after) cfg.after();
     return true;
@@ -116,7 +135,7 @@
           (coins < t.cost ? ' poor' : '') + '"' +
           ' data-tier="' + t.id + '" title="' + name + '" aria-label="' + name + '"' +
           (disabled ? ' disabled' : '') + '>' +
-          '<span class="hi">' + t.icon + '</span>' +
+          '<span class="hi">' + iconHtml(t.icon) + '</span>' +
           '<span class="hc">' + t.cost + '</span>' +
           '<span class="hl">' + t.short + '</span></button>';
       }).join('') +

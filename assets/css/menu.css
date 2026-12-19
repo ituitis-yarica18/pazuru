@@ -15,7 +15,8 @@
 .menu-page .hud { justify-content: space-between; }
 .hud-right { display: flex; gap: 8px; }
 .menu-page .btn.icon { width: 42px; height: 42px; border-radius: 999px; color: var(--muted); }
-.menu-page .btn.icon:hover { color: var(--text); }
+/* hover yalnızca fareyle, yerinde sarılı (bkz. base.css "HOVER KURALI") */
+@media (hover: hover) { .menu-page .btn.icon:hover { color: var(--text); } }
 .menu-page .btn.icon svg { width: 21px; height: 21px; display: block; }
 
 .menu {
@@ -57,8 +58,11 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: linear-gradient(180deg, var(--ad-1h), var(--ad-2));
-  color: var(--ad-ink);
+  /* Altın daire coin tokenlerinden. Eskiden reklam düğmesinin tokenlerine
+     bağlıydı; düğme kaldırılınca tokenler silinmiş, yıldız düz siyah kalmıştı. */
+  background: linear-gradient(180deg, var(--coin-bg-1), var(--coin-bg-2));
+  color: var(--coin-ink);
+  border: 1px solid var(--coin-line);
   font-size: 20px;
   line-height: 1;
 }
@@ -67,7 +71,7 @@
   font-size: 20px;
   font-weight: 700;
   line-height: 1.15;
-  color: var(--muted);
+  color: var(--text);
   text-align: left;
   white-space: nowrap;           /* tek satır: iki satır kartı boşuna uzatıyordu */
 }
@@ -80,7 +84,8 @@
   font-size: 18px;
   text-align: center;
 }
-a.dc-play:hover { text-decoration: none; }
+
+@media (hover: hover) { a.dc-play:hover { text-decoration: none; } }
 
 .dc-progress {
   margin-top: 9px;
@@ -134,12 +139,19 @@ a.dc-play:hover { text-decoration: none; }
   color: var(--text);
   transition: background 0.14s, border-color 0.14s;
 }
-a.camp-row:hover { text-decoration: none; background: var(--btn-hover); border-color: var(--btn-hover-line); }
+@media (hover: hover) { a.camp-row:hover { text-decoration: none; background: var(--btn-hover); border-color: var(--btn-hover-line); } }
 
 .cr-icon { flex: 0 0 auto; display: grid; place-items: center; color: var(--accent); }
+/* Oyun kimlik rengi yalnızca simgede: satır yüksekliği değişmez (menü sığmalı). */
+.camp-row[data-game="futoshiki"] .cr-icon { color: var(--g-futoshiki); }
+.camp-row[data-game="kakuro"] .cr-icon { color: var(--g-kakuro); }
+.camp-row[data-game="kenken"] .cr-icon { color: var(--g-kenken); }
+.camp-row[data-game="slitherlink"] .cr-icon { color: var(--g-slitherlink); }
+.camp-row[data-game="nurikabe"] .cr-icon { color: var(--g-nurikabe); }
+.camp-row[data-game="hashiwokakero"] .cr-icon { color: var(--g-hashiwokakero); }
 .cr-icon svg { display: block; }
 .cr-name { flex: 1 1 auto; font-size: 15px; font-weight: 600; }
-.cr-level { flex: 0 0 auto; font-size: 12.5px; color: var(--muted); font-family: var(--mono); }
+.cr-level { flex: 0 0 auto; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 /* Merdivenin sonu: sıradaki seviye yerine bitiş durumu yazar. */
 .cr-level.done { color: var(--good); font-family: var(--font); font-weight: 600; }
 
@@ -161,3 +173,4 @@ a.camp-row:hover { text-decoration: none; background: var(--btn-hover); border-c
 .set-row b { font-size: 13.5px; }
 .set-row span { font-size: 12.5px; color: var(--muted); }
 .set-row.muted-row { opacity: 0.6; }
+

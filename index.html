@@ -58,6 +58,7 @@
 <script src="assets/js/rng.js"></script>
 <script src="assets/js/wallet.js"></script>
 <script src="assets/js/progress.js"></script>
+<script src="assets/js/sound.js"></script>
 <script src="assets/js/settings.js"></script>
 <script src="assets/js/confirm.js"></script>
 <script>
@@ -107,7 +108,7 @@
     var url = bitti
       ? 'campaign.html#' + g.id
       : Catalog.pathTo(g, '', { mode: 'campaign', level: level });
-    return '<a class="camp-row" href="' + url + '">' +
+    return '<a class="camp-row" data-game="' + g.id + '" href="' + url + '">' +
       '<span class="cr-icon">' + g.icon + '</span>' +
       '<span class="cr-name">' + g.name + '</span>' +
       '<span class="cr-level' + (bitti ? ' done' : '') + '">' +

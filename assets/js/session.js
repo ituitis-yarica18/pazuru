@@ -245,8 +245,11 @@
 
     /** Kazanma kutusunu moda göre yeniden yazar, ilerlemeyi kaydeder, coin verir. */
     afterWin: function (seconds, hints) {
-      /* Kutlama: altı oyunun ortak kazanma noktası burası, konfeti tek yerden. */
-      if (global.PazuruConfetti) global.PazuruConfetti.burst();
+      /* Kazanma arpeji altı oyunun ortak noktası olan burada çalar. Konfeti artık
+         burada değil: PazuruFx.win() kartı açarken patlatıyor (tahta dalgasından
+         sonra). Coin sesi ödül varsa arpejin sonuna doğru gelir. */
+      var Snd = global.PazuruSound;
+      if (Snd) Snd.play('win');
       if (!S.active) return;
       var res, extra = '', reward = 0, breakdown = [], lastNote = '';
 
@@ -279,7 +282,10 @@
           (res.dayComplete ? 'Day complete 🏁' : 'Other puzzles of the day') + '</a>';
       }
 
-      if (reward > 0) P.wallet.add(reward);
+      if (reward > 0) {
+        P.wallet.add(reward);
+        if (Snd) Snd.play('coin', { at: 0.75 });
+      }
 
       var box = document.getElementById('overlay-box');
       if (box) {

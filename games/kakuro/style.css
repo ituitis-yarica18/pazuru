@@ -38,14 +38,16 @@
 .cell.block {
   background: var(--b-block);
 }
+/* Çapraz çizgi 1 px: blok artık hücreden açık, 0,6 px'lik çizgi kayboluyordu. */
 .cell.block.clued {
   background-image: linear-gradient(to bottom right,
-    transparent calc(50% - 0.6px), var(--b-block-line) 50%, transparent calc(50% + 0.6px));
+    transparent calc(50% - 1px), var(--b-block-line) 50%, transparent calc(50% + 1px));
 }
 .clue {
   position: absolute;
   font-family: var(--mono);
-  font-size: calc(var(--cell) * 0.30);
+  font-size: calc(var(--cell) * 0.32);
+  font-weight: 600;
   line-height: 1;
   color: var(--b-ink);
 }
@@ -61,7 +63,9 @@
   cursor: pointer;
   transition: background 0.12s, color 0.12s;
 }
-.cell.white:hover { background: var(--b-cell-hover); }
+/* Dokunmatikte :hover son dokunulana yapışıyor; yalnızca fareyle. Yerinde
+   sarıldı: aşağıdaki durum kuralları (seçili, ipucu…) hover'ı ezmeye devam etsin. */
+@media (hover: hover) { .cell.white:hover { background: var(--b-cell-hover); } }
 .cell.white.peer { background: var(--b-peer); }
 .cell.white.match { background: var(--b-match); }
 .cell.white.selected {
@@ -97,7 +101,7 @@
 .overlay {
   position: absolute; inset: 0;
   display: grid; place-items: center;
-  background: rgba(10, 14, 19, 0.85);
+  background: var(--scrim);
   backdrop-filter: blur(3px);
   border-radius: var(--radius);
   text-align: center; padding: 24px; z-index: 5;
@@ -106,7 +110,7 @@
 .overlay .box { max-width: 340px; }
 .overlay h2 { font-size: 22px; margin-bottom: 6px; }
 .overlay p { color: var(--muted); font-size: 14px; }
-.overlay .big { font-family: var(--mono); font-size: 30px; color: var(--good); margin: 6px 0 4px; }
+.overlay .big { font-family: var(--font); font-variant-numeric: tabular-nums; font-weight: 700; font-size: 30px; color: var(--good); margin: 6px 0 4px; }
 .overlay .row { display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
 
 .spinner {
