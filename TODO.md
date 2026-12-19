@@ -12,7 +12,8 @@ Son güncelleme: 2026-12-19
 `mobile/kurulum.md` §6.2'nin özeti. Otomatikleştirilebilenler geçildi; kalanlar göz
 kararı ya da ikinci cihaz istiyor.
 
-- [ ] **Android 16 (API 36) turu.** `npm run emu -- --yeni`. Hedef SDK ile aynı sürüm;
+- [ ] **Android 16 (API 36) turu** — Android 15 gerçek cihazda geçti (aşağıda); kenardan
+      kenara davranış 15 ile aynı olduğundan bu madde artık düşük öncelikli. `npm run emu -- --yeni`. Hedef SDK ile aynı sürüm;
       kenardan kenara çizim YALNIZCA orada gerçek. Görülmesi gereken: `.wrap` ve
       `.game-page .wrap` safe-area dolguları içeriği durum çubuğundan kurtarıyor mu,
       şeridin rengi ne oluyor, çentik nasıl davranıyor. AVD oluşturuldu ve imaj
@@ -23,13 +24,21 @@ kararı ya da ikinci cihaz istiyor.
 - [ ] **Nexus 5 / API 28 turu.** İkinci AVD hazır ama hiç açılmadı. Asıl aranan: eski
       WebView'de (Chrome 113 değil, çok daha eskisi) JS hatası, bozuk düzen, yavaşlık.
       Ucuz telefonlardaki WebView yıllarca geride kalabiliyor ve `shots.mjs` bunu göremez.
-- [ ] Çentikli cihazda üst şerit ve süre çipi kırpılıyor mu (ölçümde taşma yok, gözle bakılmadı).
-- [ ] Alt hareket çubuğu düğme sırasını örtüyor mu (ölçümde 67 px pay var).
-- [ ] Tema düğmesiyle durum çubuğunun anlık güncellenmesi (kod var, elle denenmedi).
-- [ ] Bir bölümü baştan sona oynayıp **kazanma akışı**: ödül kutusu, coin, "sonraki seviye".
-- [ ] Gerçek bir telefonda tur (emülatör dokunma hissini vermiyor). Test telefonu Galaxy A16
-      (2026-12-19) USB'de MTP olarak görünüyor ama ADB arayüzü yok: `adb devices` boş. USB hata
-      ayıklama + izin penceresi gerekiyor. Sonra: `gradlew.bat assembleRelease` → `adb install -r`.
+- [x] **Gerçek telefon turu — Galaxy A16, Android 15 (API 35), 1080×2340** (2026-12-19).
+      Kablosuz hata ayıklamayla imzalı release apk kuruldu. Geçenler: üst şerit ve süre
+      çipi durum çubuğunun altında kalmıyor; 3 düğmeli gezinme çubuğu düğme sıralarını
+      örtmüyor; Kakuro 8×8, Hashi 11×11, Nurikabe 10×10 tek ekrana sığıyor; tema
+      düğmesi durum çubuğu simgelerini anında çeviriyor; geri tuşu oyun → kampanya
+      sayfası → menü; sayı girişi ve toplam vurgusu çalışıyor. Bulunup düzeltilen iki hata:
+      · **Kaydırılan içerik durum çubuğunun altından geçiyordu** (kampanya sayfası türün
+        bölümüne kayınca başlık saatin altına giriyordu). `base.css`'e safe-area
+        yüksekliğinde sabit `body::before` şeridi + `scroll-padding-top` eklendi.
+      · **Nurikabe'de sürükleyerek boyama dokunmatikte hiç çalışmıyordu.** Olaylar
+        `mousedown`/`mouseover` idi; dokunmada bunlar yalnızca tek dokunuşta üretiliyor.
+        Pointer olaylarına + `touch-action: none`'a geçildi; sürükleme tek geri al adımı.
+- [ ] Kazanma akışı gerçek cihazda baştan sona oynanmadı (ödül kutusu, coin, "sonraki seviye").
+- [ ] Nurikabe koyu temada boyanmış deniz (#06090d civarı) ile boş hücre arasındaki fark
+      telefonda zor seçiliyor; açık temada sorun yok. Renk tokeni gözden geçirilebilir.
 
 ## 2. Karar bekleyen tasarım soruları
 

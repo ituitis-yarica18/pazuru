@@ -216,6 +216,23 @@ html, body {
   -webkit-touch-callout: none;
 }
 
+/* Kaydırınca içeriğin durum çubuğunun altına girmesini engelleyen şerit.
+   .wrap'in safe-area dolgusu yalnızca sayfanın EN ÜSTÜNÜ korur; kampanya sayfası
+   bir türün bölümüne kaydığında (scrollIntoView) ya da oyuncu menüyü kaydırdığında
+   başlıklar saatin ve pil simgesinin altından geçiyordu — Galaxy A16 / Android 15'te
+   görüldü. Şerit env() yüksekliğinde: Android ≤14'te ve tarayıcıda 0, yani yok.
+   z-index modal örtüsünün (80) altında: modal açıkken şerit de karartılsın. */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--bg);
+  z-index: 70;
+  pointer-events: none;
+}
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+
 body {
   min-height: 100vh;
   background:

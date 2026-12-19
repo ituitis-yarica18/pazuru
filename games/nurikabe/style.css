@@ -18,7 +18,9 @@
   border-radius: 6px;
   padding: 1px;
   user-select: none;
-  touch-action: manipulation;
+  /* none, manipulation değil: tahtada parmak kaydırmak sürükleyerek boyamadır.
+     manipulation kaydırmayı tarayıcıya bırakıyor ve pointermove hiç gelmiyordu. */
+  touch-action: none;
 }
 
 .cell {

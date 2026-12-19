@@ -5,8 +5,8 @@ emülatörle günlük test ayrı dosyada: `mobile/kurulum.md`.
 
 Durum (2026-12-19): kod yayına hazır, imzalama anahtarı üretildi ve yedeklendi, imzalı
 `.aab` üretiliyor, mağaza metinleri ve görselleri hazır (`store/metinler.md`). Kalanlar:
-gizlilik adresinin yayımlanması (depo public + Pages), gerçek telefonda tur ve Play
-Console formları.
+gizlilik adresinin yayımlanması (depo public + Pages) ve Play Console formları.
+Gerçek telefon turu Galaxy A16 / Android 15'te yapıldı (bkz. §5).
 
 ---
 
@@ -258,7 +258,17 @@ versionName "1.1.0"    // oyuncuya görünen
 
 ---
 
-## 5. Yayından önce kalan tek teknik denetim
+## 5. Gerçek cihaz denetimi — YAPILDI (2026-12-19, Galaxy A16 / Android 15)
+
+Sonuç ve bulunan iki hata `TODO.md` §1'de. Aşağıdaki metin, sonraki sürümlerde aynı
+turu tekrarlamak için duruyor.
+
+Kablo yerine **kablosuz hata ayıklama** kullanıldı (Samsung'da Windows'un genel WinUSB
+sürücüsü ADB arayüzünü `adb`'ye göstermiyor): telefonda Geliştirici seçenekleri →
+Kablosuz hata ayıklama → Eşleştirme kodu; sonra `adb pair IP:PORT KOD` ve ana ekrandaki
+portla `adb connect IP:PORT`. Eşleştirme kalıcı, bağlantı portu her açılışta değişir.
+
+### Eski metin
 
 **Android 15 veya 16 çalışan gerçek bir telefonda bir tur at.** Hedef SDK 36 olduğu
 için Android pencereyi kenardan kenara çiziyor; içeriğin durum çubuğunun altında

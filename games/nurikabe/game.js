@@ -423,14 +423,19 @@
 
   /* -------------------------------------------------------------------- olaylar */
 
-  function cellFrom(ev) {
-    var t = ev.target.closest ? ev.target.closest('.cell') : null;
+  function cellFrom(el) {
+    var t = el && el.closest ? el.closest('.cell') : null;
     return t ? Number(t.dataset.index) : -1;
   }
 
-  els.board.addEventListener('mousedown', function (ev) {
+  /* Pointer olayları, fare değil: dokunmatikte tarayıcı mousedown/mouseover'ı
+     yalnızca tek dokunuşta üretiyor, parmak kayarken hiç üretmiyor — sürükleyerek
+     boyama telefonda çalışmıyordu (Galaxy A16'da görüldü). Dokunmada hedef ilk
+     dokunulan hücreye kilitlendiği için kaydırılan hücre elementFromPoint ile
+     bulunuyor. */
+  els.board.addEventListener('pointerdown', function (ev) {
     if (!S || ev.button === 2) return;
-    var i = cellFrom(ev);
+    var i = cellFrom(ev.target);
     if (i < 0) return;
     ev.preventDefault();
     if (Hints.arming()) { Hints.tryTarget(i); return; }
@@ -438,14 +443,15 @@
     if (next !== null) drag = next;          // sürüklerken aynı durumu uygula
   });
 
-  els.board.addEventListener('mouseover', function (ev) {
+  els.board.addEventListener('pointermove', function (ev) {
     if (drag === null || !S) return;
-    var i = cellFrom(ev);
+    var i = cellFrom(document.elementFromPoint(ev.clientX, ev.clientY));
     // Geçmişe tek kayıt: sürüklemenin tamamı tek "geri al" adımı olsun.
     if (i >= 0) setMark(i, drag, false);
   });
 
-  document.addEventListener('mouseup', function () { drag = null; });
+  document.addEventListener('pointerup', function () { drag = null; });
+  document.addEventListener('pointercancel', function () { drag = null; });
 
   els.board.addEventListener('contextmenu', function (ev) {
     if (!S) return;
