@@ -14,7 +14,7 @@
      seviye dosyaları bu sayıya göre üretilir — değiştirince `npm run levels` şart. */
   var LEVELS = 100;
   var DIFFS = ['kolay', 'orta', 'zor'];
-  var DIFF_LABEL = { kolay: 'Kolay', orta: 'Orta', zor: 'Zor' };
+  var DIFF_LABEL = { kolay: 'Easy', orta: 'Medium', zor: 'Hard' };
 
   var CAMPAIGN_KEY = 'progress.campaign';
   var DAILY_KEY = 'progress.daily';

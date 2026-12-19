@@ -26,12 +26,12 @@
     overlay.className = 'modal-back';
     overlay.hidden = true;
     overlay.innerHTML =
-      '<div class="modal" role="dialog" aria-modal="true" aria-label="Bölümler">' +
-      '<button class="modal-x" aria-label="Kapat">✕</button>' +
-      '<div class="modal-body"><h2>Bölümler</h2>' +
+      '<div class="modal" role="dialog" aria-modal="true" aria-label="Levels">' +
+      '<button class="modal-x" aria-label="Close">✕</button>' +
+      '<div class="modal-body"><h2>Levels</h2>' +
       '<p class="modal-sub" data-sub></p>' +
       '<div class="levels-grid" data-grid></div></div>' +
-      '<div class="modal-foot"><button class="btn primary" data-close>Kapat</button></div>' +
+      '<div class="modal-foot"><button class="btn primary" data-close>Close</button></div>' +
       '</div>';
     document.body.appendChild(overlay);
 
@@ -54,7 +54,7 @@
     var done = Prog.campaignDone(cfg.gameId);
 
     box.querySelector('[data-sub]').textContent =
-      (game ? game.name : '') + ' · tamamlanan bölüm tekrar oynanabilir, süre yalnızca iyileşince güncellenir';
+      (game ? game.name : '') + ' · completed levels can be replayed; your time updates only when you beat it';
 
     var cells = [];
     for (var lv = 1; lv <= Prog.LEVELS; lv++) {

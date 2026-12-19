@@ -23,7 +23,7 @@
   if (!SES.active) return;
 
   var STATE_KEY = 'nurikabe.state' + SES.suffix;
-  var DIFF_LABEL = { kolay: 'Kolay', orta: 'Orta', zor: 'Zor' };
+  var DIFF_LABEL = { kolay: 'Easy', orta: 'Medium', zor: 'Hard' };
 
   var els = {
     board: el('board'), overlay: el('overlay'), overlayBox: el('overlay-box'),
@@ -341,13 +341,13 @@
     saveState();
     els.board.classList.add('solved');
     showOverlay(
-      '<h2>Deniz tamam 🎉</h2>' +
+      '<h2>Sea complete 🎉</h2>' +
       '<div class="big">' + P.formatTime(sec) + '</div>' +
       '<p>' + S.n + '×' + S.n + ' · ' + DIFF_LABEL[S.difficulty] +
-      (clean ? '' : ' · ' + S.hintsUsed + ' ipucu kullanıldı (rekora sayılmaz)') +
+      (clean ? '' : ' · ' + S.hintsUsed + (S.hintsUsed === 1 ? ' hint' : ' hints') + ' used (no best time)') +
       '</p><div class="row">' +
-      '<button class="btn primary" data-act="new">Baştan başla</button>' +
-      '<button class="btn" data-act="close">Tahtayı gör</button></div>'
+      '<button class="btn primary" data-act="new">Start over</button>' +
+      '<button class="btn" data-act="close">View board</button></div>'
     );
     SES.afterWin(sec, S.hintsUsed);
   }
@@ -365,13 +365,13 @@
     if (!S || S.solved) return;
     if (clock.running) {
       clock.pause();
-      showOverlay('<h2>Duraklatıldı</h2><p>Süre durdu.</p><div class="row">' +
-        '<button class="btn primary" data-act="resume">Devam et</button></div>');
-      els.pause.textContent = '▶'; els.pause.title = 'Devam';
+      showOverlay('<h2>Paused</h2><p>Timer stopped.</p><div class="row">' +
+        '<button class="btn primary" data-act="resume">Resume</button></div>');
+      els.pause.textContent = '▶'; els.pause.title = 'Resume';
     } else {
       clock.start();
       hideOverlay();
-      els.pause.textContent = '⏸'; els.pause.title = 'Duraklat';
+      els.pause.textContent = '⏸'; els.pause.title = 'Pause';
     }
     saveState();
   }
@@ -381,8 +381,8 @@
   function startNew(n, difficulty) {
     if (genTimer) { clearTimeout(genTimer); genTimer = null; }
     clock.reset(0);
-    els.pause.textContent = '⏸'; els.pause.title = 'Duraklat';
-    showOverlay('<div class="spinner"></div><p>Bulmaca hazırlanıyor…</p>');
+    els.pause.textContent = '⏸'; els.pause.title = 'Pause';
+    showOverlay('<div class="spinner"></div><p>Preparing puzzle…</p>');
 
     genTimer = setTimeout(function () {
       genTimer = null;
@@ -392,8 +392,8 @@
       var hazir = SES.mode === 'campaign' ? LevelData.get(SES.gameId, SES.level) : null;
       var puzzle = hazir || Core.generate(n, difficulty);
       if (!puzzle) {
-        showOverlay('<h2>Üretilemedi</h2><p>Bu ayarla bulmaca bulunamadı, tekrar dene.</p>' +
-          '<div class="row"><button class="btn primary" data-act="new">Yeniden</button></div>');
+        showOverlay('<h2>Couldn’t generate</h2><p>No puzzle found for these settings, try again.</p>' +
+          '<div class="row"><button class="btn primary" data-act="new">Retry</button></div>');
         return;
       }
       puzzle.difficulty = difficulty;
@@ -415,7 +415,7 @@
     S.solved = false;
     S.history.length = 0; S.future.length = 0;
     clock.reset(0);
-    els.pause.textContent = '⏸'; els.pause.title = 'Duraklat';
+    els.pause.textContent = '⏸'; els.pause.title = 'Pause';
     hideOverlay();
     render();
     saveState();
@@ -504,11 +504,11 @@
     buildBoard();
     render();
     if (!S.solved && clock.elapsed > 0) {
-      showOverlay('<h2>Kaldığın yerden</h2><p>' + S.n + '×' + S.n + ' · ' +
-        DIFF_LABEL[S.difficulty] + ' bulmacası açık.</p><div class="row">' +
-        '<button class="btn primary" data-act="resume">Devam et</button>' +
-        '<button class="btn" data-act="new">Baştan başla</button></div>');
-      els.pause.textContent = '▶'; els.pause.title = 'Devam';
+      showOverlay('<h2>Welcome back</h2><p>' + S.n + '×' + S.n + ' · ' +
+        DIFF_LABEL[S.difficulty] + ' puzzle in progress.</p><div class="row">' +
+        '<button class="btn primary" data-act="resume">Resume</button>' +
+        '<button class="btn" data-act="new">Start over</button></div>');
+      els.pause.textContent = '▶'; els.pause.title = 'Resume';
     }
   } else {
     startNew(SES.size, SES.difficulty);

@@ -104,10 +104,10 @@
 
   /** Bilgi barı tek satır: yıl yazılmıyor, zaten hep içinde bulunulan yıl. */
   function fmtDate(key) {
-    var AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
-      'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+    var AYLAR = ['January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'];
     var d = Prog.parseKey(key);
-    return d.getDate() + ' ' + AYLAR[d.getMonth()];
+    return AYLAR[d.getMonth()] + ' ' + d.getDate();
   }
 
   function backUrl() {
@@ -126,7 +126,7 @@
 
   /**
    * Tek satırlık bilgi barının metnini yazar (bar sayfada hazır durur).
-   * Örnek: "4×4 Zor · 22 Ağustos" ya da "4×4 Zor · Seviye 7". Toplam seviye
+   * Örnek: "4×4 Hard · August 22" ya da "4×4 Hard · Level 7". Toplam seviye
    * sayısı yazılmaz — merdivenin bir tavanı varmış gibi görünmemeli.
    */
   function mount() {
@@ -135,7 +135,7 @@
     if (!el) return;
     var label = S.size + '×' + S.size + ' ' + Prog.DIFF_LABEL[S.difficulty];
     el.textContent = S.mode === 'campaign'
-      ? label + ' · Seviye ' + S.level
+      ? label + ' · Level ' + S.level
       : label + ' · ' + fmtDate(S.date);
   }
 
@@ -165,11 +165,11 @@
         return;
       }
       Confirm.ask({
-        title: 'Ana menüye dön',
-        text: 'Ana menüye dönmek istediğinize emin misiniz? ' +
-          'Yapılan hamleler ve oyun ilerlemesi silinecektir.',
-        yes: 'Evet, çık',
-        no: 'Oyuna dön',
+        title: 'Back to menu',
+        text: 'Are you sure you want to go back to the main menu? ' +
+          'Your moves and progress on this puzzle will be lost.',
+        yes: 'Yes, quit',
+        no: 'Keep playing',
         onYes: function () {
           P.store.remove(stateKey());
           global.location.href = S.root + 'index.html';
@@ -218,11 +218,11 @@
     document.body.classList.remove('game-page');
     document.body.innerHTML =
       '<div class="wrap"><section class="panel" style="padding:28px">' +
-      '<h1>Bu sayfaya doğrudan girilmiyor</h1>' +
-      '<p class="lead">Bulmacalar kampanya ya da günlük görev üzerinden açılır.</p>' +
+      '<h1>This page can’t be opened directly</h1>' +
+      '<p class="lead">Puzzles are opened from the Campaign or the Daily Challenge.</p>' +
       '<p style="margin-top:16px">' +
-      '<a class="btn primary" href="' + S.root + 'campaign.html">🗺️ Kampanya</a> ' +
-      '<a class="btn" href="' + S.root + 'daily.html">📅 Günlük Görev</a></p>' +
+      '<a class="btn primary" href="' + S.root + 'campaign.html">🗺️ Campaign</a> ' +
+      '<a class="btn" href="' + S.root + 'daily.html">📅 Daily Challenge</a></p>' +
       '</section></div>';
   }
 
@@ -246,36 +246,38 @@
 
     /** Kazanma kutusunu moda göre yeniden yazar, ilerlemeyi kaydeder, coin verir. */
     afterWin: function (seconds, hints) {
+      /* Kutlama: altı oyunun ortak kazanma noktası burası, konfeti tek yerden. */
+      if (global.PazuruConfetti) global.PazuruConfetti.burst();
       if (!S.active) return;
       var res, extra = '', reward = 0, breakdown = [], lastNote = '';
 
       if (S.mode === 'campaign') {
         res = Prog.recordCampaign(S.gameId, S.level, seconds, hints);
-        if (res.first) { reward = REWARD.level; breakdown.push('Seviye tamamlandı +' + REWARD.level); }
+        if (res.first) { reward = REWARD.level; breakdown.push('Level complete +' + REWARD.level); }
         var nxt = nextUrl();
         if (nxt) {
-          extra = '<a class="btn primary" href="' + nxt + '">Seviye ' + (S.level + 1) + ' ▶</a>' +
-            '<a class="btn" href="' + backUrl() + '">Seviyeler</a>';
+          extra = '<a class="btn primary" href="' + nxt + '">Level ' + (S.level + 1) + ' ▶</a>' +
+            '<a class="btn" href="' + backUrl() + '">Levels</a>';
         } else {
           /* Merdivenin sonu. "Sonraki seviye" düğmesi gösterilemez; yerine ne
              olduğu söylenir, yoksa oyuncu bir hata olduğunu düşünüyor. */
-          lastNote = 'Bu türdeki bütün bölümleri bitirdin 🏁 ' +
-            'Yeni bölümler bir sonraki güncellemede geliyor; o zamana kadar ' +
-            'günlük görevler ve bitirdiğin bölümlerin süreleri seni bekliyor.';
-          extra = '<a class="btn primary" href="' + backUrl() + '">Seviyeler</a>';
+          lastNote = 'You’ve finished every level of this puzzle 🏁 ' +
+            'New levels are coming in the next update; until then, ' +
+            'the daily challenges and your level times are waiting for you.';
+          extra = '<a class="btn primary" href="' + backUrl() + '">Levels</a>';
         }
       } else {
         res = Prog.recordDaily(S.gameId, S.date, seconds, hints);
         if (res.first) {
           reward = REWARD.daily;
-          breakdown.push('Günlük bulmaca +' + REWARD.daily);
+          breakdown.push('Daily puzzle +' + REWARD.daily);
           if (res.dayComplete) {
             reward += REWARD.dayBonus;
-            breakdown.push('Günün 6’sı da bitti +' + REWARD.dayBonus);
+            breakdown.push('Full day bonus +' + REWARD.dayBonus);
           }
         }
         extra = '<a class="btn primary" href="' + backUrl() + '">' +
-          (res.dayComplete ? 'Gün tamamlandı 🏁' : 'Günün diğer bulmacaları') + '</a>';
+          (res.dayComplete ? 'Day complete 🏁' : 'Other puzzles of the day') + '</a>';
       }
 
       if (reward > 0) P.wallet.add(reward);
@@ -292,7 +294,7 @@
               '<div class="note">' + breakdown.join(' · ') + '</div>';
             row.parentNode.insertBefore(rewardBox, row);
           }
-          row.innerHTML = extra + '<button class="btn" data-act="close">Tahtayı gör</button>';
+          row.innerHTML = extra + '<button class="btn" data-act="close">View board</button>';
         }
         if (lastNote) {
           var endBox = document.createElement('p');
@@ -304,8 +306,8 @@
 
         var p = box.querySelector('p');
         if (p && res && !res.first) {
-          p.innerHTML += '<br><span style="font-size:12px">Bu bölüm zaten çözülmüştü' +
-            (res.improved ? ' · süreni iyileştirdin' : '') + ' · coin yalnızca ilk bitirişte verilir.</span>';
+          p.innerHTML += '<br><span style="font-size:12px">Already solved' +
+            (res.improved ? ' · new best time' : '') + ' · coins are only awarded the first time.</span>';
         }
       }
     }

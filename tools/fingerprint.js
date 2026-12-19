@@ -137,7 +137,7 @@ Catalog.list.forEach(function (game) {
   var fp = fingerprint(game.id, dailyPuzzle(game.id, spec));
   all.push(game.id + ':d' + day + ':' + fp);
   console.log('  ' + game.name.padEnd(14) +
-    spec.size + '×' + spec.size + ' ' + Prog.DIFF_LABEL[spec.difficulty].padEnd(5) + ' ' + fp);
+    spec.size + '×' + spec.size + ' ' + Prog.DIFF_LABEL[spec.difficulty].padEnd(6) + ' ' + fp);
 });
 
 console.log('\nTOPLAM ÖZET: ' + digest(all.join(';')));

@@ -24,8 +24,8 @@
   var btn = null;
 
   var FACE = {
-    '1': { text: '↻', title: 'Yön: ileri — dokununca sıradaki duruma geçer' },
-    '-1': { text: '↺', title: 'Yön: geri — dokununca bir önceki duruma döner' }
+    '1': { text: '↻', title: 'Direction: forward — each tap moves to the next state' },
+    '-1': { text: '↺', title: 'Direction: backward — each tap goes back to the previous state' }
   };
 
   function paint() {

@@ -40,6 +40,21 @@ kararı ya da ikinci cihaz istiyor.
 - [ ] Nurikabe koyu temada boyanmış deniz (#06090d civarı) ile boş hücre arasındaki fark
       telefonda zor seçiliyor; açık temada sorun yok. Renk tokeni gözden geçirilebilir.
 
+- [x] **Arayüz İngilizce, kurallar 7 dilde** (2026-12-19, kullanıcı kararı). Bütün
+      arayüz metinleri İngilizce; yalnızca "How to play" kutusu çok dilli: en, tr, de,
+      es, fr, pt, ru (`assets/js/rules/<dil>.js`, yalnızca seçilen dil yüklenir). Dil
+      sırası: kutudaki seçim (kalıcı) → cihaz dili → İngilizce. Mağaza listesi de
+      varsayılan en-US, Türkçe çeviri (`mobile/store/metinler.md`).
+- [x] **Ana menü tek ekrana sığıyor** (2026-12-19): "Daily Challenge" tek satır, yıldız
+      küçüldü, boşluklar daraldı; "Kampanya" başlığı → "Progress". Galaxy A16'da
+      kaydırma yok.
+- [x] **Kazanma konfetisi** (2026-12-19): `assets/js/confetti.js`, `session.afterWin`'den
+      çağrılıyor (altı oyunun ortak noktası). "Hareketi azalt" açıksa çalışmaz.
+- [x] **Bölüm kutusu etiketi** (2026-12-19): "8K"/"7O" (boyut + Kolay/Orta/Zor baş harfi)
+      oyuncuya anlamsız geliyordu → "8×8" + zorluk noktaları ●○○ / ●●○ / ●●●.
+- [ ] Mağaza ekran görüntüleri ve öne çıkan grafik hâlâ Türkçe arayüzü gösteriyor —
+      `npm run store` ve `npm run play-grafik` ile yeniden üretilmeli.
+
 ## 2. Karar bekleyen tasarım soruları
 
 - [ ] **↻/↺ yön düğmesinin simgesi.** Yanındaki geri al `↶` ve ileri `↷` ile karışıyor —

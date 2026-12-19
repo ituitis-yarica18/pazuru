@@ -27,27 +27,27 @@
    * ulaşabilmesi gerekiyor (bkz. privacy.html).
    */
   function rows() {
-    return '<h3>Görünüm</h3>' +
+    return '<h3>Appearance</h3>' +
       '<div class="set-row">' +
-      '<div><b>Tema</b><span>Koyu ve açık arasında geçiş</span></div>' +
+      '<div><b>Theme</b><span>Switch between dark and light</span></div>' +
       '<button class="btn" data-act="theme" id="set-theme"></button>' +
       '</div>' +
-      '<h3>Gizlilik</h3>' +
+      '<h3>Privacy</h3>' +
       '<div class="set-row">' +
-      '<div><b>Gizlilik politikası</b>' +
-      '<span>Veri toplanmaz; ilerleme yalnızca bu cihazda saklanır.</span></div>' +
-      '<a class="btn" href="' + ROOT + 'privacy.html">Oku</a>' +
+      '<div><b>Privacy policy</b>' +
+      '<span>No data is collected; progress is stored only on this device.</span></div>' +
+      '<a class="btn" href="' + ROOT + 'privacy.html">Read</a>' +
       '</div>' +
-      '<h3>Ses</h3>' +
+      '<h3>Sound</h3>' +
       '<div class="set-row muted-row">' +
-      '<div><b>Ses efektleri</b><span>Bu sürümde ses yok.</span></div>' +
+      '<div><b>Sound effects</b><span>No sound in this version.</span></div>' +
       '</div>';
   }
 
   function refresh() {
     if (!overlay) return;
     var btn = overlay.querySelector('#set-theme');
-    if (btn) btn.textContent = Theme.current() === 'light' ? '☀️ Açık' : '🌙 Koyu';
+    if (btn) btn.textContent = Theme.current() === 'light' ? '☀️ Light' : '🌙 Dark';
   }
 
   function ensure() {
@@ -56,12 +56,12 @@
     overlay.className = 'modal-back';
     overlay.hidden = true;
     overlay.innerHTML =
-      '<div class="modal settings" role="dialog" aria-modal="true" aria-label="Ayarlar">' +
-      '<button class="modal-x" aria-label="Kapat">✕</button>' +
-      '<div class="modal-body"><h2>Ayarlar</h2>' +
-      '<p class="modal-sub">Pazuru · kurulum gerekmez, tamamı cihazında çalışır</p>' +
+      '<div class="modal settings" role="dialog" aria-modal="true" aria-label="Settings">' +
+      '<button class="modal-x" aria-label="Close">✕</button>' +
+      '<div class="modal-body"><h2>Settings</h2>' +
+      '<p class="modal-sub">Pazuru · no setup needed, runs entirely on your device</p>' +
       rows() + '</div>' +
-      '<div class="modal-foot"><button class="btn primary" data-close>Kapat</button></div>' +
+      '<div class="modal-foot"><button class="btn primary" data-close>Close</button></div>' +
       '</div>';
     document.body.appendChild(overlay);
 

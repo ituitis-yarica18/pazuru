@@ -89,10 +89,10 @@
     }
     exitAsked = true;
     Confirm.ask({
-      title: 'Pazuru’dan çık',
-      text: 'Uygulamadan çıkmak istiyor musunuz?',
-      yes: 'Çık',
-      no: 'Kal',
+      title: 'Quit Pazuru',
+      text: 'Do you want to exit the app?',
+      yes: 'Exit',
+      no: 'Stay',
       onYes: function () {
         if (Plugins.App && Plugins.App.exitApp) Plugins.App.exitApp();
       }

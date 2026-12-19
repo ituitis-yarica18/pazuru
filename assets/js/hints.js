@@ -20,12 +20,12 @@
 
   /* short: düğmenin içine sığan etiket. label/title uzun açıklama olarak kalır. */
   var TIERS = [
-    { id: 'random', cost: 10, icon: '🎲', short: 'Rastgele',
-      label: 'Rastgele kare', title: 'Tahtadaki doğru bir kareyi açar' },
-    { id: 'status', cost: 20, icon: '✓', short: 'Kontrol Et',
-      label: 'Durumu kontrol et', title: 'Kaç doğru, kaç yanlış hamle yaptığını gösterir' },
-    { id: 'target', cost: 30, icon: '🎯', short: 'Seçileni Göster',
-      label: 'Seçili yeri göster', title: 'Önce bas, sonra tahtada istediğin yeri tıkla' }
+    { id: 'random', cost: 10, icon: '🎲', short: 'Random',
+      label: 'Random cell', title: 'Reveals a correct cell on the board' },
+    { id: 'status', cost: 20, icon: '✓', short: 'Check',
+      label: 'Check progress', title: 'Shows how many of your moves are right and wrong' },
+    { id: 'target', cost: 30, icon: '🎯', short: 'Reveal Cell',
+      label: 'Reveal a chosen spot', title: 'Tap this first, then tap the spot you want on the board' }
   ];
 
   var cfg = null;
@@ -55,24 +55,24 @@
 
     if (tier.id === 'target') {
       setArming(!arming);                      // coin hedef seçilince düşer
-      if (arming) notify('Açmak istediğin yeri tahtada tıkla · <b>' + tier.cost + ' 🪙</b>');
+      if (arming) notify('Tap the spot on the board you want to reveal · <b>' + tier.cost + ' 🪙</b>');
       return;
     }
 
     if (wallet().balance() < tier.cost) {
-      notify('Yetersiz coin — <b>' + tier.cost + ' 🪙</b> gerekiyor. Bölüm bitirerek kazanabilirsin.', 'bad');
+      notify('Not enough coins — you need <b>' + tier.cost + ' 🪙</b>. Finish levels to earn more.', 'bad');
       return;
     }
 
     if (tier.id === 'random') {
-      if (!cfg.revealRandom(true)) { notify('Açılacak yer kalmadı.', 'bad'); return; }
+      if (!cfg.revealRandom(true)) { notify('Nothing left to reveal.', 'bad'); return; }
       wallet().spend(tier.cost);
-      notify('Bir kare açıldı · <b>−' + tier.cost + ' 🪙</b>');
+      notify('Cell revealed · <b>−' + tier.cost + ' 🪙</b>');
     } else {
       var s = cfg.status();
       wallet().spend(tier.cost);
-      notify('<b>' + s.correct + '</b> doğru · <b>' + s.wrong + '</b> yanlış · ' +
-        s.left + ' boş <small>−' + tier.cost + ' 🪙</small>', s.wrong ? 'warn' : 'good');
+      notify('<b>' + s.correct + '</b> right · <b>' + s.wrong + '</b> wrong · ' +
+        s.left + ' empty <small>−' + tier.cost + ' 🪙</small>', s.wrong ? 'warn' : 'good');
     }
     if (cfg.after) cfg.after();
     render();
@@ -83,16 +83,16 @@
     if (!arming || !cfg) return false;
     var tier = TIERS[2];
     if (wallet().balance() < tier.cost) {
-      notify('Yetersiz coin — <b>' + tier.cost + ' 🪙</b> gerekiyor.', 'bad');
+      notify('Not enough coins — you need <b>' + tier.cost + ' 🪙</b>.', 'bad');
       setArming(false);
       return true;
     }
     if (!cfg.revealAt(payload)) {
-      notify('Burası zaten doğru ya da açılamaz — başka bir yer seç.', 'bad');
+      notify('That spot is already correct or can’t be revealed — pick another.', 'bad');
       return true;                              // tıklama tüketildi, coin düşmedi
     }
     wallet().spend(tier.cost);
-    notify('Seçtiğin yer açıldı · <b>−' + tier.cost + ' 🪙</b>');
+    notify('Spot revealed · <b>−' + tier.cost + ' 🪙</b>');
     setArming(false);
     if (cfg.after) cfg.after();
     return true;
@@ -111,7 +111,7 @@
       '<div class="hint-row">' +
       TIERS.map(function (t) {
         var disabled = !live || (t.id !== 'target' && coins < t.cost);
-        var name = t.label + ' — ' + t.cost + ' coin · ' + t.title;
+        var name = t.label + ' — ' + t.cost + ' coins · ' + t.title;
         return '<button class="btn hint-btn' + (t.id === 'target' && arming ? ' on' : '') +
           (coins < t.cost ? ' poor' : '') + '"' +
           ' data-tier="' + t.id + '" title="' + name + '" aria-label="' + name + '"' +

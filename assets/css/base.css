@@ -588,6 +588,15 @@ body.picking-target #board .hit { cursor: crosshair !important; }
 .modal-body { overflow-y: auto; padding: 24px 26px 8px; }
 .modal-body h2 { font-size: 21px; margin: 0 0 2px; }
 .modal-sub { color: var(--muted); font-size: 13px; margin: 0 0 18px; }
+
+/* Kural kutusunun dil seçicisi. Sağ üstteki ✕ ile çakışmasın diye sağda pay var. */
+.lang-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: -6px 34px 14px 0; }
+.lang-chip {
+  font: 600 11px/1 var(--mono); letter-spacing: 0.4px;
+  padding: 6px 7px; border-radius: 6px; cursor: pointer;
+  color: var(--muted); background: transparent; border: 1px solid var(--line);
+}
+.lang-chip.on { color: var(--on-accent); background: var(--accent-dim); border-color: var(--accent-edge); }
 .modal-body h3 {
   font-size: 12px; letter-spacing: 0.9px; text-transform: uppercase;
   color: var(--accent); margin: 20px 0 8px;

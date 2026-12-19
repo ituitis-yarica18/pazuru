@@ -33,7 +33,7 @@
     overlay.hidden = true;
     overlay.innerHTML =
       '<div class="modal confirm" role="alertdialog" aria-modal="true">' +
-      '<button class="modal-x" aria-label="Kapat">✕</button>' +
+      '<button class="modal-x" aria-label="Close">✕</button>' +
       '<div class="modal-body">' +
       '<h2 data-title></h2><p class="modal-sub" data-text></p>' +
       '</div>' +
@@ -64,10 +64,10 @@
 
   function ask(opts) {
     var box = ensure();
-    box.querySelector('[data-title]').textContent = opts.title || 'Emin misiniz?';
+    box.querySelector('[data-title]').textContent = opts.title || 'Are you sure?';
     box.querySelector('[data-text]').textContent = opts.text || '';
-    box.querySelector('[data-yes]').textContent = opts.yes || 'Evet';
-    box.querySelector('[data-no]').textContent = opts.no || 'Vazgeç';
+    box.querySelector('[data-yes]').textContent = opts.yes || 'Yes';
+    box.querySelector('[data-no]').textContent = opts.no || 'Cancel';
     pending = opts.onYes || null;
     box.hidden = false;
     box.querySelector('[data-no]').focus();      // kazara onaylamayı zorlaştırır

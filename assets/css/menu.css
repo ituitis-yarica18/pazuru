@@ -5,11 +5,11 @@
   width: min(420px, 100% - 28px);
   min-height: 100svh;
   padding:
-    calc(14px + env(safe-area-inset-top, 0px)) 0
-    calc(20px + env(safe-area-inset-bottom, 0px));
+    calc(12px + env(safe-area-inset-top, 0px)) 0
+    calc(12px + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 12px;
 }
 
 .menu-page .hud { justify-content: space-between; }
@@ -23,7 +23,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
+  gap: 14px;
 }
 
 /* ------------------------------------------------------------- günlük görev kartı */
@@ -46,20 +46,20 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  margin: 12px 0 14px;
+  gap: 10px;
+  margin: 10px 0 12px;
 }
 
 .dc-star {
-  width: 52px;
-  height: 52px;
+  width: 38px;
+  height: 38px;
   flex: 0 0 auto;
   display: grid;
   place-items: center;
   border-radius: 50%;
   background: linear-gradient(180deg, var(--ad-1h), var(--ad-2));
   color: var(--ad-ink);
-  font-size: 26px;
+  font-size: 20px;
   line-height: 1;
 }
 
@@ -69,6 +69,7 @@
   line-height: 1.15;
   color: var(--muted);
   text-align: left;
+  white-space: nowrap;           /* tek satır: iki satır kartı boşuna uzatıyordu */
 }
 
 .dc-play {
@@ -90,8 +91,8 @@ a.dc-play:hover { text-decoration: none; }
 /* --------------------------------------------------------------------- marka */
 
 .brandmark {
-  margin: 4px 0 0;
-  font-size: 44px;
+  margin: 2px 0 0;
+  font-size: 40px;
   font-weight: 800;
   letter-spacing: -1px;
   color: var(--accent);
@@ -124,7 +125,7 @@ a.dc-play:hover { text-decoration: none; }
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 11px 14px;
+  padding: 10px 14px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--panel-2);

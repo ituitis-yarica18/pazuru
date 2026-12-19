@@ -3,19 +3,73 @@
 Play Console → Mağazada görünme → Ana mağaza girişi alanlarına olduğu gibi yapıştırılır.
 Karakter sınırları Play'in; sayımlar elle değil, aşağıdaki komutla doğrulandı.
 
-## Uygulama adı (≤ 30)
+## English (en-US) — varsayılan dil
+
+Oyunun arayüzü İngilizce olduğu için Play'de **varsayılan dil en-US**. Türkçe metin
+aşağıda "çeviri" olarak eklenir (Play Console → Mağazada görünme → Çeviriler → Kendi
+çevirilerini ekle → Türkçe).
+
+### App name (≤ 30)
+
+```
+Pazuru: Logic Puzzles
+```
+
+### Short description (≤ 80)
+
+```
+Kakuro, KenKen, Futoshiki and more: 600 levels plus new puzzles every day.
+```
+
+### Full description (≤ 4000)
+
+```
+Pazuru brings six classic Japanese logic puzzles together in one clean, focused game. No guessing required: every puzzle has exactly one solution, and you reach it by reasoning alone.
+
+SIX PUZZLE TYPES
+• Kakuro – Cross sums. Each run must add up to its clue, with no repeated digits.
+• KenKen – Fill the grid so every cage hits its target using addition, subtraction, multiplication or division.
+• Futoshiki – Each number appears once per row and column; obey the < and > signs between cells.
+• Slitherlink – Draw a single closed loop that matches the number of lines around each clue.
+• Nurikabe – Paint one connected sea that separates the islands.
+• Hashiwokakero (Bridges) – Connect the islands with as many bridges as their numbers say.
+
+TWO WAYS TO PLAY
+• Progress: 100 levels for each type, 600 puzzles in total. Start on small grids and work your way up to large, tough boards.
+• Daily Challenge: six fresh puzzles every day. Use the calendar to go back and catch up on days you missed.
+
+COMFORTABLE TO PLAY
+• Designed for touch: built-in number pad, pencil notes, undo and redo.
+• Stuck? Use a hint: reveal a random cell, check your mistakes or reveal the selected cell. Hints cost coins you earn by solving puzzles.
+• Dark and light themes.
+• Timer and pause.
+• How-to-play guides in 7 languages: English, Türkçe, Deutsch, Español, Français, Português, Русский.
+
+NO ADS, NO INTERNET NEEDED
+• No ads and no in-app purchases.
+• Works fully offline — play anywhere.
+• No personal data is collected. Your progress stays on your device.
+
+A quick break or a long evening: pick a puzzle and start.
+```
+
+---
+
+## Türkçe (tr-TR) — çeviri
+
+### Uygulama adı (≤ 30)
 
 ```
 Pazuru: Mantık Bulmacaları
 ```
 
-## Kısa açıklama (≤ 80)
+### Kısa açıklama (≤ 80)
 
 ```
 Kakuro, KenKen, Futoshiki ve daha fazlası: 600 bölüm ve her gün yeni bulmaca.
 ```
 
-## Tam açıklama (≤ 4000)
+### Tam açıklama (≤ 4000)
 
 ```
 Pazuru, altı klasik Japon mantık bulmacasını tek bir sade oyunda toplar. Tahmine yer yok: her bulmacanın tek bir çözümü var ve oraya yalnızca akıl yürüterek ulaşırsın.
@@ -29,13 +83,14 @@ ALTI BULMACA TÜRÜ
 • Hashiwokakero (Köprüler) – Adaları, üzerlerindeki sayı kadar köprüyle birbirine bağla.
 
 İKİ OYUN MODU
-• Kampanya: Her tür için 100 bölüm, toplam 600 bulmaca. Küçük ızgaralarla başla, adım adım büyük ve zor tahtalara ilerle.
+• İlerleme: Her tür için 100 bölüm, toplam 600 bulmaca. Küçük ızgaralarla başla, adım adım büyük ve zor tahtalara ilerle.
 • Günlük Görev: Her gün altı yeni bulmaca. Takvimden geçmiş günlere dönüp kaçırdıklarını çözebilirsin.
 
 RAHAT OYNANIŞ
 • Dokunmatik ekran için tasarlandı: dahili sayı klavyesi, kalemle not alma, geri al ve ileri al.
 • Takıldığında ipucu: rastgele bir hücreyi aç, hatalarını kontrol et ya da seçili hücreyi göster. İpuçları bulmaca çözerek kazandığın coinlerle alınır.
 • Koyu ve açık tema.
+• 7 dilde oyun rehberi: Türkçe, English, Deutsch, Español, Français, Português, Русский.
 • Kronometre ve duraklatma.
 
 REKLAMSIZ, İNTERNETSİZ

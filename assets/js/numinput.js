@@ -35,7 +35,7 @@
   function tusHtml(t) {
     if (t === SIL) {
       return '<button type="button" class="np-key np-del" data-d="0" ' +
-        'aria-label="Sil">⌫</button>';
+        'aria-label="Delete">⌫</button>';
     }
     return '<button type="button" class="np-key" data-d="' + t + '">' + t + '</button>';
   }
@@ -68,7 +68,7 @@
     pad = cfg.host;
     pad.classList.add('numpad');
     pad.setAttribute('role', 'group');
-    pad.setAttribute('aria-label', 'Sayı tuşları');
+    pad.setAttribute('aria-label', 'Number keys');
     pad.innerHTML = DIZILIM.map(function (satir) {
       return satir.map(tusHtml).join('');
     }).join('');
