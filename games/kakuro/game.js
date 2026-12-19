@@ -251,7 +251,6 @@
       else if (peers[i]) cls += ' peer';
       if (selVal && v === selVal && i !== S.selected) cls += ' match';
       if (bad.cells[i]) cls += ' conflict';
-      if (ce.root.classList.contains('wrong')) cls += ' wrong';
       ce.root.className = cls;
 
       ce.num.textContent = v ? String(v) : '';
@@ -282,16 +281,18 @@
     els.pause.disabled = lock;
 
 
-    /* Ölçüm: tamamen dolu, ihlalsiz blok sayısı ve hatalı hücre sayısı. */
-    var doneRuns = 0;
+    /* Ölçüm: tamamen dolu, ihlalsiz blok sayısı ve hatalı hücre sayısı.
+       groups: tamamlanmış blokların hücreleri — yeni tamamlanan blok parıldar. */
+    var doneRuns = 0, groups = {};
     S.runs.forEach(function (run, ri) {
       if (bad.runs[ri]) return;
       for (var q = 0; q < run.cells.length; q++) {
         if (!valueAt(run.cells[q]) || bad.cells[run.cells[q]]) return;
       }
       doneRuns++;
+      groups[ri] = run.cells.map(function (idx) { return cellEls[idx].root; });
     });
-    fxLast = { done: doneRuns, bad: Object.keys(bad.cells).length };
+    fxLast = { done: doneRuns, bad: Object.keys(bad.cells).length, groups: groups };
 
     if (!lock && filled === S.whites.length && Object.keys(bad.cells).length === 0) win();
   }
@@ -380,6 +381,7 @@
     if (!clock.running) clock.start();
     render();
     saveState();
+    Hints.focus(cellEls[i].root);
     return true;
   }
 

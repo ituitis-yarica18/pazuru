@@ -54,7 +54,8 @@
 .clue.right { top: 9%; right: 8%; }
 .clue.down { bottom: 9%; left: 8%; }
 .clue.lit { color: var(--accent); font-weight: 700; }
-.clue.bad { color: var(--danger); }
+/* Üstü çizili: aşılan/yanlış kapanan toplam renk görmeden de okunsun (R2-G8). */
+.clue.bad { color: var(--danger); text-decoration: line-through 2px; }
 
 /* beyaz hücreler */
 .cell.white {
@@ -74,13 +75,6 @@
 }
 .cell.white.revealed { color: var(--good); }
 .cell.white.conflict { color: var(--danger); background: var(--danger-dim); }
-.cell.white.wrong { animation: shake 0.35s; }
-
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-3px); }
-  75% { transform: translateX(3px); }
-}
 
 .notes {
   position: absolute;

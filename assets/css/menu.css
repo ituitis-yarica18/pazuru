@@ -89,9 +89,18 @@
 
 .dc-progress {
   margin-top: 9px;
+  height: 19px;                  /* eski metin satırının yüksekliği: simgeli hâli kartı uzatmasın */
   font-size: 12.5px;
+  line-height: 19px;
   color: var(--muted);
 }
+
+/* Altı oyun simgesi: çözülen kimlik renginde ve kalın çizgili, çözülmeyen soluk. */
+.dc-progress.dc-icons { display: flex; justify-content: center; align-items: center; gap: 9px; }
+.dc-g { display: grid; place-items: center; color: var(--muted); opacity: 0.4; }
+.dc-g svg { width: 17px; height: 17px; display: block; }
+.dc-g.on { color: var(--gid); opacity: 1; }
+.dc-g.on svg { stroke-width: 2.2; fill: currentColor; fill-opacity: 0.3; }
 
 /* --------------------------------------------------------------------- marka */
 

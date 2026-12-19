@@ -336,6 +336,7 @@
     if (!clock.running) clock.start();
     render();
     saveState();
+    Hints.focus(want === 1 ? gfx.edges[e] : gfx.crosses[e]);
     return true;
   }
 

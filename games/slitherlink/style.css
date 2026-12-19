@@ -32,7 +32,7 @@
   pointer-events: none;
 }
 #board .edge.hidden { display: none; }
-#board .edge.err { stroke: var(--danger); }
+#board .edge.err { stroke: var(--danger); stroke-dasharray: 6 5; }   /* dallanan çizgi: renksiz de belli (R2-G8) */
 
 /* çarpı işaretleri */
 #board .cross {

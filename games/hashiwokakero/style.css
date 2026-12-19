@@ -28,7 +28,7 @@
   pointer-events: none;
 }
 #board .bridge.hidden { display: none; }
-#board .bridge.err { stroke: var(--danger); }
+#board .bridge.err { stroke: var(--danger); stroke-dasharray: 5 4; }   /* kesişen köprü: renksiz de belli */
 
 /* tıklama koridoru */
 #board .hit { fill: transparent; cursor: pointer; }
@@ -43,7 +43,8 @@
   stroke-width: 2;
 }
 #board .isle.done { fill: var(--b-fill-good); stroke: var(--good); }
-#board .isle.over { fill: var(--b-fill-bad); stroke: var(--danger); }
+/* Aşılmış ada kesikli kenar alır: doymuş/aşılmış yalnızca yeşil/kırmızıyla anlatılmasın (R2-G8). */
+#board .isle.over { fill: var(--b-fill-bad); stroke: var(--danger); stroke-dasharray: 4 3; }
 
 #board .deg {
   fill: var(--text);

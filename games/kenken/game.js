@@ -254,7 +254,6 @@
       else if (S.selected >= 0 && (((i / n) | 0) === selR || i % n === selC)) cls += ' peer';
       if (selVal && v === selVal && i !== S.selected) cls += ' match';
       if (bad.cells[i]) cls += ' conflict';
-      if (ce.root.classList.contains('wrong')) cls += ' wrong';
       ce.root.className = cls;
 
       ce.num.textContent = v ? String(v) : '';
@@ -284,10 +283,15 @@
     els.pause.disabled = lock;
 
 
-    /* Ölçüm: doğru kapanmış kafes sayısı ve hatalı hücre sayısı. */
-    var doneCages = 0;
-    for (var q = 0; q < S.cages.length; q++) if (bad.cages[q] === 'done') doneCages++;
-    fxLast = { done: doneCages, bad: Object.keys(bad.cells).length };
+    /* Ölçüm: doğru kapanmış kafes sayısı ve hatalı hücre sayısı.
+       groups: kapanmış kafeslerin hücreleri — yeni kapanan kafes parıldar. */
+    var doneCages = 0, groups = {};
+    for (var q = 0; q < S.cages.length; q++) {
+      if (bad.cages[q] !== 'done') continue;
+      doneCages++;
+      groups[q] = S.cages[q].cells.map(function (idx) { return cellEls[idx].root; });
+    }
+    fxLast = { done: doneCages, bad: Object.keys(bad.cells).length, groups: groups };
 
     if (!lock && filled === n * n && Object.keys(bad.cells).length === 0) win();
   }
@@ -380,6 +384,7 @@
     if (!clock.running) clock.start();
     render();
     saveState();
+    Hints.focus(cellEls[i].root);
     return true;
   }
 

@@ -252,13 +252,14 @@
     els.pause.disabled = lock;
     els.board.classList.toggle('solved', lock);
 
-    /* Ölçüm: doymuş ada sayısı; kesişen köprü + aşılmış ada sayısı. */
-    var doneIsles = 0, overIsles = 0;
+    /* Ölçüm: doymuş ada sayısı; kesişen köprü + aşılmış ada sayısı.
+       groups: doymuş adaların dairesi — yeni doyan adanın kenarı nabız atar. */
+    var doneIsles = 0, overIsles = 0, groups = {};
     for (var q = 0; q < S.islands.length; q++) {
-      if (deg[q] === S.islands[q].deg) doneIsles++;
+      if (deg[q] === S.islands[q].deg) { doneIsles++; groups[q] = [gfx.isles[q]]; }
       else if (deg[q] > S.islands[q].deg) overIsles++;
     }
-    fxLast = { done: doneIsles, bad: Object.keys(cross).length + overIsles };
+    fxLast = { done: doneIsles, bad: Object.keys(cross).length + overIsles, groups: groups };
 
     if (!lock && isWin()) win();
   }
@@ -325,6 +326,9 @@
     if (!clock.running) clock.start();
     render();
     saveState();
+    /* Odak: açılan köprü; köprüsüz çıktıysa (doğrusu "köprü yok") iki uçtaki ada. */
+    var ln = gfx.lines[e], ed = S.topo.edges[e];
+    Hints.focus(S.values[e] === 1 ? [ln.single] : (S.values[e] === 2 ? ln.pair : [gfx.isles[ed.a], gfx.isles[ed.b]]));
     return true;
   }
 

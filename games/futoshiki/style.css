@@ -55,14 +55,7 @@
 .cell.peer { background: var(--b-peer); }
 .cell.match { background: var(--b-match); }
 .cell.conflict { color: var(--danger); background: var(--danger-dim); border-color: var(--b-conflict-line); }
-.cell.wrong { animation: shake 0.35s; border-color: var(--danger); }
 .cell.locked { cursor: default; }
-
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-3px); }
-  75% { transform: translateX(3px); }
-}
 
 .notes {
   position: absolute;

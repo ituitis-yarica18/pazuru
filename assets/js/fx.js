@@ -2,7 +2,8 @@
  *
  *   PazuruFx.feedback({ before, after, solved, sound, opt, el, svg });
  *   PazuruFx.win(items, reveal);
- *   PazuruFx.pop(el) / fadeIn(el) / shake(el) / reduced()
+ *   PazuruFx.pop(el) / fadeIn(el) / shake(el) / glow(els) / reduced()
+ *   PazuruFx.haptics.enabled() / setEnabled(bool) / available() / pulse(kind)
  *
  * Hareketler Web Animations API (el.animate) ile, CSS sınıfıyla değil: oyunların
  * render()'ı her çağrıda hücrenin className'ini sıfırdan yazıyor, JS'in eklediği
@@ -10,7 +11,8 @@
  * bağımsız yaşar.
  *
  * "Hareketi azalt" açıksa ya da tarayıcı el.animate bilmiyorsa hareket atlanır,
- * ses yine çalar. Faz B'de titreşim (haptik) de buraya eklenecek.
+ * ses yine çalar. Titreşim (haptik) de buradan çıkar: hareketle aynı anda,
+ * aynı olay sınıflandırmasıyla (yerleştirme / tamamlama / hata / kazanma).
  */
 (function (global) {
   'use strict';
@@ -21,6 +23,52 @@
 
   function sound(name, opt) {
     if (global.PazuruSound) global.PazuruSound.play(name, opt);
+  }
+
+  /* ------------------------------------------------------------------ haptik
+
+     @capacitor/haptics yerel eklentisi window.Capacitor.Plugins.Haptics üzerinden
+     (paketleyici yok, bkz. shell.js). Tarayıcıda Capacitor yok: available() false,
+     pulse() sessizce hiçbir şey yapmaz — web sürümü etkilenmez.
+
+     Ayar ses ayarından AYRI (pazuru.haptics = "on" | "off", varsayılan açık):
+     sessize alınmış telefonda titreşim tek geri bildirim olabilir, ya da tersine
+     oyuncu sesi açık tutup titreşimi istemeyebilir.
+
+     Çağrılar Promise döndürür; reddedilirse (eklenti eski, cihazda titreşim
+     motoru yok) yakalanır — titreşim hiçbir zaman oyunu durdurmamalı. */
+
+  var KIND = {
+    light:   { fn: 'impact', arg: { style: 'LIGHT' } },
+    medium:  { fn: 'impact', arg: { style: 'MEDIUM' } },
+    warning: { fn: 'notification', arg: { type: 'WARNING' } },
+    success: { fn: 'notification', arg: { type: 'SUCCESS' } }
+  };
+
+  function plugin() {
+    var C = global.Capacitor;
+    return C && C.Plugins && C.Plugins.Haptics ? C.Plugins.Haptics : null;
+  }
+
+  function hapticsEnabled() {
+    var P = global.Pazuru;
+    var v = P && P.store ? P.store.get('haptics', 'on') : 'on';
+    return v !== 'off';
+  }
+
+  function setHaptics(on) {
+    var P = global.Pazuru;
+    if (P && P.store) P.store.set('haptics', on ? 'on' : 'off');
+  }
+
+  function pulse(kind) {
+    var H = plugin();
+    var k = KIND[kind];
+    if (!H || !k || !hapticsEnabled() || typeof H[k.fn] !== 'function') return;
+    try {
+      var r = H[k.fn](k.arg);
+      if (r && r.then) r.then(null, function () { /* yok say */ });
+    } catch (e) { /* yok say */ }
   }
 
   /** el tek öğe ya da öğe dizisi olabilir (Hashi'de çift köprünün iki çizgisi). */
@@ -64,32 +112,88 @@
     });
   }
 
+  function cssVar(name) {
+    try {
+      return global.getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    } catch (e) { return ''; }
+  }
+
+  function isSvg(x) { return !!x.ownerSVGElement; }
+
   /**
-   * Hamleden sonra çağrılır. before/after = { done, bad }: done tamamlanmış
-   * kısıt sayısı (blok, kafes, ada…), bad kural ihlali sayısı. Sıra önemli:
-   * yeni bir hata tamamlamadan, tamamlama sıradan yerleştirmeden önce gelir.
+   * Tamamlanan grubun (satır, sütun, blok, kafes, ada…) hücrelerinde kısa bir
+   * --good-dim dalgası. Kazanma dalgasıyla aynı dil ama daha kısa ve ölçeksiz:
+   * oyun sürüyor, tahta yerinden oynamasın. Hücreler listedeki sırayla 25 ms
+   * arayla yanar — dizi grubun doğal sırasında (soldan sağa, yukarıdan aşağı).
+   *
+   * SVG öğesinde box-shadow yok (Hashi adası bir daire): orada kenar kalınlığı
+   * kısa bir nabız atar. Renk sınıftan gelir, dokunulmaz.
+   */
+  function glow(list) {
+    if (!list || !list.length || reduced()) return;
+    var shine = 'inset 0 0 0 999px ' + (cssVar('--good-dim') || 'transparent');
+    var none = 'inset 0 0 0 0 transparent';
+    for (var i = 0; i < list.length; i++) {
+      var x = list[i];
+      if (!x || !x.animate) continue;
+      try {
+        if (isSvg(x)) {
+          x.animate([
+            { strokeWidth: '2px' }, { strokeWidth: '5px', offset: 0.4 }, { strokeWidth: '2px' }
+          ], { duration: 380, delay: i * 25, easing: 'ease-out' });
+        } else {
+          x.animate([
+            { boxShadow: none }, { boxShadow: shine, offset: 0.35 }, { boxShadow: none }
+          ], { duration: 380, delay: i * 25, easing: 'ease-out' });
+        }
+      } catch (e) { /* yok say */ }
+    }
+  }
+
+  /** after.groups'ta olup before.groups'ta olmayan grupların öğeleri (tekrarsız). */
+  function newGroups(b, a) {
+    var out = [];
+    if (!a.groups) return out;
+    var bg = b.groups || {};
+    for (var k in a.groups) {
+      if (!a.groups.hasOwnProperty(k) || bg.hasOwnProperty(k)) continue;
+      var g = a.groups[k];
+      for (var i = 0; i < g.length; i++) if (out.indexOf(g[i]) < 0) out.push(g[i]);
+    }
+    return out;
+  }
+
+  /**
+   * Hamleden sonra çağrılır. before/after = { done, bad, groups }: done
+   * tamamlanmış kısıt sayısı (blok, kafes, ada…), bad kural ihlali sayısı,
+   * groups (isteğe bağlı) şu an tamam olan grupların { anahtar: [öğe] } haritası.
+   * Sıra önemli: yeni bir hata tamamlamadan, tamamlama sıradan yerleştirmeden
+   * önce gelir.
+   *
+   * Titreşim: sıradan hamlede hafif. Sürükleyerek boyamada (Nurikabe, opt.step
+   * > 0) yalnızca ilk hücre titrer — her hücrede titreşim parmakta vızıltıya
+   * dönüşüyordu.
    */
   function feedback(o) {
     if (!o || o.solved) return;               // kazanma kendi sesini çaldı
     var b = o.before || { done: 0, bad: 0 };
     var a = o.after || { done: 0, bad: 0 };
     var appear = o.svg ? fadeIn : pop;
+    var fresh = newGroups(b, a);
     if (a.bad > b.bad) {
       sound('error');
+      pulse('warning');
       shake(o.el);
-    } else if (a.done > b.done) {
+    } else if (a.done > b.done || fresh.length) {
       sound('complete');
+      pulse('medium');
       appear(o.el);
+      glow(fresh);
     } else {
       sound(o.sound, o.opt);
+      if (!(o.opt && o.opt.step > 0)) pulse('light');
       if (o.sound !== 'erase') appear(o.el);
     }
-  }
-
-  function cssVar(name) {
-    try {
-      return global.getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-    } catch (e) { return ''; }
   }
 
   /**
@@ -104,6 +208,7 @@
       done = true;
       if (reveal) reveal();
     }
+    pulse('success');
     function showWithConfetti() {
       show();
       if (global.PazuruConfetti) global.PazuruConfetti.burst();
@@ -150,7 +255,14 @@
     pop: pop,
     fadeIn: fadeIn,
     shake: shake,
+    glow: glow,
     feedback: feedback,
-    win: win
+    win: win,
+    haptics: {
+      available: function () { return !!plugin(); },
+      enabled: hapticsEnabled,
+      setEnabled: setHaptics,
+      pulse: pulse
+    }
   };
 })(window);

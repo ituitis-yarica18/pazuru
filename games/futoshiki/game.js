@@ -241,7 +241,6 @@
       else if (S.selected >= 0 && (((i / n) | 0) === selR || i % n === selC)) cls += ' peer';
       if (selVal && v === selVal && i !== S.selected) cls += ' match';
       if (bad.cells[i]) cls += ' conflict';
-      if (ce.root.classList.contains('wrong')) cls += ' wrong';
       ce.root.className = cls;
 
       ce.num.textContent = v ? String(v) : '';
@@ -267,19 +266,22 @@
     Hints.render();
     els.pause.disabled = lock;
 
-    /* Ölçüm: tamamen dolu ve hatasız satır + sütun; hatalı hücre + işaret. */
-    var doneLines = 0;
+    /* Ölçüm: tamamen dolu ve hatasız satır + sütun; hatalı hücre + işaret.
+       groups: tamamlanmış satır/sütunların hücreleri — yeni tamamlanan parıldar. */
+    var doneLines = 0, groups = {};
     for (var a = 0; a < n; a++) {
-      var rowOk = true, colOk = true;
+      var rowOk = true, colOk = true, rowEls = [], colEls = [];
       for (var b = 0; b < n; b++) {
         var ri = a * n + b, ci = b * n + a;
         if (!valueAt(ri) || bad.cells[ri]) rowOk = false;
         if (!valueAt(ci) || bad.cells[ci]) colOk = false;
+        rowEls.push(cellEls[ri].root);
+        colEls.push(cellEls[ci].root);
       }
-      if (rowOk) doneLines++;
-      if (colOk) doneLines++;
+      if (rowOk) { doneLines++; groups['r' + a] = rowEls; }
+      if (colOk) { doneLines++; groups['c' + a] = colEls; }
     }
-    fxLast = { done: doneLines, bad: Object.keys(bad.cells).length + Object.keys(bad.signs).length };
+    fxLast = { done: doneLines, bad: Object.keys(bad.cells).length + Object.keys(bad.signs).length, groups: groups };
 
     if (!lock && filled === n * n && Object.keys(bad.cells).length === 0) win();
   }
@@ -374,6 +376,7 @@
     if (!clock.running) clock.start();
     render();
     saveState();
+    Hints.focus(cellEls[i].root);
     return true;
   }
 

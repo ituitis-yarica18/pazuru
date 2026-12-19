@@ -568,12 +568,14 @@ select {
 
 .hint-row { display: flex; gap: 6px; }
 
-/* Üstte simge + fiyat, altta etiket. İki satır 42px'e sığsın diye etiket küçük;
-   "Seçileni Göster" en uzun metin ve 360px ekranda düğme ~105px kalıyor. */
+/* Üstte simge + fiyat, altta etiket. İki satır sığsın diye etiket küçük;
+   "Reveal Cell" en uzun metin ve 360px ekranda düğme ~105px kalıyor.
+   42 → 46 px (R2-G9). Eklenen 4 px kısayol satırından (52 → 48) geri alındı:
+   tahtaya kalan yükseklik aynı, 48 px hâlâ Android'in 48 dp tabanında. */
 .hint-btn {
   flex: 1 1 0;
   min-width: 0;
-  height: 42px;
+  height: 46px;
   display: grid;
   grid-template-columns: auto auto;
   grid-template-areas: 'i c' 'l l';
@@ -789,7 +791,7 @@ body.game-page {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 4px 4px 13px;
+  padding: 2px 3px 2px 13px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--glass);
@@ -826,7 +828,9 @@ body.game-page {
   border-color: var(--accent-edge);
   color: var(--on-accent);
 }
-.infobar .btn.icon { width: 36px; height: 36px; font-size: 15px; border-radius: 999px; }
+/* 36 → 40 px (R2-G9). Barın dikey dolgusu 4 → 2 px inerek bunu karşıladı: bar
+   yine 46 px, tahtaya kalan yükseklik değişmedi (fit.mjs ile ölçüldü). */
+.infobar .btn.icon { width: 40px; height: 40px; font-size: 15px; border-radius: 999px; }
 .infobar .btn.icon svg { width: 18px; height: 18px; display: block; color: var(--muted); }
 
 /* --- günün altı bulmacası arasında geçiş (yalnızca günlük görevde) --- */
@@ -943,7 +947,7 @@ body.game-page {
   flex: 1 1 0;
   min-width: 0;
   width: auto;
-  height: 52px;
+  height: 48px;
   font-size: 22px;
   color: var(--text);
 }
@@ -987,6 +991,7 @@ body.game-page {
 }
 
 .lv {
+  position: relative;
   aspect-ratio: 1;
   min-height: 44px;
   display: grid;
@@ -1002,11 +1007,164 @@ body.game-page {
 }
 @media (hover: hover) { a.lv:hover { text-decoration: none; background: var(--btn-hover); } }
 .lv small { font-size: 9px; font-family: var(--font); color: var(--muted); line-height: 1; }
-.lv.done { border-color: var(--good-line); color: var(--good); }
-.lv.now { border-color: var(--accent); background: var(--accent-dim); color: var(--on-accent); font-weight: 700; }
+/* Bölüm karoları oyunun kimlik renginde (R1-Ö16 cilası). --gid aşağıda
+   data-game'den gelir: kampanya ekranında .path, oyun içindeki bölüm kutusunda
+   body. Bitmiş karo dolgulu + ✓; yazı --bg rengi — kimlik renkleri koyu temada
+   açık, açık temada koyu, yani iki temada da zıt düşer. Sıradaki karo kimlik
+   renginde kalın kenarlı ve etrafında yavaşça "nefes alan" bir halka. Kilitli
+   karo ve toplam sayı bilerek yok (kullanıcı kararı). */
+.lv.done {
+  border-color: var(--gid, var(--good-line));
+  background: var(--gid, var(--good-dim));
+  color: var(--bg);
+  font-weight: 700;
+}
+.lv.done small { color: inherit; opacity: 0.8; font-weight: 600; }
+.lv.done::after {
+  content: '✓';
+  position: absolute;
+  top: 3px;
+  right: 5px;
+  font-size: 10px;
+  line-height: 1;
+}
+.lv.now {
+  border: 2px solid var(--gid, var(--accent));
+  background: var(--panel-2);
+  color: var(--text);
+  font-weight: 700;
+}
+.lv.now small { color: var(--gid, var(--accent)); }
+.lv.now::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: calc(var(--radius-sm) + 4px);
+  border: 2px solid var(--gid, var(--accent));
+  opacity: 0;
+  pointer-events: none;
+  animation: lv-breathe 2s ease-in-out infinite;
+}
+@keyframes lv-breathe { 50% { opacity: 0.45; } }
 .lv.locked { opacity: 0.35; cursor: not-allowed; }
 
+[data-game="futoshiki"] { --gid: var(--g-futoshiki); }
+[data-game="kakuro"] { --gid: var(--g-kakuro); }
+[data-game="kenken"] { --gid: var(--g-kenken); }
+[data-game="slitherlink"] { --gid: var(--g-slitherlink); }
+[data-game="nurikabe"] { --gid: var(--g-nurikabe); }
+[data-game="hashiwokakero"] { --gid: var(--g-hashiwokakero); }
+
 @keyframes page-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* ============================================== renge bağlı olmayan durum işareti
+
+   Çakışan hücre yalnızca kırmızıyla anlatılınca kırmızı/yeşil ayrımı zayıf
+   oyuncu onu göremiyordu (R2-G8). Sağ üst köşede küçük bir nokta: şekil olarak
+   da "bu hücrede sorun var" der. Kakuro, KenKen ve Futoshiki aynı .conflict
+   sınıfını kullanıyor; hiçbirinin hücresinde ::after başka işe yaramıyor. */
+#board .cell.conflict::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: clamp(4px, calc(var(--cell) * 0.13), 7px);
+  height: clamp(4px, calc(var(--cell) * 0.13), 7px);
+  border-radius: 50%;
+  background: var(--danger);
+  pointer-events: none;
+}
+
+/* ================================================================== ipucu odağı
+
+   hints.js focus(): açılan yer tam renkte kalır, tahtanın geri kalanı söner.
+   İşaret data-focus özniteliği (render() className'i her çizimde sıfırlıyor).
+   Geçiş yalnızca sönerken: odak kalkınca tahta hemen eski hâline döner. */
+#board.focus-mode .cell:not([data-focus]) {
+  opacity: 0.35;
+  filter: saturate(0.4);
+  transition: opacity 0.25s, filter 0.25s;
+}
+#board.focus-mode .edge:not([data-focus]),
+#board.focus-mode .cross:not([data-focus]),
+#board.focus-mode .bridge:not([data-focus]),
+#board.focus-mode .isle:not([data-focus]),
+#board.focus-mode .deg,
+#board.focus-mode .dot,
+#board.focus-mode .clue,
+#board.focus-mode .sign {
+  opacity: 0.3;
+  transition: opacity 0.25s;
+}
+
+/* =========================================================== yön düğmesi balonu
+
+   dirtoggle.js: basınca düğmenin üstünde yeni dokunuş sırası. Konum JS'ten
+   (ekran kenarına sıkıştırılmış); --arrow-x ok işaretini düğmenin ortasına koyar.
+   pointer-events: none — balon tahtanın ya da düğmelerin üstüne düşse de
+   dokunuşu yutmaz. */
+.dir-tip {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 11px 9px;
+  border-radius: 12px;
+  border: 1px solid var(--accent-edge);
+  background: var(--toast-bg);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: dir-tip-in 0.16s ease-out;
+}
+.dir-tip::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: calc(var(--arrow-x, 50%) - 6px);
+  width: 10px;
+  height: 10px;
+  background: var(--toast-bg);
+  border-right: 1px solid var(--accent-edge);
+  border-bottom: 1px solid var(--accent-edge);
+  transform: rotate(45deg);
+}
+.dir-tip > b { font-size: 11px; letter-spacing: 0.6px; text-transform: uppercase; color: var(--accent); }
+.dir-tip.out { opacity: 0; transition: opacity 0.22s; }
+@keyframes dir-tip-in { from { opacity: 0; transform: translateY(4px); } }
+
+.dt-seq { display: flex; align-items: center; gap: 6px; }
+.dt-step { display: inline-flex; align-items: center; gap: 5px; }
+.dt-arrow { color: var(--muted); }
+
+/* Mini görseller: tahtadaki karşılıklarıyla aynı tokenler. */
+.dt-ico {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 3px;
+  font-style: normal;
+  position: relative;
+}
+.dt-empty { background: var(--b-cell); border: 1px solid var(--b-frame); }
+.dt-sea { background: var(--b-sea); border: 1px solid var(--b-sea); }
+.dt-island { background: var(--b-island); border: 1px solid var(--b-frame); }
+.dt-island::after { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--b-island-dot); }
+.dt-none { border: 1px dashed var(--b-frame); }
+.dt-line::after { content: ''; width: 14px; height: 3px; border-radius: 2px; background: var(--accent); }
+.dt-cross::after { content: '✕'; font-size: 12px; line-height: 1; color: var(--b-cross); }
+.dt-single::after { content: ''; width: 14px; height: 2px; border-radius: 1px; background: var(--accent); }
+.dt-double::after {
+  content: ''; width: 14px; height: 7px;
+  border-top: 2px solid var(--accent); border-bottom: 2px solid var(--accent);
+  box-sizing: border-box;
+}
 
 /* ============================================================= hareketi azalt
 

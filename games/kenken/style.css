@@ -51,13 +51,6 @@
 .cell.same-cage { background: var(--b-group); }
 .cell.revealed { color: var(--good); }
 .cell.conflict { color: var(--danger); background: var(--danger-dim); }
-.cell.wrong { animation: shake 0.35s; }
-
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-3px); }
-  75% { transform: translateX(3px); }
-}
 
 .cage-label {
   position: absolute;
@@ -70,7 +63,8 @@
   white-space: nowrap;
 }
 .cage-label.done { color: var(--b-ink-dim); }
-.cage-label.bad { color: var(--danger); font-weight: 700; }
+/* Kakuro'daki gibi üstü çizili: tutmayan hedef yalnızca renkle anlatılmasın. */
+.cage-label.bad { color: var(--danger); font-weight: 700; text-decoration: line-through 2px; }
 
 .notes {
   position: absolute;

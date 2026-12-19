@@ -59,6 +59,7 @@
 <script src="assets/js/wallet.js"></script>
 <script src="assets/js/progress.js"></script>
 <script src="assets/js/sound.js"></script>
+<script src="assets/js/fx.js"></script>
 <script src="assets/js/settings.js"></script>
 <script src="assets/js/confirm.js"></script>
 <script>
@@ -84,9 +85,24 @@
   var d = Prog.parseKey(today);
   document.getElementById('dc-date').textContent = MONTHS[d.getMonth()] + ' ' + d.getDate();
 
+  /* "N / 6 solved" yazısı yerine altı küçük oyun simgesi (R1-Ö17 kısmi): çözülen
+     kendi kimlik renginde, çözülmeyen soluk. Satır eski metin satırıyla aynı
+     yükseklikte (menu.css .dc-progress) — menü uzamaz, kaydırmasız sığar.
+     Hepsi bitince eski "All done today 🏁" kalır: bir bakışta tamam demenin en
+     kısa yolu. */
   var doneToday = Prog.dailyCount(today);
-  document.getElementById('dc-progress').textContent =
-    doneToday === games.length ? 'All done today 🏁' : doneToday + ' / ' + games.length + ' solved';
+  var dcp = document.getElementById('dc-progress');
+  if (doneToday === games.length) {
+    dcp.textContent = 'All done today 🏁';
+  } else {
+    var solved = Prog.dailyDone(today);
+    dcp.classList.add('dc-icons');
+    dcp.setAttribute('role', 'img');
+    dcp.setAttribute('aria-label', doneToday + ' of ' + games.length + ' solved today');
+    dcp.innerHTML = games.map(function (g) {
+      return '<span class="dc-g' + (solved[g.id] ? ' on' : '') + '" data-game="' + g.id + '">' + g.icon + '</span>';
+    }).join('');
+  }
 
   /* -------------------------------------------------------------- kampanya listesi
 

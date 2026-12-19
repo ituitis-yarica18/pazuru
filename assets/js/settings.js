@@ -1,6 +1,6 @@
 /* Pazuru — ayarlar kutusu.
  *
- * Tema seçimi, ses aç/kapa ve gizlilik politikasına giden bağlantı. Kutu kural/onay
+ * Tema seçimi, ses aç/kapa, titreşim aç/kapa ve gizlilik politikasına giden bağlantı. Kutu kural/onay
  * modallarıyla aynı .modal-back görünümünü kullanır.
  *
  *   PazuruSettings.mount(document.getElementById('settings-btn'));
@@ -16,6 +16,18 @@
   var ROOT = document.body && document.body.dataset.game ? '../../' : '';
 
   function close() { if (overlay) overlay.hidden = true; }
+
+  /* Titreşim (fx.js → PazuruFx.haptics). Satır yalnızca yerel kabukta, Haptics
+     eklentisi gerçekten varken basılır: tarayıcıda titreşim yok ve işlevsiz bir
+     düğme göstermektense hiç göstermemek (ses satırıyla aynı kural). Duraklat
+     kutusuna bilerek eklenmedi — oyun içinde kapatılması gereken acil bir şey
+     değil, ayar bir kez seçilir. */
+  function haptics() {
+    var Fx = global.PazuruFx;
+    return Fx && Fx.haptics && Fx.haptics.available() ? Fx.haptics : null;
+  }
+
+  function hapticLabel(on) { return 'Vibration: ' + (on ? 'On' : 'Off'); }
 
   /**
    * Ses bölümü geri geldi (sound.js). Düğmenin tıklamasını sound.js document
@@ -39,6 +51,12 @@
           global.PazuruSound.buttonHtml() +
           '</div>'
         : '') +
+      (haptics()
+        ? '<div class="set-row">' +
+          '<div><b>Vibration</b><span>Taps, completed groups and wins</span></div>' +
+          '<button class="btn" data-act="haptics" id="set-haptics"></button>' +
+          '</div>'
+        : '') +
       '<h3>Privacy</h3>' +
       '<div class="set-row">' +
       '<div><b>Privacy policy</b></div>' +
@@ -53,6 +71,12 @@
     if (!overlay) return;
     var btn = overlay.querySelector('#set-theme');
     if (btn) btn.textContent = Theme.current() === 'light' ? '☀️ Light' : '🌙 Dark';
+    var hb = overlay.querySelector('#set-haptics');
+    var H = haptics();
+    if (hb && H) {
+      hb.textContent = hapticLabel(H.enabled());
+      hb.setAttribute('aria-pressed', String(H.enabled()));
+    }
   }
 
   function ensure() {
@@ -71,6 +95,15 @@
 
     overlay.addEventListener('click', function (ev) {
       if (ev.target.closest('[data-act="theme"]')) { Theme.toggle(); refresh(); return; }
+      if (ev.target.closest('[data-act="haptics"]')) {
+        var H = haptics();
+        if (H) {
+          H.setEnabled(!H.enabled());
+          if (H.enabled()) H.pulse('medium');   // açılınca örnek titreşim: işe yaradığı hissedilsin
+          refresh();
+        }
+        return;
+      }
       if (ev.target === overlay || ev.target.closest('.modal-x') || ev.target.closest('[data-close]')) close();
     });
     document.addEventListener('keydown', function (ev) {

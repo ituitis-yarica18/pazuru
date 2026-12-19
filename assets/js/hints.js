@@ -12,6 +12,15 @@
  *   revealRandom()  → rastgele bir doğruyu açtı mı (bool)
  *   status()        → { correct, wrong, left }
  *   revealAt(hedef) → o hedefi açtı mı (bool)
+ *
+ * Odak modu: oyun bir yeri açınca Hints.focus(öğe) çağırır; tahtanın geri kalanı
+ * kısa süre söner, açılan yer tam renkte kalır — oyuncu neyin değiştiğini arayıp
+ * bulmak zorunda kalmaz. İlk dokunuşta ya da birkaç saniye sonra kendiliğinden
+ * kalkar. "Check" odak açmaz: o kademe yalnızca SAYI veriyor, yanlış hücreleri
+ * göstermek onu ücretsiz bir "Reveal"a çevirirdi.
+ *
+ * Ücretsiz ipucu rozeti (R1-Ö13) bilerek yok: Pazuru'da ücretsiz ipucu hakkı
+ * diye bir şey bulunmuyor, rozet yeni bir ekonomi kuralı gerektirirdi.
  */
 (function (global) {
   'use strict';
@@ -53,6 +62,47 @@
     document.body.classList.toggle('picking-target', arming);
     render();
   }
+
+  /* ------------------------------------------------------------ odak modu
+
+     İşaret sınıf değil data-focus özniteliği: oyunların render()'ı her çizimde
+     hücrenin className'ini sıfırdan yazıyor ve bir sınıf hemen silinirdi.
+     Tahtanın kendisi yalnızca classList ile değişiyor, .focus-mode orada kalır. */
+
+  var focused = [];
+  var focusTimer = null;
+  var FOCUS_MS = 2600;
+
+  function unfocus() {
+    if (focusTimer) { clearTimeout(focusTimer); focusTimer = null; }
+    if (!focused.length) return;
+    for (var i = 0; i < focused.length; i++) {
+      if (focused[i] && focused[i].removeAttribute) focused[i].removeAttribute('data-focus');
+    }
+    focused = [];
+    var board = document.getElementById('board');
+    if (board) board.classList.remove('focus-mode');
+  }
+
+  function focus(list) {
+    unfocus();
+    if (!list) return;
+    if (list.length === undefined || list.setAttribute) list = [list];
+    var board = document.getElementById('board');
+    if (!board) return;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && list[i].setAttribute) { list[i].setAttribute('data-focus', ''); focused.push(list[i]); }
+    }
+    if (!focused.length) return;
+    board.classList.add('focus-mode');
+    focusTimer = setTimeout(unfocus, FOCUS_MS);
+  }
+
+  /* İlk dokunuşta odak kalkar. Yakalama evresinde: tahtadaki dokunuş oyunun
+     kendi işleyicisinden ÖNCE temizler; aynı dokunuş "Reveal Cell" hedefi ise
+     odak hemen ardından yeniden kurulur. Üçüncü argüman true (eski WebView). */
+  document.addEventListener('pointerdown', unfocus, true);
+  document.addEventListener('keydown', unfocus, true);
 
   function notify(text, kind) {
     var box = document.createElement('div');
@@ -166,6 +216,8 @@
     arming: function () { return arming; },
     cancel: function () { setArming(false); },
     tryTarget: tryTarget,
+    focus: focus,
+    unfocus: unfocus,
     TIERS: TIERS
   };
 })(window);

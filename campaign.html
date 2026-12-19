@@ -24,7 +24,15 @@
     border-radius: var(--radius-sm); border: 1px solid transparent;
     background: transparent; color: var(--muted); cursor: pointer;
   }
-  .tab.on { background: var(--accent-dim); border-color: var(--accent-edge); color: var(--accent); }
+  /* Sekmelerde oyunun kimlik rengi (--gid, base.css): simge hep kendi renginde,
+     seçili sekme o rengin kenarını ve alt çizgisini alır. Zemin accent-dim kalır —
+     kimlik renginin saydam karışımı için color-mix gerekir, eski WebView'da yok. */
+  .tab { color: var(--gid, var(--muted)); opacity: 0.62; position: relative; }
+  .tab.on { background: var(--chip-2); border-color: var(--gid, var(--accent-edge)); opacity: 1; }
+  .tab.on::after {
+    content: ''; position: absolute; left: 22%; right: 22%; bottom: 4px;
+    height: 3px; border-radius: 2px; background: var(--gid, var(--accent));
+  }
   .tab svg { display: block; }
 
   .path { padding: 18px 18px 20px; }
@@ -80,7 +88,7 @@
   function renderTabs() {
     document.getElementById('tabs').innerHTML = games.map(function (g) {
       var on = g === selected;
-      return '<button class="tab' + (on ? ' on' : '') + '" role="tab" data-id="' + g.id + '"' +
+      return '<button class="tab' + (on ? ' on' : '') + '" role="tab" data-id="' + g.id + '" data-game="' + g.id + '"' +
         ' aria-selected="' + on + '" title="' + g.name + '" aria-label="' + g.name + '">' +
         g.icon + '</button>';
     }).join('');
@@ -104,6 +112,7 @@
         : '<a class="lv now" href="' + href + '" aria-label="Play level ' + lv + '">' + lv + '<small>▶</small></a>');
     }
 
+    document.getElementById('path').setAttribute('data-game', game.id);   // karolar kimlik renginde
     document.getElementById('path').innerHTML =
       '<h2>' + game.name + '</h2>' +
       '<div class="levels-grid">' + cells.join('') + '</div>' +

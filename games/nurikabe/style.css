@@ -62,15 +62,25 @@
 .cell.clue.done { background: var(--b-clue-ok); color: var(--b-clue-ok-ink); }
 .cell.clue.bad { background: var(--b-clue-bad); color: var(--b-clue-bad-ink); }
 
-.cell.locked { cursor: default; }
-.cell.err { box-shadow: inset 0 0 0 2px var(--danger); }
-.cell.wrong { animation: shake 0.35s; }
-
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-2px); }
-  75% { transform: translateX(2px); }
+/* Renge bağlı olmayan işaretler (R2-G8): tamamlanan adanın pulu köşede ✓ taşır,
+   boğulan adanın pulu ve hatalı hücre kesikli çerçeve alır. Kırmızı/yeşil ayrımı
+   zayıf oyuncu da durumu şekilden okur. Pulda ::after boş (ada noktası yalnızca
+   .island'da). */
+.cell.clue.done::after {
+  content: '✓';
+  position: absolute;
+  top: 1px;
+  right: 3px;
+  font-family: var(--font);
+  font-size: calc(var(--cell) * 0.24);
+  line-height: 1;
+  font-weight: 700;
 }
+.cell.clue.bad { outline: 2px dashed var(--b-clue-bad-ink); outline-offset: -4px; }
+#board.solved .cell.clue::after { content: none; }
+
+.cell.locked { cursor: default; }
+.cell.err { outline: 2px dashed var(--danger); outline-offset: -3px; }
 
 #board.solved .cell.sea { background: var(--b-sea-win); }
 #board.solved .cell.clue { background: var(--b-clue-ok); color: var(--b-clue-ok-ink); }

@@ -228,7 +228,7 @@
   }
 
   function violations() {
-    var badCells = seaSquares(), badClues = {}, doneClues = {};
+    var badCells = seaSquares(), badClues = {}, doneClues = {}, islands = {};
     var cut = cutOffSea();
     for (var ci in cut) if (cut.hasOwnProperty(ci)) badCells[ci] = true;
 
@@ -237,13 +237,13 @@
         reg.cells.forEach(function (c) { badCells[c] = true; });      // ipuçsuz beyaz bölge
       } else if (reg.clues.length === 1) {
         var clue = reg.clues[0], want = S.clues[clue];
-        if (reg.cells.length === want) doneClues[clue] = true;
+        if (reg.cells.length === want) { doneClues[clue] = true; islands[clue] = reg.cells; }
         else if (reg.cells.length < want) badClues[clue] = true;      // ada boğuldu
       }
       // 2+ ipuçlu bölge henüz ayrılmamış olabilir — sessiz geçilir
     });
 
-    return { cells: badCells, clues: badClues, done: doneClues };
+    return { cells: badCells, clues: badClues, done: doneClues, islands: islands };
   }
 
   function isWin() {
@@ -282,7 +282,6 @@
       }
       if (v.cells[i] && S.clues[i] === 0) cls += ' err';
       if (S.locked[i]) cls += ' locked';
-      if (d.classList.contains('wrong')) cls += ' wrong';
       d.className = cls;
     }
 
@@ -296,8 +295,17 @@
     els.clearMarks.disabled = lock;
     els.board.classList.toggle('solved', lock);
 
-    /* Ölçüm: tamamlanmış ada sayısı; hatalı hücre + boğulmuş ada sayısı. */
-    fxLast = { done: Object.keys(v.done).length, bad: Object.keys(v.cells).length + Object.keys(v.clues).length };
+    /* Ölçüm: tamamlanmış ada sayısı; hatalı hücre + boğulmuş ada sayısı.
+       groups: tamamlanmış adaların hücreleri — yeni tamamlanan ada parıldar.
+       Anahtar ipucu hücresi + boyut: ada aynı ipucuyla başka biçimde yeniden
+       tamamlanırsa da yeni sayılsın. */
+    var groups = {};
+    for (var ck in v.islands) {
+      if (!v.islands.hasOwnProperty(ck)) continue;
+      var isl = v.islands[ck].slice().sort(function (x, y) { return x - y; });
+      groups[ck + ':' + isl.join(',')] = isl.map(function (c) { return cellEls[c]; });
+    }
+    fxLast = { done: Object.keys(v.done).length, bad: Object.keys(v.cells).length + Object.keys(v.clues).length, groups: groups };
 
     if (!lock && isWin()) win();
   }
@@ -385,6 +393,7 @@
     if (!clock.running) clock.start();
     render();
     saveState();
+    Hints.focus(cellEls[i]);
     return true;
   }
 
@@ -557,7 +566,7 @@
 
   els.board.addEventListener('contextmenu', function (ev) {
     if (!S) return;
-    var i = cellFrom(ev);
+    var i = cellFrom(ev.target);     // ev değil ev.target: closest olay nesnesinde yok, sağ tık hiç çalışmıyordu
     if (i < 0) return;
     ev.preventDefault();
     dragStep = 0;
