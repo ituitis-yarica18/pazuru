@@ -77,11 +77,11 @@ kararı ya da ikinci cihaz istiyor.
         (`Pazuru.tileFit`, `--b-mat`); KenKen'de pastel kafes dolgusu (komşu kafes aynı
         renk almaz, 🗑️ ile renkler karışır); koyu tema tahta tokenleri yeniden ayarlandı;
         Nunito (OFL) gömüldü, `assets/fonts/` (latin+latin-ext 52 KB, Kiril 19 KB).
-- [ ] Mağaza ekran görüntüleri ve öne çıkan grafik hâlâ Türkçe arayüzü gösteriyor —
-      `npm run store` ve `npm run play-grafik` ile yeniden üretilmeli.
-
-## 2. Karar bekleyen tasarım soruları
-
+- [x] **Mağaza görselleri yenilendi** (2026-12-21): İngilizce arayüz + görsel yenilemeyle
+      7 ekran görüntüsü (KenKen pastel kafesleri 2. sırada) ve öne çıkan grafik (Nunito,
+      "Six classic logic puzzles, one calm game."). `store-shots.mjs` artık `store/`
+      klasörünü komple silmiyor — `metinler.md` de orada duruyor.
+- [ ] **Play Console** — adım adım rehber `mobile/yayin.md` §3 (elle yapılacak).
 - [x] **↻/↺ yön düğmesinin simgesi.** Yanındaki geri al `↶` ve ileri `↷` ile karışıyor —
       üç yuvarlak ok yan yana duruyor. Seçenekler: farklı bir simge çifti (⇄/⇆),
       düğmeyi sıranın diğer ucuna almak, ya da her zaman vurgulu göstermek.

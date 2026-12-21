@@ -21,7 +21,7 @@
  * veren tek yol bu.
  */
 import { chromium } from 'playwright';
-import { mkdir, rm } from 'node:fs/promises';
+import { mkdir, readdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 
 const base = process.argv.includes('--base')
@@ -38,15 +38,17 @@ const OLCEK = 2.4;               // 450×2,4 = 1080, 800×2,4 = 1920
    10×10 bir Slitherlink'te 12 kenar hiçbir şey göstermiyor. */
 const EKRANLAR = [
   { ad: '1-ana-menu', url: '/index.html' },
-  { ad: '2-kakuro', url: '/games/kakuro/index.html?mode=campaign&level=12', ipucu: 14 },
-  { ad: '3-slitherlink', url: '/games/slitherlink/index.html?mode=campaign&level=90', ipucu: 34 },
+  /* KenKen pastel kafeslerle (Faz B2) en renkli tahta — ilk bakılan ikinci kareye. */
+  { ad: '2-kenken', url: '/games/kenken/index.html?mode=campaign&level=18', ipucu: 14 },
+  { ad: '3-kakuro', url: '/games/kakuro/index.html?mode=campaign&level=12', ipucu: 14 },
   { ad: '4-nurikabe', url: '/games/nurikabe/index.html?mode=campaign&level=70', ipucu: 22 },
+  { ad: '5-slitherlink', url: '/games/slitherlink/index.html?mode=campaign&level=90', ipucu: 34 },
   /* Kampanya ekranı ilerlemesi YÜKSEK bir türe açılıyor: Kakuro 11/100'de duruyor
      ve ızgara baştan aşağı kilit gösteriyordu — 100 bölümü anlatmak yerine 'her şey
      kapalı' izlenimi veriyor. Slitherlink 89/100 ile dolu ızgara + sıradaki bölüm
      vurgusu gösteriyor. */
-  { ad: '5-kampanya', url: '/campaign.html#slitherlink' },
-  { ad: '6-gunluk', url: '/daily.html' }
+  { ad: '6-bolumler', url: '/campaign.html#slitherlink' },
+  { ad: '7-gunluk', url: '/daily.html' }
 ];
 
 /* Ekranlarda görünen ilerleme. İki işi birden yapıyor:
@@ -59,8 +61,10 @@ const EKRANLAR = [
  * Kakuro 12 → 8×8 (daha büyüğü okunaklılığı düşürüyor). */
 const ILERLEME = { futoshiki: 23, kakuro: 11, kenken: 17, slitherlink: 89, nurikabe: 69, hashiwokakero: 14 };
 
-await rm(OUT, { recursive: true, force: true });
+/* Yalnızca eski PNG'ler silinir: klasörde mağaza metinleri (metinler.md) de duruyor
+   ve eskiden klasörün tamamı siliniyordu. */
 await mkdir(OUT, { recursive: true });
+for (const f of await readdir(OUT)) if (f.endsWith('.png')) await rm(path.join(OUT, f));
 
 const browser = await chromium.launch();
 const ctx = await browser.newContext({

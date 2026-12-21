@@ -114,7 +114,7 @@ Kısa bir mola için de, uzun bir akşam için de: bir bulmaca seç ve başla.
 | :--- | :--- |
 | Uygulama simgesi (512×512) | `mobile/assets/play-icon-512.png` (`npm run play-ikon`) |
 | Öne çıkan grafik (1024×500) | `mobile/assets/play-feature-1024x500.png` (`npm run play-grafik`) |
-| Telefon ekran görüntüleri | `mobile/store/1-…6-*.png` (`npm run store`) |
+| Telefon ekran görüntüleri (7) | `mobile/store/1-…7-*.png` (`npm run store`), bu sırayla |
 
 ## Notlar
 

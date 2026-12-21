@@ -3,9 +3,8 @@
 Bu dosya **mağazaya çıkış** sürecini anlatır. Geliştirme ortamının nasıl kurulduğu ve
 emülatörle günlük test ayrı dosyada: `mobile/kurulum.md`.
 
-Durum (2026-12-19): kod yayına hazır, imzalama anahtarı üretildi ve yedeklendi, imzalı
-`.aab` üretiliyor, mağaza metinleri ve görselleri hazır (`store/metinler.md`). Kalanlar:
-gizlilik adresinin yayımlanması (depo public + Pages) ve Play Console formları.
+Durum (2026-12-21): kod, imzalı `.aab`, gizlilik adresi, mağaza metinleri (EN+TR) ve
+İngilizce arayüzlü mağaza görselleri hazır. Kalan tek iş Play Console adımları (§3).
 Gerçek telefon turu Galaxy A16 / Android 15'te yapıldı (bkz. §5).
 
 ---
@@ -137,113 +136,126 @@ yükle.**
 
 ---
 
-## 3. Play Console
+## 3. Play Console — adım adım
 
-### Hesap
+Hesap hazır (25 USD kaydı + kimlik doğrulaması). Aşağıdaki sırayla ilerle; her adımda
+girilecek değer yazılı. Ekran adları Play Console'un İngilizce arayüzüne göre.
 
-Tek seferlik 25 USD geliştirici kaydı. Bireysel hesaplarda kimlik doğrulaması var ve
-2023 sonrası açılan bireysel hesaplarda yayından önce **12 test kullanıcısıyla 14 gün
-kapalı test** şartı uygulanıyor. Bunu takvime ekle: ilk yayın "bugün yükle yarın çıksın"
-değil. (Şartın sende geçerli olup olmadığını Console → Test → Kapalı test ekranı söyler.)
+**Yüklenecek dosyalar** (hepsi `mobile/` altında):
 
-### Mağaza sayfası varlıkları
-
-| Varlık | Ölçü | Durum |
-| :--- | :--- | :--- |
-| Uygulama simgesi | 512×512 PNG, saydamlık yok | `mobile/assets/icon.svg`'den üretilir (aşağıda) |
-| Öne çıkan grafik | 1024×500 PNG/JPG | **hazır** — `npm run play-grafik` → `assets/play-feature-1024x500.png` |
-| Telefon ekran görüntüleri | en az 2, en çok 8 | **hazır** — `mobile/store/` (6 adet, 1080×1920) |
-| Kısa açıklama | ≤ 80 karakter | **hazır** — `store/metinler.md` |
-| Tam açıklama | ≤ 4000 karakter | **hazır** — `store/metinler.md` |
-| Kategori | Oyun → Bulmaca | — |
-| İletişim e-postası | — | enesyarica@gmail.com |
-
-512×512 mağaza simgesini üretmek için, `mobile/` içinde:
-
-```bash
-npm run play-ikon
-```
-
-### Ekran görüntüleri — hazır
-
-`mobile/store/` içinde altı görsel duruyor, Play Console'a olduğu gibi yüklenebilir:
-
-| Dosya | Ne gösteriyor |
+| Ne | Dosya |
 | :--- | :--- |
-| `1-ana-menu.png` | Altı bulmaca türü, günlük görev kartı, coin |
-| `2-kakuro.png` | Sayı girişi: tahta + 5×2 tuş takımı + ipucu dükkânı |
-| `3-slitherlink.png` | Çizgi/döngü türü, 10×10 |
-| `4-nurikabe.png` | Boyama türü, 8×8 |
-| `5-kampanya.png` | 100 bölümlük merdiven, ilerleme çubuğu |
-| `6-gunluk.png` | Takvim ve günün altı bulmacası |
+| Uygulama paketi | `android/app/build/outputs/bundle/release/app-release.aab` (`npm run release`) |
+| Uygulama simgesi 512×512 | `assets/play-icon-512.png` |
+| Öne çıkan grafik 1024×500 | `assets/play-feature-1024x500.png` |
+| Telefon ekran görüntüleri (7 adet, 1080×1920) | `store/1-ana-menu.png` … `store/7-gunluk.png` — **bu sırayla** yükle |
+| Metinler (EN + TR) | `store/metinler.md` |
 
-Yeniden üretmek gerekirse (tasarım değişirse):
+### 3.1 Uygulamayı oluştur
 
-```bash
-node tools/devserver.js      # web kökünde, ayrı terminalde
-npm run store                # mobile/ içinde
-```
+**Home → Create app**
 
-Ölçü **1080×1920**, yani tam 9:16. Bu keyfi değil: Play telefon görselinde kenar
-oranını sınırlıyor ve gerçek cihaz karesi (1080×2400 = 9:20) bu sınırın dışında
-kalıyor — emülatörden alınan ham ekran görüntüsünü doğrudan yükleyemezsin.
+| Alan | Değer |
+| :--- | :--- |
+| App name | `Pazuru: Logic Puzzles` |
+| Default language | **English (United States) – en-US** (arayüz İngilizce) |
+| App or game | **Game** |
+| Free or paid | **Free** (sonradan ücretliye çevrilemez; ücretsizden ücretliye geçiş yok) |
+| Declarations | Developer Program Policies ✓, US export laws ✓ |
 
-Görseller gerçek oyundan, sahte çizim değil; ilerleme ve cüzdan betik tarafından
-tohumlanıyor ki ekranlar boş görünmesin.
+### 3.2 Uygulama içeriği (Dashboard → "Set up your app" listesi)
 
-### Gizlilik politikası
+Hepsi **Policy and programs → App content** altında. Cevaplar:
 
-Play her uygulamada **herkese açık bir URL** istiyor. Metin hazır: `privacy.html`
-(uygulama içinden de açılıyor: Ayarlar → Gizlilik politikası → Oku).
+| Bölüm | Cevap | Neden |
+| :--- | :--- | :--- |
+| **Privacy policy** | `https://ituitis-yarica18.github.io/pazuru/privacy.html` | Yayında, 200 dönüyor |
+| **App access** | *All functionality is available without any access restrictions* | Giriş/hesap yok |
+| **Ads** | **No**, my app does not contain ads | v1.0 reklamsız |
+| **Content rating** | Anketi doldur (aşağıda) | |
+| **Target audience** | **13–15, 16–17, 18 and over** işaretli; 13 altı İŞARETSİZ | 13 altı "Families" politikasını tetikler |
+| "Appeals to children?" | **No** | |
+| **News apps** | No | |
+| **Data safety** | Aşağıda | |
+| **Government apps** | No | |
+| **Financial features** | My app doesn't provide any financial features | |
+| **Health** | My app does not have any health features | |
+| **Advertising ID** | **No** | Manifest'te `AD_ID` izni yok (2026-12-21 doğrulandı) |
 
-En kolay yayımlama yolu GitHub Pages:
+**Content rating (IARC) anketi:**
+- E-posta: enesyarica@gmail.com · Kategori: **"All Other App Types"** değil, oyun soruları için
+  **Game** seç (Puzzle oyunları buraya giriyor).
+- Şiddet, korku, cinsellik, küfür, uyuşturucu, kumar, ayrımcılık: hepsi **No**.
+- Kullanıcılar arası etkileşim / içerik paylaşımı: **No** · Konum paylaşımı: **No** ·
+  Dijital ürün satın alma: **No** (coin oyun içi kazanılıyor, satılmıyor).
+- Beklenen sonuç: PEGI 3 / ESRB Everyone / USK 0.
 
-1. GitHub'da depo ayarları: **Settings → Pages → Source: Deploy from a branch →
-   Branch: `main` / `/ (root)` → Save**.
-2. Birkaç dakika sonra adres şu olur:
+**Data safety formu:**
+- "Does your app collect or share any of the required user data types?" → **No**.
+- Bu cevapla devamındaki veri türü soruları sorulmaz. Özet ekranında "No data collected"
+  ve "No data shared" görünmeli.
+- Gerekçe: ağ isteği yok, analitik/çökme raporu/reklam SDK'sı yok; ilerleme yalnızca
+  cihazın `localStorage`'ında. `INTERNET` izni Capacitor'ın varsayılanı, kullanılmıyor;
+  `VIBRATE` veri değil.
 
-   ```
-   https://ituitis-yarica18.github.io/pazuru/privacy.html
-   ```
+### 3.3 Mağaza ayarları
 
-   Açılıp açılmadığını tarayıcıda **doğrula**; Play erişilemeyen bir adresi
-   kabul etmiyor.
-3. Bu adresi Play Console → **Uygulama içeriği → Gizlilik politikası** alanına yaz.
+**Grow users → Store presence → Store settings**
+- App category: **Game → Puzzle**
+- Tags: Puzzle, Logic, Brain games (en fazla 5; uygun olanları seç)
+- Contact details: e-posta **enesyarica@gmail.com** (zorunlu), web sitesi isteğe bağlı:
+  `https://ituitis-yarica18.github.io/pazuru/`
 
-İletişim adresi metne işlendi: **enesyarica@gmail.com** (hem Türkçe hem İngilizce
-bölümde). Değiştirmek istersen `privacy.html` içinde iki yerde geçiyor.
+### 3.4 Ana mağaza girişi (en-US)
 
-### Veri güvenliği formu
+**Store presence → Main store listing**
+- App name / Short description / Full description: `store/metinler.md` → **English (en-US)** bölümü.
+- App icon: `assets/play-icon-512.png` · Feature graphic: `assets/play-feature-1024x500.png`
+- Phone screenshots: `store/` altındaki 7 PNG, 1'den 7'ye. Tablet görselleri **boş bırakılabilir**.
+- Video: boş.
 
-Oyun hiçbir veri toplamıyor, form kısa sürer:
+**Türkçe çeviri:** aynı ekranda **Manage translations → Add your own translations →
+Turkish – tr-TR**; metinler `store/metinler.md` → Türkçe bölüm. Görseller aynı kalabilir
+(arayüz İngilizce).
 
-- Uygulamanız kullanıcı verisi topluyor ya da paylaşıyor mu → **Hayır**
-- Devamındaki veri türü soruları sorulmaz.
+### 3.5 Kapalı test — 12 test kullanıcısı, 14 gün
 
-Cevap bu çünkü: ağ isteği yok, reklam SDK'sı yok, analitik yok, çökme raporlama yok.
-İlerleme yalnızca cihazın `localStorage`'ında duruyor.
+2023 sonrası açılan **bireysel** hesaplarda üretime çıkmadan önce zorunlu: en az **12 test
+kullanıcısı**, testi **14 gün kesintisiz** kabul etmiş olmalı. Şartın hesabına uygulanıp
+uygulanmadığını Dashboard söyler ("Apply for production access" kilitliyse geçerli).
 
-> Bu cevaplar **reklam eklendiği gün değişir.** AdMob reklam kimliği (AD_ID) toplar;
-> formda "Uygulama etkinliği" ve "Cihaz veya diğer kimlikler" işaretlenmesi gerekir.
+1. **Test and release → Testing → Closed testing → Create track** (ya da hazır "Alpha").
+2. **Countries/regions:** hepsini seç (Add countries → All).
+3. **Testers:** *Create email list* → en az 12 Gmail adresi (aile, arkadaş; kendi adresin de
+   olabilir ama sayılmayabilir — 13-14 kişi eklemek güvenli). Liste kaydedilince bir
+   **katılım bağlantısı** (opt-in URL) çıkar; bunu test kullanıcılarına gönder.
+4. **Create new release:**
+   - App signing: ilk yüklemede **"Use Google-generated key"** (Play App Signing) — varsayılanı
+     bırak. Senin `pazuru-release.jks` anahtarın *yükleme anahtarı* olur; kaybolursa Google
+     üzerinden sıfırlanabilir.
+   - App bundle: `app-release.aab` yükle. Sürüm adı otomatik `1 (1.0.0)` gelir.
+   - Release notes (en-US): `First release: six classic logic puzzles, 600 levels and a new
+     Daily Challenge every day.` · tr-TR: `İlk sürüm: altı klasik mantık bulmacası, 600 bölüm
+     ve her gün yeni Daily Challenge.`
+5. **Review release → Start rollout to Closed testing.** İlk inceleme birkaç saat ile birkaç
+   gün sürebilir.
+6. Test kullanıcıları bağlantıdan **"Become a tester"** deyip uygulamayı Play'den kurar.
+   14 günlük sayaç, 12. kişi katıldığında başlar; bu süre boyunca **testten çıkmasınlar**.
+   Gerçekten oynamaları ve geri bildirim vermeleri başvuruda soruluyor.
 
-### İçerik derecelendirmesi
+### 3.6 Üretime başvuru ve yayın
 
-Anket: şiddet yok, cinsellik yok, küfür yok, kumar yok, kullanıcılar arası iletişim yok,
-konum paylaşımı yok, uygulama içi satın alma yok. Sonuç her bölgede en düşük derece
-(PEGI 3 / ESRB Everyone) çıkmalı.
+14 gün dolunca **Dashboard → Apply for production access**: test sürecini anlatan kısa bir
+anket (kaç kişi test etti, nasıl geri bildirim topladın, ne düzelttin). Onay genelde birkaç gün.
 
-### Reklam beyanı
+Onaydan sonra **Test and release → Production → Create new release**: kapalı testteki
+sürümü "Add from library" ile al (yeniden yüklemek gerekmez) → ülkeler → **Start rollout to
+Production**. İlk yayında kademeli dağıtım (%20 gibi) seçmek riskleri azaltır.
 
-**"Uygulamanız reklam içeriyor mu?" → Hayır.** v1.0'da reklam yok; sahte "2× kazanç"
-düğmesi bilerek kaldırıldı (bkz. `game_mechanics_and_mods.md` §5.2).
+> Kapalı test sürerken hata düzeltirsen: `android/app/build.gradle` → `versionCode`'u artır
+> (2, 3…), `npm run release`, kapalı teste **yeni sürüm** olarak yükle. Test kullanıcıları
+> güncellemeyi Play'den alır; 14 günlük sayaç sıfırlanmaz.
 
-### Hedef kitle
-
-Yaş aralığında **13 yaş altını işaretlememek** süreci kısaltır: 13 altı işaretlenirse
-"Çocuklar ve Aileler" politikası devreye girer (ek beyanlar, daha sıkı inceleme). Oyun
-her yaşa uygun ama hedef kitle olarak 13+ seçmek v1.0 için yeterli.
-
----
 
 ## 4. Sürüm yükseltme (v1.0.0'dan sonrası)
 

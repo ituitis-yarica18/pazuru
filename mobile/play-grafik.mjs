@@ -14,13 +14,16 @@ const CIKTI = 'assets/play-feature-1024x500.png';
 const veri = (yol, tip) => `data:${tip};base64,${readFileSync(yol).toString('base64')}`;
 
 const ikon = veri('assets/icon.svg', 'image/svg+xml');
-const kareler = ['store/2-kakuro.png', 'store/4-nurikabe.png', 'store/3-slitherlink.png']
+// Oyunun kendi yazı tipi (Faz B2): grafik uygulamadaki ekranlarla aynı görünsün.
+const font = veri('../assets/fonts/nunito-latin.woff2', 'font/woff2');
+const kareler = ['store/3-kakuro.png', 'store/2-kenken.png', 'store/4-nurikabe.png']
   .map(y => veri(y, 'image/png'));
 
 const html = `<!doctype html><html><head><meta charset="utf-8"><style>
+  @font-face { font-family: "Nunito"; src: url(${font}) format("woff2"); font-weight: 400 800; }
   * { margin: 0; box-sizing: border-box; }
   body { width: 1024px; height: 500px; overflow: hidden;
-         font-family: "Segoe UI", system-ui, sans-serif; color: #e9f2fb;
+         font-family: "Nunito", "Segoe UI", system-ui, sans-serif; color: #e9f2fb;
          background: linear-gradient(135deg, #2f6aa8 0%, #1d4470 45%, #14233a 100%); }
   .sol { position: absolute; left: 64px; top: 0; bottom: 0; width: 420px;
          display: flex; flex-direction: column; justify-content: center; gap: 18px; }
@@ -40,7 +43,7 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><style>
 </style></head><body>
   <div class="sol">
     <div class="marka"><img src="${ikon}"><h1>Pazuru</h1></div>
-    <p>Altı klasik mantık bulmacası,<br>tek bir oyunda.</p>
+    <p>Six classic logic puzzles,<br>one calm game.</p>
     <div class="turler">Kakuro · KenKen · Futoshiki · Slitherlink · Nurikabe · Hashiwokakero</div>
   </div>
   <div class="tel t1"><img src="${kareler[0]}"></div>
@@ -51,6 +54,7 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><style>
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1024, height: 500 } });
 await page.setContent(html, { waitUntil: 'load' });
+await page.evaluate(() => document.fonts.ready);
 await page.screenshot({ path: CIKTI, type: 'png', omitBackground: false });
 await browser.close();
 console.log(CIKTI + '  (1024×500, saydamlıksız)');
